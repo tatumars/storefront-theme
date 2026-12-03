@@ -386,3 +386,7 @@ a:not([class]):focus,.picker-input--active:not([class]),a:not([class]):hover,.li
 .sg-co .sg-cl span{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .sg-co .sg-cl i{font-style:normal;color:var(--muted);font-size:12.5px}
 .sg-co .sg-cl-who{margin-bottom:0!important}
+
+/* R7: недоступный «Доставка не требуется» не показываем */
+.sg-co .co-delivery_method.sg-hide{display:none!important}
+.sg-co .co-delivery_method-price{padding-left:12px}

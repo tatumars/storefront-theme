@@ -114,6 +114,24 @@
   })();
   </script>
   <script>
+  /* способы доставки: прячем недоступный «Доставка не требуется», короткие цены («от 368 ₽», «Бесплатно») */
+  (function(){
+    function num(x){return Math.round(parseFloat(x.replace(/[\s ]/g,'').replace(',','.'))||0)}
+    function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'}
+    function tidy(){
+      [].forEach.call(document.querySelectorAll('.co-delivery_method'),function(l){
+        var t=l.querySelector('.co-delivery_method-title'),off=/\bnot_available\b/.test(l.className);
+        l.classList.toggle('sg-hide',!!(off&&t&&/не требуется/i.test(t.textContent)));
+        var pr=l.querySelector('.co-delivery_method-price');if(!pr)return;var x=pr.textContent.trim();
+        var m=x.match(/^\+?\s*([\d\s .,]+)\s*₽\s*[-–—]\s*([\d\s .,]+)\s*₽$/);
+        if(m){pr.textContent='от '+fmt(num(m[1]));return}
+        if(/^\+?\s*0([.,]0+)?\s*₽$/.test(x)){pr.textContent='Бесплатно';return}
+        var k=x.match(/^\+\s*([\d\s .,]+)\s*₽$/);if(k)pr.textContent=fmt(num(k[1]));
+      })}
+    document.addEventListener('DOMContentLoaded',function(){tidy();setInterval(tidy,600)});
+  })();
+  </script>
+  <script>
   /* чёткие миниатюры в корзине оформления */
   document.addEventListener('DOMContentLoaded',function(){[].forEach.call(document.querySelectorAll('.co-basket_item-image img'),function(i){if(/\/thumb_/.test(i.src))i.src=i.src.replace('/thumb_','/medium_')})});
   </script>
