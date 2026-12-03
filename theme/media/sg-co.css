@@ -292,3 +292,91 @@ a:not([class]):focus,.picker-input--active:not([class]),a:not([class]):hover,.li
 .sg-co a.btn{color:var(--ink)}
 .sg-co a.btn--dark,.sg-co a.btn--dark:hover{color:#fff!important}
 .sg-co a.btn--dark:hover{background:#333}
+
+/* ===== R7: страница заказа ===== */
+.is-account [class*="co-notice--success"]{display:block;margin:0 0 28px!important;padding:16px 18px!important;width:auto!important;max-width:none!important;left:auto!important;right:auto!important;transform:none!important;box-sizing:border-box;background:#eef4ec!important;color:#2d5a2b!important;border:0!important;border-radius:0!important;font-size:14px!important;line-height:1.5;text-align:left!important}
+.is-account .acc-body .co-section--content,.is-account .acc-body .co-checkout-block--padded{padding:0!important;margin:0!important;max-width:none!important;width:auto!important;background:none!important;box-shadow:none!important;border:0!important}
+.is-account .acc-body .co-title--h2{font-size:11px!important;line-height:1.3;letter-spacing:.16em;text-transform:uppercase;font-weight:500!important;margin:36px 0 0!important;padding:0 0 12px!important;border-bottom:1px solid var(--ink)}
+.is-account .acc-body .co-title--h2:first-child{margin-top:0!important}
+.is-account .co-order-information{border:0!important;padding:0!important;margin:0!important}
+.is-account .co-order-information_row{display:grid!important;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:4px 20px;margin:0!important;padding:14px 0!important;border-bottom:1px solid var(--line);align-items:baseline}
+.is-account .co-order-information_title{margin:0!important;flex:none!important;color:var(--muted)!important;opacity:1!important;font-size:13px;line-height:1.45}
+.is-account .co-order-information_value{margin:0!important;display:block!important;flex:none!important;font-size:14px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.is-account .co-order-information_value>*{margin:0!important}
+.acc-note{display:block;color:var(--muted);font-size:13px;margin-top:2px!important}
+.acc-row--sum .co-order-information_value{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px!important}
+.acc-row--sum .co-price{font-size:17px;font-weight:500;margin-right:6px!important;white-space:nowrap}
+.is-account .co-order-state{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px 0 10px!important;border:0!important;border-radius:999px!important;background:var(--soft);color:var(--ink);font-size:12px;letter-spacing:.02em;white-space:nowrap}
+.is-account .co-order-state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.is-account .co-order-state.is-warn{background:#fbf1e1;color:#8a5200}
+.is-account .co-order-state.is-ok{background:#e9f3e7;color:#2d6a2a}
+.is-account .co-order-state.is-bad{background:#f7e9e8;color:#9b2c24}
+.acc-actions{display:flex;flex-wrap:wrap;gap:10px;width:100%;margin-top:12px!important}
+.acc-actions form{display:contents}
+.acc-actions .acc-pay,.acc-actions .acc-ghost,.acc-actions input[type=submit]{flex:1 1 200px;max-width:280px;height:50px!important;min-height:50px;margin:0!important;padding:0 22px!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;border-radius:0!important;font-size:11.5px!important;letter-spacing:.14em!important;text-transform:uppercase;font-weight:500!important;text-decoration:none!important;line-height:1!important;-webkit-appearance:none;appearance:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.acc-actions .acc-pay{background:var(--ink)!important;color:#fff!important;border:1px solid var(--ink)!important}
+.acc-actions .acc-pay:hover{background:#333!important}
+.acc-actions .acc-ghost{background:#fff!important;color:var(--ink)!important;border:1px solid var(--ink)!important}
+.acc-actions .acc-ghost:hover{background:var(--ink)!important;color:#fff!important}
+.acc-tg{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--ink)!important;text-decoration:none!important;transition:border-color .2s}
+.acc-tg:hover{border-color:var(--ink)}
+.acc-tg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.acc-tg-off{display:inline-block;margin-left:10px!important}
+.acc-in .acc-body .acc-tg-off input[type=submit],.acc-tg-off input{height:auto!important;min-height:0!important;min-width:0!important;width:auto!important;display:inline!important;background:none!important;border:0!important;color:var(--muted)!important;font-size:12px!important;text-decoration:underline;padding:0!important;height:auto!important;text-transform:none!important;letter-spacing:0!important}
+.acc-back{display:inline-block;margin-top:4px;font-size:13px;color:var(--muted)!important;text-decoration:none!important}
+.acc-back:hover{color:var(--ink)!important}
+/* состав заказа — как чек: название слева, сумма справа */
+.is-account .co-table--to_card,.is-account .co-table--to_card tbody{display:block!important;width:100%!important;border:0!important;margin:0!important}
+.is-account .co-table--to_card .co-table-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;row-gap:3px;margin:0!important;padding:14px 0!important;border:0!important;border-bottom:1px solid var(--line)!important;background:none!important}
+.is-account .co-table--to_card .co-table-row--head{display:none!important}
+.is-account .co-table--to_card .co-table-cell{display:block!important;padding:0!important;margin:0!important;border:0!important;text-align:left!important;width:auto!important;font-size:14px;line-height:1.45}
+.is-account .co-table--to_card .co-table-cell::before{content:none!important;display:none!important}
+.is-account .co-table--to_card [class*="co-table-cell--hide"]{display:block!important}
+.is-account .co-table--to_card .co-table-row--body>.co-table-cell:nth-child(1){grid-column:1;grid-row:1}
+.is-account .co-table--to_card .co-table-row--body>.co-table-cell:nth-child(2){grid-column:1;grid-row:2;color:var(--muted);font-size:12.5px}
+.is-account .co-table--to_card .co-table-row--body>.co-table-cell:nth-child(2)::before{content:"Количество: "!important;display:inline!important}
+.is-account .co-table--to_card .co-table-row--body>.co-table-cell:nth-child(3){grid-column:2;grid-row:1/3;text-align:right!important;white-space:nowrap;font-weight:500}
+.is-account .co-table--to_card .acc-row--note>.co-table-cell:nth-child(1){grid-row:1;color:var(--muted);font-size:13px}
+.is-account .co-table--to_card .acc-row--note>.co-table-cell:nth-child(2){grid-column:2;grid-row:1;color:var(--ink);font-size:14px;text-align:right!important;white-space:nowrap}
+.is-account .co-table--to_card .acc-row--note>.co-table-cell:nth-child(2)::before{content:none!important}
+.is-account .co-table--to_card .acc-row--note.is-zero{grid-template-columns:1fr}
+.is-account .co-table--to_card .acc-row--note.is-zero>.co-table-cell:nth-child(2){display:none!important}
+.is-account .co-table--to_card .co-table-row--foot{display:block!important;border-bottom:0!important;padding-top:18px!important}
+.is-account .co-table--to_card .co-table-cell--foot{display:flex!important;justify-content:space-between;align-items:baseline;gap:16px}
+.is-account .co-order_history-total_title{font-size:11px!important;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.is-account .co-order_history-total_sum{font-size:20px;font-weight:500}
+.acc-order .acc-body>div>div[style*="padding-top"]{display:none}
+@media (max-width:599px){
+  .is-account .co-order-information_row{grid-template-columns:minmax(96px,34%) minmax(0,1fr);gap:4px 14px;padding:12px 0!important}
+  .is-account .co-order-information_title{font-size:12.5px}
+  .acc-row--wide{grid-template-columns:1fr!important}
+  .acc-actions .acc-pay,.acc-actions .acc-ghost,.acc-actions input[type=submit]{flex:1 1 100%;max-width:none}
+}
+.acc-g--one{grid-template-columns:minmax(0,1fr)!important;max-width:760px}
+/* ===== R7: кнопки форм кабинета — одинаковые везде ===== */
+.acc-in .acc-body .co-form-controls{justify-content:flex-start!important;text-align:left!important}
+.acc-in .acc-body .co-form-controls input[type=submit],.acc-in .acc-body .co-form-controls button[type=submit],.acc-in .acc-body .co-form-controls .co-button:not(.co-button--link),.acc-in .acc-body form>input[type=submit],.acc-in .acc-body form>button[type=submit]{height:52px!important;min-height:52px!important;line-height:1!important;padding:0 32px!important;margin:0!important;min-width:260px;width:auto;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;border-radius:0!important;display:inline-flex!important;align-items:center;justify-content:center;float:none!important}
+@media (max-width:599px){.acc-in .acc-body .co-form-controls input[type=submit],.acc-in .acc-body .co-form-controls button[type=submit],.acc-in .acc-body .co-form-controls .co-button:not(.co-button--link),.acc-in .acc-body form>input[type=submit],.acc-in .acc-body form>button[type=submit]{width:100%!important;min-width:0}}
+/* «Скидки и бонусы» */
+.acc-bonus{display:grid;gap:28px;align-items:center;background:var(--soft);padding:clamp(22px,4vw,40px)}
+@media (min-width:700px){.acc-bonus{grid-template-columns:minmax(0,320px) minmax(0,1fr)}}
+.acc-bonus .lc{max-width:340px}
+.acc-bonus__txt{display:grid;gap:10px;justify-items:start}
+.acc-bonus__txt .u{color:var(--muted);font-size:10px;letter-spacing:.16em}
+.acc-bonus__txt h2{font-weight:400;font-size:clamp(20px,2vw,26px);text-transform:uppercase;line-height:1.15}
+.acc-bonus__txt p{color:#555;font-size:14px;line-height:1.6}
+.acc-bonus__txt .btn{margin-top:8px}
+/* ===== R7: оформление — кнопка «Подтвердить заказ» не вылезает за экран ===== */
+.sg-co .co-button--checkout,.sg-co .js-button-checkout_submit{margin:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}
+/* Долями — график платежей */
+.sg-co .sg-dol{margin-top:12px;max-width:440px}
+.sg-dol__sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;margin:0}
+.sg-dol__sum b{font-weight:500}
+.sg-dol__tag{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--ink);color:#fff;font-size:11px;letter-spacing:.02em;line-height:1.3}
+.sg-dol__steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sg-dol__steps li{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.sg-dol__steps li i{display:block;height:3px;border-radius:2px;background:#dcdcdc;margin-bottom:4px}
+.sg-dol__steps li.is-now i{background:var(--ink)}
+.sg-dol__steps li.is-now span{color:var(--ink)}
+.sg-dol__steps li b{font-weight:500;color:var(--ink);font-size:13px;white-space:nowrap}
+.sg-dol__note{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}

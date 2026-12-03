@@ -11,7 +11,7 @@
       {% endfor %}
       {% endif %}
     </div>
-    <div class="gal__dots">{% for image in product.images %}<i{% if forloop.first %} class="is-on"{% endif %}></i>{% endfor %}</div>
+    {% unless product.title contains 'ертификат' %}{% if product.images.size > 1 %}<div class="gal__dots">{% for image in product.images %}<i{% if forloop.first %} class="is-on"{% endif %}></i>{% endfor %}</div>{% endif %}{% endunless %}
   </div>
 
   <div class="info">

@@ -78,6 +78,26 @@
   })();
   </script>
   <script>
+  /* Долями: 4 платежа раз в 2 недели — короткая строка всегда, подробный график при выборе */
+  (function(){
+    var M=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+    function money(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'}
+    function total(){var e=document.getElementById('total_price');if(!e)return 0;var v=e.textContent.replace(/[^\d,.]/g,'').replace(',','.');return Math.round(parseFloat(v)||0)}
+    function lbl(){var t=document.querySelectorAll('.co-payment_method');for(var i=0;i<t.length;i++){var ti=t[i].querySelector('.co-payment_method-title');if(ti&&/долями/i.test(ti.textContent))return t[i]}return null}
+    var last='';
+    function draw(){var l=lbl();if(!l)return;var a=total();if(!a)return;var r=l.querySelector('input[type=radio]'),on=!!(r&&r.checked);
+      var key=a+'|'+on;if(key===last&&l.querySelector('.sg-dol'))return;last=key;
+      var part=Math.floor(a/4),first=a-part*3,box=l.querySelector('.sg-dol');
+      if(!box){box=document.createElement('div');box.className='sg-dol';(l.querySelector('.co-toggable_field-information')||l).appendChild(box)}
+      var d=new Date(),h='<p class="sg-dol__sum"><b>'+money(Math.round(a/4))+' × 4 платежа</b><span class="sg-dol__tag">без переплат</span></p>';
+      if(on){h+='<ol class="sg-dol__steps">';for(var i=0;i<4;i++){var x=new Date(d.getTime()+i*14*864e5);h+='<li'+(i===0?' class="is-now"':'')+'><i></i><span>'+(i===0?'сегодня':x.getDate()+' '+M[x.getMonth()])+'</span><b>'+money(i===0?first:part)+'</b></li>'}
+        h+='</ol><p class="sg-dol__note">Первый платёж сегодня, остальные списываются автоматически раз в 2 недели. Картой любого банка, без комиссий.</p>'}
+      box.innerHTML=h}
+    document.addEventListener('change',function(e){if(e.target&&e.target.name==='order[payment_gateway_id]')setTimeout(draw,30)});
+    document.addEventListener('DOMContentLoaded',function(){draw();var t=document.getElementById('total_price');t&&new MutationObserver(function(){setTimeout(draw,60)}).observe(t,{childList:true,characterData:true,subtree:true});setInterval(draw,1500)});
+  })();
+  </script>
+  <script>
   /* чёткие миниатюры в корзине оформления */
   document.addEventListener('DOMContentLoaded',function(){[].forEach.call(document.querySelectorAll('.co-basket_item-image img'),function(i){if(/\/thumb_/.test(i.src))i.src=i.src.replace('/thumb_','/medium_')})});
   </script>
