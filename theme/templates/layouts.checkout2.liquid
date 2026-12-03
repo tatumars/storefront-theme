@@ -99,18 +99,30 @@
   </script>
   {% if client %}<template id="sg-cl" data-n="{{ client.name | escape }}" data-p="{{ client.phone | escape }}" data-e="{{ client.email | escape }}"></template>{% endif %}
   <script>
-  /* «Вы авторизовались как …» — добавляем телефон и email */
+  /* «Вы авторизовались как …»: телефон и email одной карточкой, поля прячем (данные уже заполнены) — «Изменить» их показывает */
   (function(){
+    var edit=false;
     function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-    function run(){var d=document.getElementById('sg-cl');if(!d||document.querySelector('.sg-cl'))return;
-      var el=document.querySelector('.co-client-logged');
-      if(!el){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){if(/авторизовались как/i.test(n.nodeValue)){el=n.parentElement;break}}}
-      if(!el)return;var box=el.closest('.co-client-info')||el.parentElement,txt=box.textContent.replace(/\s+/g,'');
-      var p=d.getAttribute('data-p')||'',e=d.getAttribute('data-e')||'',h='';
-      if(p&&txt.indexOf(p.replace(/\s+/g,''))<0)h+='<span><i>Телефон</i>'+esc(p)+'</span>';
-      if(e&&txt.indexOf(e)<0)h+='<span><i>Email</i>'+esc(e)+'</span>';
-      if(!h)return;el.classList.add('sg-cl-who');el.insertAdjacentHTML('afterend','<div class="sg-cl">'+h+'</div>')}
-    document.addEventListener('DOMContentLoaded',function(){run();setInterval(run,1500)});
+    function inp(n){return document.querySelector('[name="client['+n+']"]')}
+    function wrap(n){var i=inp(n);return i&&i.closest('.co-input')}
+    function val(n,d){var i=inp(n);return (i&&i.value.trim())||(d&&d.getAttribute('data-'+n.charAt(0)))||''}
+    function run(){var d=document.getElementById('sg-cl');if(!d)return;
+      var card=document.querySelector('.sg-cl');
+      if(!card){var el=document.querySelector('.co-client-logged');
+        if(!el){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){if(/авторизовались как/i.test(n.nodeValue)){el=n.parentElement;break}}}
+        var ph=wrap('phone');if(!el&&!ph)return;
+        card=document.createElement('div');card.className='sg-cl';
+        if(el){el.classList.add('sg-cl-who');el.parentNode.insertBefore(card,el.nextSibling)}else ph.parentNode.insertBefore(card,ph);
+        card.addEventListener('click',function(e){if(e.target.closest('.sg-cl__edit')){edit=true;run();var f=inp('phone');f&&f.focus()}})}
+      var p=val('phone',d),m=val('email',d),bad=false;
+      ['name','phone','email'].forEach(function(n){var w=wrap(n);if(!w)return;var err=/co-input--error/.test(w.className);if(err)bad=true;w.classList.toggle('sg-cl-hid',!edit&&!err&&!!val(n))});
+      if(bad)edit=true;
+      var cu=document.querySelector('.co-customer');
+      if(cu){var left=[].some.call(cu.querySelectorAll('.co-input'),function(w){return w.offsetParent&&!w.classList.contains('sg-cl-hid')&&w.querySelector('input:not([type=hidden]),textarea,select')});cu.classList.toggle('sg-cl-hid',!edit&&!left)}
+      var h=(p?'<span><i>Телефон</i>'+esc(p)+'</span>':'')+(m?'<span><i>Email</i>'+esc(m)+'</span>':'')+(edit?'':'<button type="button" class="sg-cl__edit">Изменить данные</button>');
+      if(card.getAttribute('data-h')!==h){card.setAttribute('data-h',h);card.innerHTML=h}
+      card.hidden=edit||(!p&&!m)}
+    document.addEventListener('DOMContentLoaded',function(){run();setInterval(run,800)});
   })();
   </script>
   <script>
