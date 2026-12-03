@@ -1,0 +1,14 @@
+{% comment %} Карточка товара. Ожидает переменную product. sg_new = true — показать метку New. {% endcomment %}
+{% assign im1 = product.images[0] %}{% assign im2 = product.images[1] %}
+<a class="card" href="{{ product.url }}" data-id="{{ product.id }}"{% if product.variants.size == 1 %} data-single="{{ product.variants.first.id }}"{% endif %}>
+  <div class="card__img">
+    {% if product.old_price > product.price %}{% assign pct = product.price | times: 100 | divided_by: product.old_price | round %}<span class="card__tag sale">−{{ 100 | minus: pct }}%</span>{% elsif sg_new %}<span class="card__tag">New</span>{% endif %}
+    {% if im1 %}<img src="{{ im1.original_url | image_url: 600 }}" srcset="{{ im1.original_url | image_url: 400 }} 400w, {{ im1.original_url | image_url: 600 }} 600w, {{ im1.original_url | image_url: 900 }} 900w" sizes="(min-width:900px) 25vw, 50vw" loading="lazy" decoding="async" alt="{{ product.title | escape }}">{% endif %}
+    {% if im2 %}<img src="{{ im2.original_url | image_url: 600 }}" srcset="{{ im2.original_url | image_url: 400 }} 400w, {{ im2.original_url | image_url: 600 }} 600w, {{ im2.original_url | image_url: 900 }} 900w" sizes="(min-width:900px) 25vw, 50vw" loading="lazy" decoding="async" alt="">{% endif %}
+    {% if product.available %}
+    <button class="card__add" aria-label="Быстро добавить" data-quick><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16"/></svg></button>
+    <div class="card__sizes"><p>Выберите размер</p><div>{% for v in product.variants %}<button class="chip" {% unless v.available %}disabled{% endunless %} data-add="{{ v.id }}">{{ v.title }}</button>{% endfor %}</div></div>
+    {% endif %}
+  </div>
+  <div class="card__meta"><span class="card__t">{{ product.title }}</span>{% include 'sg-price' %}</div>
+</a>

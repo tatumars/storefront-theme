@@ -1,0 +1,10 @@
+<div class="cart-page">
+  <h1>Корзина</h1>
+  <div id="cartPage"><div class="empty">Загрузка…</div></div>
+  <noscript>
+    <form action="{{ cart_url }}" method="post"><input type="hidden" name="_method" value="put"><input type="hidden" name="make_order" value="">
+      {% for item in cart.items %}<p>{{ item.title }} — {{ item.quantity }} шт. — {{ item.total_price | money }}</p>{% endfor %}
+      <button class="btn btn--dark">Оформить заказ</button>
+    </form>
+  </noscript>
+</div>

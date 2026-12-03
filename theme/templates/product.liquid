@@ -1,0 +1,60 @@
+<script type="application/json" id="pjson">{{ product | json }}</script>
+{% assign one = false %}{% if product.variants.size == 1 %}{% assign one = true %}{% endif %}
+<div class="pdp" id="pdp" data-id="{{ product.id }}">
+  <div class="gal">
+    <div class="gal__track" id="gal">
+      {% for image in product.images %}
+      <figure><img src="{{ image.original_url | image_url: 1000 }}" srcset="{{ image.original_url | image_url: 600 }} 600w, {{ image.original_url | image_url: 1000 }} 1000w, {{ image.original_url | image_url: 1500 }} 1500w" sizes="(min-width:900px) 30vw, 100vw" data-full="{{ image.original_url | image_url: 2000 }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" alt="{{ product.title | escape }}{% unless forloop.first %} — фото {{ forloop.index }}{% endunless %}"></figure>
+      {% endfor %}
+    </div>
+    <div class="gal__dots">{% for image in product.images %}<i{% if forloop.first %} class="is-on"{% endif %}></i>{% endfor %}</div>
+  </div>
+
+  <div class="info">
+    <div class="crumbs"><a href="/">Главная</a>{% if collection %} / <a href="{{ collection.url }}">{{ collection.title }}</a>{% endif %}</div>
+    <h1>{{ product.title }}</h1>
+    {% include 'sg-price' %}
+    {% assign part = product.price | divided_by: 4 | ceil %}
+    <div class="pay4"><span>4 × <b>{{ part | money }}</b> с Долями</span><span class="segs"><i></i><i></i><i></i><i></i></span></div>
+    <div class="ya-split"></div>
+
+    <form action="/cart_items" method="post" id="buyForm">
+      {% if product.available %}
+        <div class="opt"><span class="u">Размер</span></div>
+        <div class="sizes" id="sizes">
+          {% for v in product.variants %}<button type="button" class="chip{% if one %} is-on{% endif %}" data-v="{{ v.id }}" data-price="{{ v.price | money }}" {% unless v.available %}disabled{% endunless %}>{{ v.title }}</button>{% endfor %}
+        </div>
+        <input type="hidden" name="variant_id" id="vid" value="{% if one %}{{ product.variants.first.id }}{% endif %}">
+        <div class="buy"><button class="btn btn--dark" id="add" type="submit">{% if one %}Добавить в корзину{% else %}Выберите размер{% endif %}</button></div>
+      {% else %}
+        <div class="buy"><button class="btn" disabled>Нет в наличии</button></div>
+      {% endif %}
+    </form>
+
+    <div class="acc">
+      {% if product.description != blank %}<details open><summary>Описание</summary><div class="body rte">{{ product.description }}</div></details>{% endif %}
+      {% if product.properties.size > 0 %}
+      <details><summary>Характеристики</summary><div class="body">
+        {% for property in product.properties %}{% assign vals = '' %}{% for ch in property.characteristics %}{% assign vals = vals | append: ch.title %}{% unless forloop.last %}{% assign vals = vals | append: ', ' %}{% endunless %}{% endfor %}{% if vals != '' and property.title != 'размер' %}<div><span style="color:var(--muted)">{{ property.title }}:</span> {{ vals }}</div>{% endif %}{% endfor %}
+      </div></details>
+      {% endif %}
+      <details><summary>Доставка и оплата</summary><div class="body">Доставка по всей России — способы, сроки и стоимость рассчитываются при оформлении заказа.
+Оплата картой, СБП или Долями — 4 платежа без переплат.</div></details>
+      <details><summary>Обмен и возврат</summary><div class="body">Если вещь не подошла — оформите обмен или возврат, условия на странице <a href="/page/return" class="u" style="border-bottom:1px solid">возврата</a>.</div></details>
+    </div>
+  </div>
+</div>
+
+{% assign rel = product.related_products %}
+{% if rel.size == 0 %}{% assign rel = product.similar_products %}{% endif %}
+<section class="sec"><div class="sec__h"><h2>Дополнить образ</h2></div>
+  <div class="rail">
+    {% assign shown = 0 %}
+    {% if rel.size > 0 %}
+      {% for product in rel limit: 8 %}{% include 'sg-card' %}{% endfor %}
+    {% else %}
+      {% assign cur_id = product.id %}
+      {% for product in collections['new-collection'].products limit: 9 %}{% if product.id != cur_id and shown < 8 %}{% include 'sg-card' %}{% assign shown = shown | plus: 1 %}{% endif %}{% endfor %}
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,14 @@
+<div class="search-page page">
+  <h1>Поиск</h1>
+  <form action="/search" method="get"><input name="q" value="{{ search.query | escape }}" placeholder="Что ищем?" autocomplete="off"></form>
+  {% paginate search.results by 24 %}
+    {% if search.performed? %}
+      {% if search.results != empty %}
+        <div class="grid" data-d="md">{% for product in search.results %}{% include 'sg-card' %}{% endfor %}</div>
+        {% include 'sg-pagination' %}
+      {% else %}
+        <div class="empty-state"><p>Ничего не нашли по запросу «{{ search.query | escape }}»</p><a class="btn" href="/collection/new-collection">Смотреть новинки</a></div>
+      {% endif %}
+    {% endif %}
+  {% endpaginate %}
+</div>

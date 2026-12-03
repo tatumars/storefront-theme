@@ -1,0 +1,59 @@
+{% assign newc = collections['new-collection'] %}
+{% assign hero = nil %}
+{% for p in newc.products %}{% if p.url contains '/kurtka-short-graphite' %}{% assign hero = p %}{% endif %}{% endfor %}
+{% unless hero %}{% assign hero = newc.products.first %}{% endunless %}
+
+<section class="hero">
+  <a class="hero__a" href="{{ newc.url | default: '/collection/new-collection' }}">
+    <picture><source media="(min-width:900px)" srcset="{{ 'hero_0_l.webp' | asset_url }}"><img src="{{ 'hero_0_m.webp' | asset_url }}" alt="{{ account.title | escape }} — новая коллекция" fetchpriority="high"></picture>
+    <div class="hero__txt"><span class="btn btn--light reveal">Смотреть коллекцию</span></div>
+  </a>
+  {% if hero %}
+  <a class="hero__b" href="{{ hero.url }}">
+    <img src="{{ hero.first_image.original_url | image_url: 1000 }}" srcset="{{ hero.first_image.original_url | image_url: 700 }} 700w, {{ hero.first_image.original_url | image_url: 1000 }} 1000w, {{ hero.first_image.original_url | image_url: 1400 }} 1400w" sizes="50vw" alt="{{ hero.title | escape }}">
+    <div class="hero__lbl"><p class="u reveal" style="color:var(--muted)">Winter 26 · Новая коллекция</p><p class="reveal">{{ hero.title }} — {{ hero.price | money }}</p><span class="hero__ctas reveal"><span class="btn btn--dark">Купить</span><span class="btn" data-href="{{ newc.url }}">Вся коллекция</span></span></div>
+  </a>
+  {% endif %}
+</section>
+
+{% include 'sg-looks' %}
+<section class="lb" id="lb">
+  <div class="lb__head"><div><p class="u">Try the look</p><h2>Собери образ</h2></div><span class="lb__idx" id="lbIdx"></span></div>
+  <div class="lb__stage" id="lbStage">
+    <div class="lb__name" id="lbName"></div>
+    <aside class="lb__panel" id="lbPanel"></aside>
+  </div>
+  <div class="lb__bar"><button class="arr" id="lbPrev" aria-label="Назад">←</button><div class="lb__prog"><i id="lbProg"></i></div><button class="arr" id="lbNext" aria-label="Вперёд">→</button><button class="btn btn--dark" id="lbOpen">Смотреть образ</button></div>
+</section>
+
+<section class="sec">
+  <div class="sec__h rv"><h2>New in</h2><a class="link" href="{{ newc.url }}">Смотреть все</a></div>
+  <div class="rail-wrap"><button class="rail-nav prev" aria-label="Назад">←</button>
+    <div class="rail" id="rail">{% assign sg_new = true %}{% for product in newc.products limit: 12 %}{% include 'sg-card' %}{% endfor %}{% assign sg_new = false %}</div>
+  <button class="rail-nav next" aria-label="Вперёд">→</button></div>
+</section>
+
+<section class="band" aria-hidden="true"><div id="band">{% for i in (1..6) %}SOHOGIRLS <em>Winter 26</em> {% endfor %}</div></section>
+
+<section class="fl" id="fl"><div class="fl__s">
+  <h2 class="fl__t"><span>Winter</span><span>Lookbook</span></h2>
+  <div class="fl__cap"><p class="u" style="color:var(--muted)">Образ</p><div class="nm" id="flName"></div><button class="btn btn--dark" id="flBuy">Собрать образ</button></div>
+  <div class="fl__cnt" id="flCnt"></div>
+</div></section>
+
+<section class="sec">
+  <div class="sec__h rv"><h2>Категории</h2><a class="link" href="/collection/all">Весь каталог</a></div>
+  <div class="tiles">
+    {% assign tile_handles = 'outerwear,hoodies-and-sweatshirts,sport-pants,skirts' | split: ',' %}
+    {% for h in tile_handles %}{% assign c = collections[h] %}{% if c.url %}{% assign tp = c.products.first %}
+      <a class="tile rv" href="{{ c.url }}">{% if tp.first_image %}<img src="{{ tp.first_image.original_url | image_url: 600 }}" srcset="{{ tp.first_image.original_url | image_url: 450 }} 450w, {{ tp.first_image.original_url | image_url: 800 }} 800w" sizes="(min-width:900px) 25vw, 50vw" loading="lazy" alt="">{% endif %}<span>{{ c.title }} <em style="font-style:normal">→</em></span></a>
+    {% endif %}{% endfor %}
+  </div>
+</section>
+
+<section class="perks rv">
+  <div class="perk"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg><div><b>Доставка по России</b><p>Сроки и цена — при оформлении заказа</p></div></div>
+  <div class="perk"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18"/></svg><div><b>Оплата Долями</b><p>4 платежа без переплат</p></div></div>
+  <div class="perk"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><div><b>Обмен и возврат</b><p>Просто и без лишних вопросов</p></div></div>
+  <div class="perk"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><div><b>Личный кабинет</b><p>История заказов и статусы доставки</p></div></div>
+</section>

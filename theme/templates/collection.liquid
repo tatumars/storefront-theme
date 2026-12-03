@@ -1,0 +1,40 @@
+{% include 'sg-cats' %}
+<div class="cat-h">
+  <div class="crumbs"><a href="/">Главная</a> / {{ collection.title }}</div>
+  <h1>{{ collection.title }}</h1>
+</div>
+<div class="toolbar">
+  <div class="chips">
+    {% for h in sg_cat_handles %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}"{% if c.id == collection.id %} class="is-on"{% endif %}>{{ c.title }}</a>{% endif %}{% endfor %}
+  </div>
+  <div class="tb-r">
+    <form action="{{ collection.url }}" method="get" class="hide-m" id="sortForm">
+      <select id="sort" name="order" aria-label="Сортировка" onchange="this.form.submit()">
+        {{ "" | select_option: order, 'Рекомендуем' }}
+        {{ "price" | select_option: order, 'Цена ↑' }}
+        {{ "descending_price" | select_option: order, 'Цена ↓' }}
+        {{ "descending_age" | select_option: order, 'Сначала новые' }}
+      </select>
+    </form>
+    <div class="dens">
+      <button data-d="lg" aria-label="Крупная сетка"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14"/></svg></button>
+      <button data-d="md" class="is-on" aria-label="Сетка"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="14"/><rect x="9" y="1" width="6" height="14"/></svg></button>
+      <button data-d="sm" class="hide-m" aria-label="Мелкая сетка"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="3" height="6"/><rect x="6.5" y="1" width="3" height="6"/><rect x="12" y="1" width="3" height="6"/><rect x="1" y="9" width="3" height="6"/><rect x="6.5" y="9" width="3" height="6"/><rect x="12" y="9" width="3" height="6"/></svg></button>
+    </div>
+  </div>
+</div>
+
+{% paginate collection.products by 24 %}
+  {% assign n = collection.products_count %}
+  {% assign n100 = n | modulo: 100 %}{% assign n10 = n | modulo: 10 %}
+  <div class="count">{{ n }} {% if n100 > 10 and n100 < 20 %}товаров{% elsif n10 == 1 %}товар{% elsif n10 > 1 and n10 < 5 %}товара{% else %}товаров{% endif %}</div>
+  {% if collection.products.size > 0 %}
+    {% if collection.handle == 'new-collection' %}{% assign sg_new = true %}{% endif %}
+    <div class="grid" data-d="md">{% for product in collection.products %}{% include 'sg-card' %}{% endfor %}</div>
+  {% else %}
+    <div class="empty-state"><p>В этой категории пока ничего нет</p><a class="btn" href="/collection/new-collection">Смотреть новинки</a></div>
+  {% endif %}
+  {% include 'sg-pagination' %}
+{% endpaginate %}
+
+{% if collection.description != blank and paginate.current_page == 1 %}<div class="page rte" style="padding-top:0">{{ collection.description }}</div>{% endif %}

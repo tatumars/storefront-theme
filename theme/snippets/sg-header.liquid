@@ -1,0 +1,21 @@
+{% include 'sg-cats' %}
+<header class="hdr" id="hdr">
+  <div class="hdr__l">
+    <button class="ico" id="openMenu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+    <nav class="hdr__nav">
+      {% if linklists[settings.header_menu_permalink].links.size > 0 %}
+        {% for link in linklists[settings.header_menu_permalink].links limit: 5 %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      {% else %}
+        <a href="/collection/new-collection">New</a><a href="/collection/show-all">Каталог</a><a href="/collection/sale-1">Sale</a>
+      {% endif %}
+    </nav>
+  </div>
+  <a href="/" class="logo" aria-label="{{ account.title | escape }}"></a>
+  <div class="hdr__r">
+    <button class="ico" id="openSearch" aria-label="Поиск"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <a class="ico hide-m" href="/client_account/login" aria-label="Личный кабинет"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg></a>
+    <button class="ico" id="openCart" aria-label="Корзина"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="cnt" id="cnt"></span></button>
+  </div>
+</header>

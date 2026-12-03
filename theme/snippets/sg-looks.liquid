@@ -1,0 +1,17 @@
+{% comment %}
+  Образы для «Собери образ» и «Winter Lookbook».
+  n — название, cut — картинка-вырезка из media, r — пропорция (ширина/высота), items — handle товаров (из адреса /product/<handle>).
+  Чтобы поменять образ: загрузить новую вырезку в файлы темы и поправить строку ниже.
+{% endcomment %}
+<script type="application/json" id="sgLooks">[
+ {"n":"Warm Chocolate","cut":"{{ 'cut_1952297521_2.webp' | asset_url }}","r":0.371,"items":["hudi-warm-chocolate","tolstovka-warm-chocolate","bryuki-relaxa-warm-chocolate"]},
+ {"n":"Warm Black","cut":"{{ 'cut_1947768393_0.webp' | asset_url }}","r":0.339,"items":["hudi-warm-black","tolstovka-warm-black","bryuki-relaxa-warm-black"]},
+ {"n":"Light Grey","cut":"{{ 'cut_1869546945_0.webp' | asset_url }}","r":0.362,"items":["kurtka-noa-light-grey","tolstovka-warm-light-grey","bryuki-warm-light-grey"]},
+ {"n":"Velvet Grey","cut":"{{ 'cut_1939204849_1.webp' | asset_url }}","r":0.365,"items":["tolstovka-yoko-velvet-grey","bryuki-flow-velvet-grey"]},
+ {"n":"Voila Grey","cut":"{{ 'cut_1843493321_0.webp' | asset_url }}","r":0.349,"items":["tolstovka-v-polosku","bryuki-voila-grey","yubka-voila-grey"]},
+ {"n":"Grid Cocoa","cut":"{{ 'cut_1880217289_0.webp' | asset_url }}","r":0.375,"items":["tolstovka-beige-black","yubka-beige-black"]},
+ {"n":"Warm Melange","cut":"{{ 'cut_1947756657_0.webp' | asset_url }}","r":0.345,"items":["tolstovka-fleece-melange","bryuki-relaxa-fleece-melange"]},
+ {"n":"Zefir Black","cut":"{{ 'cut_1895370489_0.webp' | asset_url }}","r":0.367,"items":["tolstovka-zefir-black","bryuki-zefir-black"]},
+ {"n":"Warm Graphite","cut":"{{ 'cut_1917853153_0.webp' | asset_url }}","r":0.339,"items":["tolstovka-warm-graphite","bryuki-relaxa-warm-graphite"]},
+ {"n":"Dark Blue","cut":"{{ 'cut_1869551961_0.webp' | asset_url }}","r":0.369,"items":["kurtka-noa-dark-blue","zhilet-joy-ii-dark-blue"]}
+]</script>

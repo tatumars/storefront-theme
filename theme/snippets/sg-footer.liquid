@@ -1,0 +1,24 @@
+<footer>
+  <div class="ft">
+    <div>
+      <h4>Узнавай первой</h4>
+      <p style="font-size:13px;opacity:.85;max-width:360px">О новых коллекциях, закрытых распродажах и сезонных скидках.</p>
+      <form class="sub" action="/client_account/contacts/new" method="get"><input type="email" name="email" placeholder="E-mail" required><button class="u">Подписаться →</button></form>
+    </div>
+    <div><h4>Каталог</h4>
+      {% for h in sg_cat_handles limit: 6 %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}">{{ c.title }}</a>{% endif %}{% endfor %}
+    </div>
+    <div><h4>Покупателям</h4>
+      {% if linklists[settings.footer_menu_permalink].links.size > 0 %}
+        {% for link in linklists[settings.footer_menu_permalink].links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
+      {% endif %}
+    </div>
+    <div><h4>Мы в соцсетях</h4>
+      {% if settings.telegram != blank %}<a href="{{ settings.telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
+      {% if settings.vk != blank %}<a href="{{ settings.vk }}" target="_blank" rel="noopener">VK</a>{% endif %}
+      {% if settings.tiktok != blank %}<a href="{{ settings.tiktok }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
+      {% if settings.instagram != blank %}<a href="{{ settings.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+    </div>
+  </div>
+  <div class="ft-b"><span class="logo"></span><small>© {{ 'now' | date: '%Y' }} {{ account.title }}</small></div>
+</footer>
