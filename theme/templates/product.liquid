@@ -1,4 +1,3 @@
-{% assign sg_ph = product.url | split: "?" | first | split: "/" | last %}{% capture sg_pvf %}sg_video_{{ sg_ph }}.mp4{% endcapture %}{% assign sg_pv = sg_pvf | asset_url_if_exists %}{% if sg_pv != blank %}<script>window.SG_PV={{ sg_pv | json }}</script>{% endif %}
 <script type="application/json" id="pjson">{{ product | json }}</script>
 {% assign one = false %}{% if product.variants.size == 1 %}{% assign one = true %}{% endif %}
 <div class="pdp" id="pdp" data-id="{{ product.id }}" data-p="{{ product.price | ceil }}" data-o="{{ product.old_price | ceil }}">
@@ -23,7 +22,8 @@
 {% assign part3 = part | times: 3 %}{% assign plast = product.price | minus: part3 %}
     {% capture sg_p4 %}<span class="p4__ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100" class="a"/><circle cx="18" cy="18" r="15" pathLength="100" class="b"/></svg></span>{% endcapture %}
     {% capture sg_p4s %}<div class="p4__s"><div class="is-now"><i></i><span data-d="0">сегодня</span><b>{% include 'sg-money', amount: part %}</b></div><div><i></i><span data-d="14">через 2 нед.</span><b>{% include 'sg-money', amount: part %}</b></div><div><i></i><span data-d="28">через 4 нед.</span><b>{% include 'sg-money', amount: part %}</b></div><div><i></i><span data-d="42">через 6 нед.</span><b>{% include 'sg-money', amount: plast %}</b></div></div>{% endcapture %}
-    <div class="pay4" id="pay4">
+    {% assign sg_isgift = false %}{% if product.title contains 'ертификат' %}{% assign sg_isgift = true %}{% endif %}
+    {% unless sg_isgift %}<div class="pay4" id="pay4">
       <div class="pay4__h"><span class="u">Оплата частями</span><div class="pay4__tabs" role="tablist"><button type="button" role="tab" class="is-on" aria-selected="true" data-t="split">Сплит</button><button type="button" role="tab" aria-selected="false" data-t="dol">Долями</button></div></div>
       <div class="pay4__p" data-p="split" role="tabpanel">
         <div class="p4">{{ sg_p4 }}<div class="p4__h"><p>Яндекс Сплит · 2 месяца</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}
@@ -33,14 +33,14 @@
         <div class="p4">{{ sg_p4 }}<div class="p4__h"><p>Долями · 6 недель</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}
           <div class="p4__f"><button type="button" data-sheet="dol">Как это работает</button><span>Картой любого банка</span></div></div>
       </div>
-    </div>
+    </div>{% endunless %}
 
     <div class="swatches" id="swatches" hidden></div>
     <form action="/cart_items" method="post" id="buyForm">
       {% assign is_gift = false %}{% if product.title contains 'ертификат' %}{% assign is_gift = true %}{% endif %}
       <div class="opt"><span class="u">{% if is_gift %}Номинал{% else %}Размер{% endif %} <em id="szName"></em></span>{% unless is_gift %}<button type="button" class="opt__lnk" id="sizeGuide">Таблица размеров</button>{% endunless %}</div>
       <div class="sizes" id="sizes">
-        {% for v in product.variants %}<button type="button" class="chip{% if one and v.available %} is-on{% endif %}{% unless v.available %} is-out{% endunless %}" data-v="{{ v.id }}" data-av="{% if v.available %}1{% else %}0{% endif %}">{{ v.title }}</button>{% endfor %}
+        {% for v in product.variants %}{% assign vt = v.title | strip %}{% if vt == blank %}{% if is_gift %}{% capture vt %}{% include 'sg-money', amount: v.price %}{% endcapture %}{% else %}{% assign vt = 'ONESIZE' %}{% endif %}{% endif %}<button type="button" class="chip{% if one and v.available %} is-on{% endif %}{% unless v.available %} is-out{% endunless %}" data-v="{{ v.id }}" data-av="{% if v.available %}1{% else %}0{% endif %}">{{ vt | strip }}</button>{% endfor %}
       </div>
       <input type="hidden" name="variant_id" id="vid" value="{% if one and product.available %}{{ product.variants.first.id }}{% endif %}">
       <div class="buy">

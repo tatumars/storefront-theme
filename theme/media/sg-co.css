@@ -287,3 +287,8 @@ a:not([class]):focus,.picker-input--active:not([class]),a:not([class]):hover,.li
 
 /* R5: стандартный фон меню InSales (fixed, правая половина экрана) закрывал кабинет */
 .co-sidebar--menu::after,.co-sidebar--menu::before,.insales-checkout2 .co-sidebar--menu:after{display:none!important;content:none!important}
+
+/* R6: ссылки в кабинете/оформлении наследуют цвет — кнопки-ссылки держат свой */
+.sg-co a.btn{color:var(--ink)}
+.sg-co a.btn--dark,.sg-co a.btn--dark:hover{color:#fff!important}
+.sg-co a.btn--dark:hover{background:#333}

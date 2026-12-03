@@ -1,24 +1,46 @@
 <p class="pg-lead">Присоединяйтесь к бонусной программе SOHO BONUS и накапливайте бонусы — ими можно оплатить до 30% стоимости покупки. Участники программы также получают уникальные предложения и первыми узнают о новых коллекциях и акциях.</p>
 
-<section class="pg-sec">
+<section class="pg-sec lcs" style="--logo:url({{ 'logo.svg' | asset_url }})">
   <h2>Уровни карты</h2>
-  <div class="pg-cards">
-    <div class="pg-card">
-      <span class="pg-card__k">3%</span>
-      <h3>Gray Card</h3>
-      <p>При первой покупке.</p>
-    </div>
-    <div class="pg-card">
-      <span class="pg-card__k">5%</span>
-      <h3>Gold Card</h3>
-      <p>При достижении общей суммы 10000 ₽.</p>
-    </div>
-    <div class="pg-card">
-      <span class="pg-card__k">7%</span>
-      <h3>Platinum Card</h3>
-      <p>При достижении общей суммы 50000 ₽.</p>
-    </div>
+  <div class="lcs__row">
+      <figure class="lc lc--gray">
+        <div class="lc__card" tabindex="0" aria-label="Gray Card — 3% бонусами">
+          <span class="lc__logo" aria-hidden="true"></span>
+          <span class="lc__chip" aria-hidden="true"></span>
+          <svg class="lc__nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7.5a6.5 6.5 0 0 1 0 9M11.5 5a10 10 0 0 1 0 14M15 2.8a13 13 0 0 1 0 18.4"/></svg>
+          <span class="lc__pct">3%</span>
+          <span class="lc__num" aria-hidden="true">•••• 0303</span>
+          <span class="lc__lvl">Gray Card</span>
+          <span class="lc__shine" aria-hidden="true"></span>
+        </div>
+        <figcaption><b>Gray Card</b><span>При первой покупке</span></figcaption>
+      </figure>
+      <figure class="lc lc--gold">
+        <div class="lc__card" tabindex="0" aria-label="Gold Card — 5% бонусами">
+          <span class="lc__logo" aria-hidden="true"></span>
+          <span class="lc__chip" aria-hidden="true"></span>
+          <svg class="lc__nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7.5a6.5 6.5 0 0 1 0 9M11.5 5a10 10 0 0 1 0 14M15 2.8a13 13 0 0 1 0 18.4"/></svg>
+          <span class="lc__pct">5%</span>
+          <span class="lc__num" aria-hidden="true">•••• 0505</span>
+          <span class="lc__lvl">Gold Card</span>
+          <span class="lc__shine" aria-hidden="true"></span>
+        </div>
+        <figcaption><b>Gold Card</b><span>Общая сумма покупок от 10 000 ₽</span></figcaption>
+      </figure>
+      <figure class="lc lc--plat">
+        <div class="lc__card" tabindex="0" aria-label="Platinum Card — 7% бонусами">
+          <span class="lc__logo" aria-hidden="true"></span>
+          <span class="lc__chip" aria-hidden="true"></span>
+          <svg class="lc__nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7.5a6.5 6.5 0 0 1 0 9M11.5 5a10 10 0 0 1 0 14M15 2.8a13 13 0 0 1 0 18.4"/></svg>
+          <span class="lc__pct">7%</span>
+          <span class="lc__num" aria-hidden="true">•••• 0707</span>
+          <span class="lc__lvl">Platinum Card</span>
+          <span class="lc__shine" aria-hidden="true"></span>
+        </div>
+        <figcaption><b>Platinum Card</b><span>Общая сумма покупок от 50 000 ₽</span></figcaption>
+      </figure>
   </div>
+  <p class="lcs__hint">Карта виртуальная — хранится в Apple Wallet или Google Pay, баланс видно в Telegram-боте.</p>
 </section>
 
 <section class="pg-sec">

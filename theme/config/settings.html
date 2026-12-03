@@ -32,13 +32,14 @@
     <tr><td><label for="sg_feat_label">Подпись над названием</label><br><small style="color:#888">По умолчанию: Winter 26 · Пуховик сезона</small></td><td><input type="text" id="sg_feat_label" name="sg_feat_label" value="" style="width:100%" /></td></tr>
     <tr><td><label for="sg_feat_points">Преимущества</label><br><small style="color:#888">Через вертикальную черту |. По умолчанию — про FLUFF</small></td><td><input type="text" id="sg_feat_points" name="sg_feat_points" value="" style="width:100%" /></td></tr>
     <tr><td><label for="sg_feat_tone">Фон блока</label><br><small style="color:#888">«Под цвет видео» — фон тёмный и подхватывает цвета ролика</small></td><td><select id="sg_feat_tone" name="sg_feat_tone"><option value="dark" selected>Под цвет видео (тёмный)</option><option value="light">Светлый</option></select></td></tr>
-    <tr><td><label for="sg_feature_mp4">Видео (.mp4)</label><br><small style="color:#888">Вертикальное 2:3, без звука, до 3 МБ</small></td><td><input type="file" id="sg_feature_mp4" name="sg_feature.mp4" /></td></tr>
+    <tr><td><label for="sg_feat_hq">Встроенные HQ-версии роликов FLUFF</label><br><small style="color:#888">Чёткая версия для iPhone и полный обзор по частям. Загрузили своё видео для FLUFF — выберите «Выключены». Для других товаров отключаются сами</small></td><td><select id="sg_feat_hq" name="sg_feat_hq"><option value="on" selected>Включены</option><option value="off">Выключены</option></select></td></tr>
+    <tr><td><label for="sg_feature_mp4">Видео (.mp4)</label><br><small style="color:#888">Вертикальное 2:3, без звука, до 2 МБ (лимит InSales)</small></td><td><input type="file" id="sg_feature_mp4" name="sg_feature.mp4" /></td></tr>
     <tr><td><label for="sg_feature_full_mp4">Полный ролик со звуком (.mp4)</label><br><small style="color:#888">Открывается по кнопке «Смотреть обзор». Вертикальный, до 15 МБ</small></td><td><input type="file" id="sg_feature_full_mp4" name="sg_feature_full.mp4" /></td></tr>
     <tr><td><label for="sg_feature_full_url">…или ссылка на полный ролик</label><br><small style="color:#888">Для качества выше 2 МБ: ссылка на .mp4 из «Файлов», VK Видео, YouTube или Rutube. Важнее файла выше</small></td><td><input type="text" id="sg_feature_full_url" name="sg_feature_full_url" value="" style="width:100%" /></td></tr>
     <tr><td><label for="sg_feature_full_jpg">Обложка полного ролика</label></td><td><input type="file" id="sg_feature_full_jpg" name="sg_feature_full.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
     <tr><td><label for="sg_feature_jpg">Обложка видео</label><br><small style="color:#888">Первый кадр, 2:3</small></td><td><input type="file" id="sg_feature_jpg" name="sg_feature.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
   </table>
-  <p style="color:#666;margin:10px 0 0">Видео в карточке товара: загрузите в «Файлы темы» ролик с именем <b>sg_video_АДРЕС-ТОВАРА.mp4</b> (например, sg_video_kurtka-fluff-black.mp4) — он появится вторым кадром в галерее.</p>
+  
 </fieldset>
 
 <fieldset>

@@ -359,15 +359,40 @@ const mse=(v,urls,fb)=>{const MS=window.ManagedMediaSource||window.MediaSource,m
     if(ms.readyState==='open')ms.endOfStream()}catch(e){console.warn('video segments',e);fail()}},{once:true});
   v.src=URL.createObjectURL(ms);return true};
 (()=>{const b=$('.fe__play');if(!b)return;
-  b.addEventListener('click',()=>{let d=$('#vmodal');
-    if(!d){d=document.createElement('dialog');d.id='vmodal';d.className='vmodal';d.innerHTML='<button class="vmodal__x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><video controls playsinline preload="auto"></video>';document.body.appendChild(d);
-      const v=$('video',d),close=()=>{v.pause();d.close()};$('.vmodal__x',d).onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});d.addEventListener('close',()=>{v.pause();const f=$('iframe',d);f&&f.remove();document.documentElement.classList.remove('no-scroll')})}
-    const u=b.dataset.src,v=$('video',d),yt=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/),vk=u.match(/video(-?\d+)_(\d+)/),rt=u.match(/rutube\.ru\/(?:video|shorts)\/([\w]+)/);
+  const I={x:'<path d="M6 6l12 12M18 6 6 18"/>',on:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',off:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',play:'<path d="M8 5.5v13l11-6.5z"/>'};
+  const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'';
+  let d,v;
+  const build=()=>{d=document.createElement('dialog');d.id='vmodal';d.className='vmodal';
+    d.innerHTML=`<video playsinline preload="auto"></video>
+      <div class="vm"><div class="vm__bar" role="slider" aria-label="Перемотка"><i></i></div>
+        <button class="vm__b vm__x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24">${I.x}</svg></button>
+        <span class="vm__pp" aria-hidden="true"><svg viewBox="0 0 24 24">${I.play}</svg></span>
+        <span class="vm__t"></span>
+        <button class="vm__b vm__snd" type="button" aria-label="Звук"><svg viewBox="0 0 24 24">${I.on}</svg></button></div>`;
+    document.body.appendChild(d);v=$('video',d);
+    const bar=$('.vm__bar',d),fill=$('i',bar),tt=$('.vm__t',d),snd=$('.vm__snd',d);
+    const close=()=>{v.pause();d.close()};
+    $('.vm__x',d).onclick=close;
+    d.addEventListener('close',()=>{v.pause();const f=$('iframe',d);f&&f.remove();d.classList.toggle('is-emb',false);document.documentElement.classList.toggle('no-scroll',false)});
+    d.addEventListener('cancel',()=>v.pause());
+    v.addEventListener('click',()=>{v.paused?v.play().catch(()=>{}):v.pause()});
+    v.addEventListener('play',()=>d.classList.toggle('is-paused',false));v.addEventListener('pause',()=>d.classList.add('is-paused'));
+    v.addEventListener('timeupdate',()=>{const du=v.duration;fill.style.transform=`scaleX(${isFinite(du)&&du?v.currentTime/du:0})`;tt.textContent=fmt(v.currentTime)+(isFinite(du)?' / '+fmt(du):'')});
+    v.addEventListener('ended',()=>{v.currentTime=0;d.classList.add('is-paused')});
+    const setSnd=()=>{$('svg',snd).innerHTML=v.muted?I.off:I.on;snd.setAttribute('aria-pressed',!v.muted)};
+    snd.onclick=()=>{v.muted=!v.muted;setSnd()};v.addEventListener('volumechange',setSnd);
+    const seek=e=>{const r=bar.getBoundingClientRect(),k=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(isFinite(v.duration))v.currentTime=k*v.duration};
+    bar.addEventListener('pointerdown',e=>{bar.setPointerCapture(e.pointerId);seek(e);const mv=ev=>seek(ev),up=()=>{bar.removeEventListener('pointermove',mv)};bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up,{once:true})});
+  };
+  b.addEventListener('click',()=>{if(!d)build();
+    const u=b.dataset.src,yt=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/),vk=u.match(/video(-?\d+)_(\d+)/),rt=u.match(/rutube\.ru\/(?:video|shorts)\/([\w]+)/);
     let ifr=$('iframe',d);ifr&&ifr.remove();
     const emb=yt?`https://www.youtube.com/embed/${yt[1]}?autoplay=1&playsinline=1&rel=0`:vk?`https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&autoplay=1`:rt?`https://rutube.ru/play/embed/${rt[1]}?autoplay=1`:'';
-    if(emb){v.hidden=true;d.insertAdjacentHTML('beforeend',`<iframe src="${esc(emb)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Видео"></iframe>`)}
+    d.classList.toggle('is-emb',!!emb);
+    if(emb){v.hidden=true;d.insertAdjacentHTML('afterbegin',`<iframe src="${esc(emb)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Видео"></iframe>`)}
     else{v.hidden=false;if(!v.dataset.ld){v.dataset.ld=1;if(b.dataset.poster)v.poster=b.dataset.poster;if(!(b.dataset.segs&&mse(v,JSON.parse(b.dataset.segs),u)))v.src=u}}
-    d.showModal?d.showModal():d.setAttribute('open','');document.documentElement.classList.add('no-scroll');if(!emb){v.muted=false;const p=v.play();p&&p.catch&&p.catch(()=>{})}})})();
+    d.showModal?d.showModal():d.setAttribute('open','');document.documentElement.classList.add('no-scroll');
+    if(!emb){v.muted=false;const p=v.play();p&&p.catch&&p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}})})();
 
 /* --- «Оплата частями»: вкладки, даты платежей, окно «Как это работает» --- */
 (()=>{const w=$('#pay4');if(!w)return;
@@ -419,13 +444,15 @@ if(pdp){
       sw.innerHTML=`<div class="opt"><span class="u">Цвет <em>${esc(colorName(pj.title))}</em></span><span class="opt__n">${sib.length} ${plural(sib.length,'цвет','цвета','цветов')}</span></div><div class="sw">${sib.slice(0,14).map(p=>{const im=(p.images&&p.images[0])||p.first_image||{};const cur=p.id===pj.id;const nm=colorName(p.title)||p.title;return `<a href="${esc(p.url)}" class="sw__i${cur?' is-on':''}${p.available===false?' is-out':''}" title="${esc(nm)}" aria-label="${esc(nm)}"${cur?' aria-current="true"':''}><img src="${esc(im.medium_url||im.large_url||im.compact_url||'')}" alt="" loading="lazy"></a>`}).join('')}</div>`;
       sw.hidden=false;dispatchEvent(new Event('resize'))}catch(e){}})();
   /* видео товара (если добавлены ссылки в карточке товара) */
-  (()=>{const g=$('#gal');if(!g)return;const vids=[window.SG_PV||''].concat(pj.video_links||[]).map(v=>typeof v==='string'?v:(v&&(v.url||v.link||v.video_url||v.src))).filter(Boolean);
-    vids.slice(0,2).forEach(u=>{let h='';const yt=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/),vk=u.match(/video(-?\d+)_(\d+)/);
-      if(/\.(mp4|webm|mov)(\?|$)/i.test(u))h=`<video data-src="${esc(u)}" muted loop playsinline preload="none"></video>`;
-      else if(yt)h=`<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&playsinline=1&rel=0&controls=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="Видео"></iframe>`;
-      else if(vk)h=`<iframe src="https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="Видео"></iframe>`;
-      if(!h)return;const f=document.createElement('figure');f.className='gal__v';f.innerHTML=h;g.insertBefore(f,g.children[2]||null);const d=$('.gal__dots');d&&d.appendChild(document.createElement('i'));
-      const v=$('video',f);if(v){const on=x=>{if(x){if(!v.src)v.src=v.dataset.src;const p=v.play();p&&p.catch&&p.catch(()=>{})}else v.pause()};const arm=()=>new IntersectionObserver(es=>es.forEach(e=>on(e.isIntersecting)),{threshold:.25}).observe(f);document.readyState==='complete'?arm():addEventListener('load',arm,{once:true})}})})();
+  /* «живое фото»: третья плитка галереи по кругу перелистывает фото товара (как стоп-моушн), играет только в зоне видимости */
+  (()=>{const g=$('#gal');if(!g||reduce)return;const figs=[...g.children].filter(f=>f.tagName==='FIGURE'&&$('img',f));if(figs.length<3)return;
+    const f=document.createElement('figure');f.className='gal__live';f.setAttribute('aria-hidden','true');
+    figs.forEach((x,i)=>{const im=$('img',x).cloneNode();im.removeAttribute('fetchpriority');im.loading='lazy';im.alt='';if(i===1)im.className='is-on';f.appendChild(im)});
+    f.insertAdjacentHTML('beforeend','<span class="gal__live-tag"><i></i>Live</span>');
+    g.insertBefore(f,g.children[2]||null);const d=$('.gal__dots');d&&d.appendChild(document.createElement('i'));
+    const ims=$$('img',f);let k=1,tm=0;
+    const tick=()=>{ims[k].classList.toggle('is-on',false);k=(k+1)%ims.length;ims[k].classList.add('is-on')};
+    new IntersectionObserver(es=>{const on=es[0].isIntersecting;if(on&&!tm){ims.forEach(i=>i.loading='eager');tm=setInterval(tick,700)}else if(!on&&tm){clearInterval(tm);tm=0}},{threshold:.3}).observe(f)})();
 }
 
 /* --- NEW: вкладки по типу вещи (по первому слову названия) --- */
@@ -477,7 +504,7 @@ if(pdp){
   $$('.pg-card',body).forEach(c=>{const h=$('h3',c);if(!h||$('.pg-ic',c))return;const t=h.textContent.toLowerCase();const m=MAP.find(([r])=>r.test(t));if(!m)return;
     c.insertAdjacentHTML('afterbegin',`<svg class="pg-ic" viewBox="0 0 24 24" aria-hidden="true">${I[m[1]]}</svg>`);c.classList.add('has-ic')});
   if(reduce)return;
-  const items=$$('.pg-x>*,.pg-x .pg-card,.pg-x .pg-steps>li,.pg-x .pg-dl>div,.pg-x .pg-faq,.pg-x .pg-gift,.pg-x .pg-duo>a,.pg-x .pg-list>li',body.parentNode).filter((x,i,a)=>a.indexOf(x)===i);
+  const items=$$('.pg-x>*,.pg-x .pg-card,.pg-x .pg-steps>li,.pg-x .pg-dl>div,.pg-x .pg-faq,.pg-x .pg-gift,.pg-x .pg-duo>a,.pg-x .pg-list>li,.pg-x .lc',body.parentNode).filter((x,i,a)=>a.indexOf(x)===i);
   items.forEach(x=>{x.classList.add('pgr');const sib=[...x.parentNode.children].filter(y=>y.classList.contains('pgr')||y===x);const k=Math.min(6,Math.max(0,sib.indexOf(x)));if(x.parentNode!==body)x.style.transitionDelay=(k*70)+'ms'});
   const count=el=>{const m=el.textContent.match(/^(\D*)(\d(?:[\d\s ]*\d)?)(\D*)$/);if(!m)return;const n=+m[2].replace(/\D/g,'');if(!n||n>1e6)return;const fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');const t0=performance.now(),d=900;
     const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=m[1]+fmt(Math.round(n*e))+m[3];if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
@@ -485,6 +512,10 @@ if(pdp){
   items.forEach(x=>ob.observe(x));
 })();
 
+/* --- карты SOHO BONUS: лёгкий 3D-наклон за курсором --- */
+(()=>{const cs=$$('.lc__card');if(!cs.length||reduce||!matchMedia('(hover:hover)').matches)return;
+  cs.forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*14}deg) rotateX(${-y*12}deg) translateY(-4px)`});
+    c.addEventListener('pointerleave',()=>{c.style.transform=''})})})();
 /* --- фильтры каталога --- */
 const fBtn=$('#openFilters');let CJ=null;try{CJ=JSON.parse(($('#sgColl')||{}).textContent||'null')}catch(e){}
 if(fBtn&&CJ){

@@ -40,7 +40,7 @@
 {% assign sg_fv = 'sg_feature.mp4' | asset_url_if_exists %}{% assign sg_fpo = 'sg_feature.jpg' | asset_url_if_exists %}
 {% assign sg_ft = settings.sg_feat_points | strip %}{% if sg_ft == blank %}{% assign sg_ft = 'Эко-пух — тепло до −30 °C|Съёмный капюшон и пояс|Объёмный силуэт, горизонтальная стёжка' %}{% endif %}
 {% assign sg_fl = settings.sg_feat_label | strip %}{% if sg_fl == blank %}{% assign sg_fl = 'Winter 26 · Пуховик сезона' %}{% endif %}
-{% assign sg_fhv = 'sg_feature_hevc.mp4' | asset_url_if_exists %}{% assign sg_ftone = settings.sg_feat_tone | default: 'dark' %}
+{% assign sg_hq = false %}{% if settings.sg_feat_hq != 'off' and feat.title contains 'FLUFF' %}{% assign sg_hq = true %}{% endif %}{% assign sg_fhv = '' %}{% if sg_hq %}{% assign sg_fhv = 'sg_feature_hevc.mp4' | asset_url_if_exists %}{% endif %}{% assign sg_ftone = settings.sg_feat_tone | default: 'dark' %}
 <section class="fe{% if sg_ftone != 'light' and sg_fv != blank %} fe--amb{% endif %}" id="fe">
   <div class="fe__media">
     {% if sg_ftone != 'light' and sg_fv != blank %}<canvas class="fe__glow" width="24" height="36" aria-hidden="true"></canvas>{% endif %}
@@ -50,7 +50,7 @@
       <span class="fe__rec" aria-hidden="true"><i></i>{{ fname }}</span>
       {% assign sg_ffv = settings.sg_feature_full_url | strip %}{% if sg_ffv == blank %}{% assign sg_ffv = 'sg_feature_full.mp4' | asset_url_if_exists %}{% endif %}{% assign sg_ffp = 'sg_feature_full.jpg' | asset_url_if_exists %}
       {% capture sg_segs %}{% for i in (0..29) %}{% capture sn %}sg_rv_{{ i }}.mp4{% endcapture %}{% assign su = sn | asset_url_if_exists %}{% if su != blank %},{{ su | json }}{% endif %}{% endfor %}{% endcapture %}{% assign sg_rvi = 'sg_rv_init.mp4' | asset_url_if_exists %}
-      {% if sg_ffv != blank %}<button class="fe__play" type="button" data-src="{{ sg_ffv }}" data-poster="{{ sg_ffp }}"{% if sg_rvi != blank and sg_segs != blank and settings.sg_feature_full_url == blank %} data-segs='[{{ sg_rvi | json }}{{ sg_segs | strip }}]'{% endif %}><span class="fe__pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Смотреть обзор<small>со звуком</small></span></button>{% endif %}
+      {% if sg_ffv != blank %}<button class="fe__play" type="button" data-src="{{ sg_ffv }}" data-poster="{{ sg_ffp }}"{% if sg_hq and sg_rvi != blank and sg_segs != blank and settings.sg_feature_full_url == blank %} data-segs='[{{ sg_rvi | json }}{{ sg_segs | strip }}]'{% endif %}><span class="fe__pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Смотреть обзор<small>со звуком</small></span></button>{% endif %}
     </div>
   </div>
   <div class="fe__info">
