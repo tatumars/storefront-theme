@@ -125,9 +125,10 @@ export const Phone: React.FC<{
   src?: string;
   scroll?: number;
   dark?: boolean;
+  gloss?: number;
   style?: React.CSSProperties;
   children?: React.ReactNode;
-}> = ({ width, src, scroll = 0, dark = false, style, children }) => {
+}> = ({ width, src, scroll = 0, dark = false, gloss, style, children }) => {
   const pad = width * 0.028;
   const scr = width - pad * 2;
   return (
@@ -150,6 +151,9 @@ export const Phone: React.FC<{
           {src ? <Img src={staticFile(src)} style={{ width: scr, display: "block" }} /> : null}
           {children}
         </div>
+        {gloss !== undefined ? (
+          <div style={{ position: "absolute", inset: "-20%", background: "linear-gradient(110deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%)", translate: `${gloss}% 0`, mixBlendMode: "soft-light", pointerEvents: "none" }} />
+        ) : null}
       </div>
     </div>
   );
