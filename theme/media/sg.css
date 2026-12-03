@@ -1078,3 +1078,11 @@ html.no-scroll{overflow:hidden}
 .chips a[href*="/collection/sale"].is-on{background:#c8161d;color:#fff;border-color:#c8161d}
 /* иконка меню на одной линии с заглавным текстом навигации */
 @media (min-width:900px){#openMenu{translate:0 -1px}}
+/* плашка cookie */
+.ck{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:16px;padding:16px 16px 16px 20px;background:var(--ink);color:#fff;border-radius:18px;box-shadow:0 20px 50px -18px rgba(0,0,0,.45);opacity:0;transform:translateY(16px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.ck.is-on{opacity:1;transform:none}
+.ck[hidden]{display:none}
+.ck__t{margin:0;font-size:12px;line-height:1.45;color:rgba(255,255,255,.82)}
+.ck__t a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.ck__b{flex:none;height:40px;padding:0 20px;border-radius:999px;background:#fff;color:var(--ink);border:0;font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;cursor:pointer}
+@media (min-width:900px){.ck{left:24px;right:auto;bottom:24px;max-width:460px}}
