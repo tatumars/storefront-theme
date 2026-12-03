@@ -1,6 +1,6 @@
 <script type="application/json" id="pjson">{{ product | json }}</script>
 {% assign one = false %}{% if product.variants.size == 1 %}{% assign one = true %}{% endif %}
-<div class="pdp" id="pdp" data-id="{{ product.id }}">
+<div class="pdp" id="pdp" data-id="{{ product.id }}" data-p="{{ product.price | ceil }}" data-o="{{ product.old_price | ceil }}">
   <div class="gal">
     <div class="gal__track" id="gal">
       {% if product.title contains 'ертификат' %}
@@ -21,20 +21,23 @@
     {% assign part = product.price | divided_by: 4 | ceil %}
     <div class="bnpl">
       <div class="bnpl__row"><span class="bnpl__logo">Долями</span><span>4 платежа по <b>{% include 'sg-money', amount: part %}</b></span><span class="segs"><i></i><i></i><i></i><i></i></span></div>
-      <div class="ya-split"></div>
     </div>
+    <div class="ya-split"></div>
 
+    <div class="swatches" id="swatches" hidden></div>
     <form action="/cart_items" method="post" id="buyForm">
-      {% if product.available %}
-        <div class="opt"><span class="u">Размер</span></div>
-        <div class="sizes" id="sizes">
-          {% for v in product.variants %}<button type="button" class="chip{% if one %} is-on{% endif %}" data-v="{{ v.id }}" {% unless v.available %}disabled{% endunless %}>{{ v.title }}</button>{% endfor %}
-        </div>
-        <input type="hidden" name="variant_id" id="vid" value="{% if one %}{{ product.variants.first.id }}{% endif %}">
-        <div class="buy"><button class="btn btn--dark" id="add" type="submit">{% if one %}Добавить в корзину{% else %}Выберите размер{% endif %}</button></div>
-      {% else %}
-        <div class="buy"><button class="btn" disabled>Нет в наличии</button></div>
-      {% endif %}
+      {% assign is_gift = false %}{% if product.title contains 'ертификат' %}{% assign is_gift = true %}{% endif %}
+      <div class="opt"><span class="u">{% if is_gift %}Номинал{% else %}Размер{% endif %} <em id="szName"></em></span>{% unless is_gift %}<button type="button" class="opt__lnk" id="sizeGuide">Таблица размеров</button>{% endunless %}</div>
+      <div class="sizes" id="sizes">
+        {% for v in product.variants %}<button type="button" class="chip{% if one and v.available %} is-on{% endif %}{% unless v.available %} is-out{% endunless %}" data-v="{{ v.id }}" data-av="{% if v.available %}1{% else %}0{% endif %}">{{ v.title }}</button>{% endfor %}
+      </div>
+      <input type="hidden" name="variant_id" id="vid" value="{% if one and product.available %}{{ product.variants.first.id }}{% endif %}">
+      <div class="buy">
+        {% if product.available %}<button class="btn btn--dark" id="add" type="submit">{% if one %}Добавить в корзину{% else %}Выберите размер{% endif %}</button>
+        {% else %}<button class="btn btn--dark" id="add" type="submit" data-notify>Сообщить о поступлении</button>{% endif %}
+        <button class="btn fav-btn" type="button" id="favBtn" data-fav aria-label="В избранное"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></button>
+      </div>
+      {% unless product.available %}<p class="oos">Сейчас нет в наличии — напишите нам, и мы сообщим, когда вещь вернётся.</p>{% endunless %}
     </form>
 
     <div class="acc">
@@ -63,3 +66,21 @@
     {% endif %}
   </div>
 </section>
+
+{% assign sg_sp = settings.sg_size_page | strip %}{% assign sg_spc = '' %}{% if sg_sp != blank %}{% assign sg_spc = pages[sg_sp].content %}{% endif %}
+<template id="sizeTpl">
+  {% if sg_spc != blank %}<div class="rte">{{ sg_spc }}</div>{% else %}
+  <div class="sg-size">
+    <p class="sg-size__lead">Общая таблица соответствия российских размеров. Замеры конкретной вещи указаны в её описании.</p>
+    <table><thead><tr><th>Размер</th><th>RU</th><th>Грудь</th><th>Талия</th><th>Бёдра</th></tr></thead><tbody>
+      <tr><td>XS</td><td>42</td><td>82–85</td><td>64–67</td><td>88–91</td></tr>
+      <tr><td>S</td><td>44</td><td>86–89</td><td>68–71</td><td>92–95</td></tr>
+      <tr><td>M</td><td>46</td><td>90–93</td><td>72–75</td><td>96–99</td></tr>
+      <tr><td>L</td><td>48</td><td>94–97</td><td>76–79</td><td>100–103</td></tr>
+    </tbody></table>
+    <p class="sg-size__note">Все замеры в сантиметрах. <b>ONESIZE</b> — свободный крой, точные размеры изделия смотрите в описании.</p>
+    <h5>Как снять мерки</h5>
+    <ul><li><b>Грудь</b> — по самым выступающим точкам, лента горизонтально.</li><li><b>Талия</b> — по самому узкому месту.</li><li><b>Бёдра</b> — по самым выступающим точкам ягодиц.</li></ul>
+  </div>{% endif %}
+  <div class="sg-help"><p>Сомневаетесь с размером? Подскажем.</p><div class="sg-help__btns" data-contacts></div></div>
+</template>

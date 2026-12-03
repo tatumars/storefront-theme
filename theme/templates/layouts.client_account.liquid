@@ -10,12 +10,12 @@
 </head>
 <body class="adaptive is-page is-account template-is-checkout2">
   {% include "sg-header" %}
+  {% if client %}
   <main class="acc-wrap">
     <div class="acc-head">
-      <p class="u" style="color:var(--muted)">{% if client %}{{ client.name }}{% else %}Личный кабинет{% endif %}</p>
+      <p class="u" style="color:var(--muted)">{{ client.name }}</p>
       <h1>{% yield 'title' %}</h1>
     </div>
-    {% if client %}
     <nav class="acc-nav">
       <a href="/client_account/orders">Заказы</a>
       <a href="/client_account/contacts">Контактные данные</a>
@@ -23,10 +23,29 @@
       <a href="/client_account/feedback">Обратная связь</a>
       <a href="/client_account/exit">Выйти</a>
     </nav>
-    {% endif %}
     {% yield 'menu' %}
     <div class="acc-body">{% yield %}</div>
   </main>
+  {% else %}
+  <main class="acc-wrap acc-guest">
+    <div class="acc-g">
+      <div class="acc-g__form">
+        <p class="u acc-g__eye">Личный кабинет</p>
+        <h1>{% yield 'title' %}</h1>
+        {% yield 'menu' %}
+        <div class="acc-body">{% yield %}</div>
+      </div>
+      <aside class="acc-g__aside">
+        <p class="u acc-g__eye">Зачем нужен кабинет</p>
+        <ol>
+          <li><b>История заказов</b><span>Все покупки и чеки в одном месте</span></li>
+          <li><b>Статус доставки</b><span>Где сейчас ваш заказ — без звонков</span></li>
+          <li><b>Быстрое оформление</b><span>Адрес и контакты подставятся сами</span></li>
+        </ol>
+      </aside>
+    </div>
+  </main>
+  {% endif %}
   {% include "sg-footer" %}
   {% include "sg-overlays" %}
   <script>window.SG={cartUrl:"{{ cart_url }}",freeShipping:0};</script>

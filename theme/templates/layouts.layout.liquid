@@ -24,9 +24,7 @@
   <meta property="og:site_name" content="{{ account.title | escape }}">
   <meta name="p:domain_verify" content="d912f55aeb78174b5686c57804c2d4b6"/>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  {% include 'sg-fonts' %}
   {% if template == 'index' %}
     {% assign sg_hx = 'sg_hero_desktop.jpg' | asset_url_if_exists %}{% assign sg_hy = 'sg_hero_mobile.jpg' | asset_url_if_exists %}{% if sg_hx == blank and sg_hy == blank %}
     <link rel="preload" as="image" href="{{ 'hero_0_m.webp' | asset_url }}" media="(max-width: 899px)" fetchpriority="high">
@@ -59,7 +57,10 @@
     window.SG = {
       cartUrl: "{{ cart_url }}",
       asset: "{{ 'sg.js' | asset_url | split: 'sg.js' | first }}",
-      freeShipping: {{ settings.sg_free_shipping | remove: ' ' | plus: 0 }}
+      freeShipping: {{ settings.sg_free_shipping | remove: ' ' | plus: 0 }},
+      {% assign sg_wa = settings.sg_whatsapp | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')' %}{% if sg_wa == blank %}{% assign sg_wa = '79029810077' %}{% endif %}
+      {% assign sg_tg = settings.sg_telegram_manager | strip %}{% if sg_tg == blank %}{% assign sg_tg = 'https://t.me/+79029810077' %}{% endif %}
+      wa: {{ sg_wa | json }}, tg: {{ sg_tg | json }}, vk: {{ settings.vk | json }}
     };
   </script>
   <script src="{{ 'sg.js' | asset_url }}" defer></script>

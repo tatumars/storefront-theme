@@ -4,9 +4,17 @@
   <div class="dr-b" id="cartBody"><div class="empty">Загрузка…</div></div>
   <div class="dr-f" id="cartFoot"></div>
 </aside>
+<aside class="drawer" id="fav" aria-label="Избранное">
+  <div class="dr-h"><span class="dr-ttl">Избранное <span id="favN"></span></span><button class="ico" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dr-b" id="favBody"></div>
+</aside>
+<aside class="drawer" id="panel" aria-label="">
+  <div class="dr-h"><span class="dr-ttl" id="panelT"></span><button class="ico" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dr-b" id="panelB"></div>
+</aside>
 <aside class="drawer drawer--l" id="menu" aria-label="Меню">
   <div class="dr-h"><span class="dr-ttl">Меню</span><button class="ico" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="dr-b"><a class="menu-acc" href="/client_account/orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>Личный кабинет<span>→</span></a><nav class="menu-list">
+  <div class="dr-b"><button class="menu-acc" type="button" id="menuFav"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Избранное<span id="favCnt2"></span></button><a class="menu-acc" href="/client_account/orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>Личный кабинет<span>→</span></a><nav class="menu-list">
     {% for h in sg_cat_handles %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}">{{ c.title }}<small>{{ c.products_count }}</small></a>{% endif %}{% endfor %}
   </nav>
   <div class="menu-sub">

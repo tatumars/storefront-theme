@@ -85,3 +85,27 @@
 .sg-co .co-basket_item-price{font-size:14px!important;font-weight:500}
 .sg-co .co-basket_subtotal-price{font-size:14px!important;font-weight:500!important}
 .co-hdr .logo{justify-self:center}
+/* ===== вход / регистрация / восстановление пароля ===== */
+.acc-guest{max-width:1080px}
+.acc-g{display:grid;gap:40px}
+@media (min-width:900px){.acc-g{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(56px,8vw,120px);align-items:start}}
+.acc-g__eye{color:var(--muted);font-size:10px!important;letter-spacing:.16em}
+.acc-g__form h1{font-weight:400;font-size:clamp(24px,2.6vw,32px);text-transform:uppercase;line-height:1.1;margin:10px 0 28px;letter-spacing:0}
+.acc-guest .acc-body{margin-top:0}
+.acc-guest .co-input{margin:0 0 16px!important;padding:0!important}
+.acc-guest .co-input--nested .co-input-label,.acc-guest .co-input-label{position:static!important;transform:none!important;display:block;margin:0 0 8px!important;padding:0!important;font-size:10px!important;letter-spacing:.14em;line-height:1.2;background:none!important;pointer-events:auto}
+.acc-guest .co-input-field{height:50px!important;padding:0 14px!important;font-size:16px!important;line-height:50px}
+.acc-guest .co-form-controls{display:grid!important;grid-template-columns:1fr auto;gap:18px 12px!important;margin-top:24px!important;align-items:center}
+.acc-guest .co-form-controls .co-button:not(.co-button--link){grid-column:1/-1;width:100%;height:52px!important;background:var(--ink)!important;color:#fff!important;border:0!important;border-radius:0!important;font-size:11px!important;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+.acc-guest .co-form-controls .co-button--link{background:none!important;border:0!important;padding:0!important;height:auto!important;font-size:12px!important;letter-spacing:.02em;text-transform:none;color:var(--ink)!important;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);justify-self:start;box-shadow:none!important}
+.acc-guest .co-form-controls .co-button--link:last-child{justify-self:end}
+.acc-guest .co-form-controls .co-button--link:hover{text-decoration-color:var(--ink)}
+.acc-g__aside{background:var(--soft);padding:clamp(28px,4vw,44px)}
+.acc-g__aside ol{list-style:none;margin:20px 0 0;padding:0;counter-reset:a;display:grid;gap:22px}
+.acc-g__aside li{counter-increment:a;display:grid;grid-template-columns:36px 1fr;row-gap:4px}
+.acc-g__aside li::before{content:"0" counter(a);grid-row:span 2;font-size:11px;letter-spacing:.1em;color:var(--muted);padding-top:2px}
+.acc-g__aside b{font-weight:500;font-size:14px}
+.acc-g__aside span{color:var(--muted);font-size:13px;line-height:1.5}
+@media (max-width:899px){.acc-g__aside{order:2}}
+.acc-guest .co-form-controls{margin:24px 0 0!important;padding:0!important;width:100%!important}
+.acc-guest .co-form-controls .co-button{margin:0!important;padding-left:0!important;padding-right:0!important}

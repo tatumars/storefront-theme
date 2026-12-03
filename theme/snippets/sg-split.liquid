@@ -1,14 +1,22 @@
+{% comment %} Яндекс Сплит — те же параметры, что работали в прежней теме {% endcomment %}
 {% if template contains 'product' %}
 <script>
 function onYaPayLoad(){
-  var Y=window.YaPay, el=document.querySelector('.ya-split'); if(!Y||!el)return;
-  Y.createSession({version:4,currencyCode:Y.CurrencyCode.Rub,merchantId:'2babee71-4930-4ede-8614-2c4d951b74f7',totalAmount:'{{ product.price }}',availablePaymentMethods:['SPLIT']},
-    {onPayButtonClick:function(){},onFormOpenError:function(r){console.warn('Split',r)}})
+  var YaPay=window.YaPay, el=document.querySelector('.ya-split'); if(!YaPay||!el)return;
+  YaPay.createSession({
+    version:4, currencyCode:YaPay.CurrencyCode.Rub,
+    merchantId:'2babee71-4930-4ede-8614-2c4d951b74f7',
+    totalAmount:'{{ product.price }}', availablePaymentMethods:['SPLIT']
+  },{onPayButtonClick:function(){}, onFormOpenError:function(r){console.error('Payment error — '+r)}})
   .then(function(s){
-    var T=Y.WidgetType||{};
-    s.mountWidget(el,{widgetType:T.Simple||T.Info||T.Ultimate,widgetTheme:Y.WidgetTheme.Light,borderRadius:0,
-      padding:(Y.WidgetPaddingType||{}).None,withOutline:false,widgetBackground:(Y.WidgetBackgroundType||{}).Transparent,hideWidgetHeader:true,widgetSize:(Y.WidgetSize||{}).Small});
-  }).catch(function(){});
+    s.mountWidget(el,{
+      widgetType:YaPay.WidgetType.Ultimate, widgetTheme:YaPay.WidgetTheme.Light,
+      borderRadius:31, padding:YaPay.WidgetPaddingType.Default, withOutline:true,
+      widgetBackground:YaPay.WidgetBackgroundType.Transparent, hideWidgetHeader:false,
+      widgetSize:YaPay.WidgetSize.Medium
+    });
+    el.classList.add('is-on');
+  }).catch(function(e){console.error('Split',e)});
 }
 </script>
 <script src="https://pay.yandex.ru/sdk/v1/pay.js" onload="onYaPayLoad()" async></script>
