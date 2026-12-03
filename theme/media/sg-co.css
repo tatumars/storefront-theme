@@ -284,3 +284,6 @@ a:not([class]):focus,.picker-input--active:not([class]),a:not([class]):hover,.li
 .link--active,.co-link--active{color:#111!important}
 .co-tabs-node:focus,.co-tabs-node.picker-input--active,.co-tabs-node:hover{background-color:#f2f2f0!important}
 .co-tabs-node--active{background-color:#f2f2f0!important}
+
+/* R5: стандартный фон меню InSales (fixed, правая половина экрана) закрывал кабинет */
+.co-sidebar--menu::after,.co-sidebar--menu::before,.insales-checkout2 .co-sidebar--menu:after{display:none!important;content:none!important}

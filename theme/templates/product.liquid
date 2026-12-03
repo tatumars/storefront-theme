@@ -26,11 +26,12 @@
     <div class="pay4" id="pay4">
       <div class="pay4__h"><span class="u">Оплата частями</span><div class="pay4__tabs" role="tablist"><button type="button" role="tab" class="is-on" aria-selected="true" data-t="split">Сплит</button><button type="button" role="tab" aria-selected="false" data-t="dol">Долями</button></div></div>
       <div class="pay4__p" data-p="split" role="tabpanel">
-        <div class="ya-split"></div>
-        <div class="p4 p4--fb" hidden>{{ sg_p4 }}<div class="p4__h"><p>Сплит</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}<p class="p4__n">Раз в 2 недели. Выберите «Яндекс Пэй и Сплит» при оформлении заказа.</p></div>
+        <div class="p4">{{ sg_p4 }}<div class="p4__h"><p>Яндекс Сплит · 2 месяца</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}
+          <div class="p4__f"><button type="button" data-sheet="split">Как это работает</button><button type="button" data-sheet="split" data-terms>До 24 месяцев</button></div></div>
       </div>
       <div class="pay4__p" data-p="dol" role="tabpanel" hidden>
-        <div class="p4">{{ sg_p4 }}<div class="p4__h"><p>Долями</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}<p class="p4__n">Раз в 2 недели. Выберите «Долями» при оформлении заказа.</p></div>
+        <div class="p4">{{ sg_p4 }}<div class="p4__h"><p>Долями · 6 недель</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}
+          <div class="p4__f"><button type="button" data-sheet="dol">Как это работает</button><span>Картой любого банка</span></div></div>
       </div>
     </div>
 
@@ -95,24 +96,23 @@
   <div class="sg-help"><p>Сомневаетесь с размером? Подскажем.</p><div class="sg-help__btns" data-contacts></div></div>
 </template>
 
-{% comment %} Яндекс Сплит — те же параметры, что работали в прежней теме {% endcomment %}
+{% comment %} Яндекс Сплит: официальный калькулятор сроков (4–24 мес) грузится только при открытии окна «Как это работает» {% endcomment %}
 <script>
-function onYaPayLoad(){
-  var YaPay=window.YaPay, el=document.querySelector('.ya-split'); if(!YaPay||!el)return;
-  YaPay.createSession({
-    version:4, currencyCode:YaPay.CurrencyCode.Rub,
-    merchantId:'2babee71-4930-4ede-8614-2c4d951b74f7',
-    totalAmount:'{{ product.price }}', availablePaymentMethods:['SPLIT']
-  },{onPayButtonClick:function(){}, onFormOpenError:function(r){console.error('Payment error — '+r)}})
-  .then(function(s){
-    s.mountWidget(el,{
-      widgetType:YaPay.WidgetType.Ultimate, widgetTheme:YaPay.WidgetTheme.Light,
-      borderRadius:22, padding:YaPay.WidgetPaddingType.Default, withOutline:true,
-      widgetBackground:YaPay.WidgetBackgroundType.Transparent, hideWidgetHeader:false,
-      widgetSize:YaPay.WidgetSize.Medium
-    });
-    el.classList.add('is-on');window.SG_SPLIT_OK=1;
-  }).catch(function(e){console.error('Split',e)});
-}
+window.SG_YA_MOUNT=function(el,done){
+  var go=function(){var YaPay=window.YaPay;if(!YaPay){done(false);return}
+    YaPay.createSession({
+      version:4, currencyCode:YaPay.CurrencyCode.Rub,
+      merchantId:'2babee71-4930-4ede-8614-2c4d951b74f7',
+      totalAmount:'{{ product.price }}', availablePaymentMethods:['SPLIT']
+    },{onPayButtonClick:function(){}, onFormOpenError:function(r){console.error('Payment error — '+r)}})
+    .then(function(s){s.mountWidget(el,{
+        widgetType:YaPay.WidgetType.Ultimate, widgetTheme:YaPay.WidgetTheme.Light,
+        borderRadius:20, padding:YaPay.WidgetPaddingType.None, withOutline:false,
+        widgetBackground:YaPay.WidgetBackgroundType.Transparent, hideWidgetHeader:true,
+        widgetSize:YaPay.WidgetSize.Medium});done(true)})
+    .catch(function(e){console.error('Split',e);done(false)});
+  };
+  if(window.YaPay)return go();
+  var sc=document.createElement('script');sc.src='https://pay.yandex.ru/sdk/v1/pay.js';sc.async=true;sc.onload=go;sc.onerror=function(){done(false)};document.head.appendChild(sc);
+};
 </script>
-<script src="https://pay.yandex.ru/sdk/v1/pay.js" onload="onYaPayLoad()" async></script>

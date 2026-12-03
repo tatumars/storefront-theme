@@ -172,7 +172,7 @@ let L=[];try{L=JSON.parse(($('#sgLooks')||{}).textContent||'[]')}catch(e){}
 const lb=$('#lb');
 if(lb&&L.length){
   const stage=$('#lbStage'), name=$('#lbName'), panelEl=$('#lbPanel');
-  stage.insertAdjacentHTML('afterbegin',L.map((l,i)=>`<button class="lb__fig" data-i="${i}" style="--r:${l.r}" aria-label="Образ ${esc(l.n)}"><img src="${esc(l.cut)}" alt="" loading="eager" decoding="async" onload="this.naturalHeight&&this.parentNode.style.setProperty('--r',(this.naturalWidth/this.naturalHeight).toFixed(3))"><span class="plus">Смотреть</span></button>`).join(''));
+  stage.insertAdjacentHTML('afterbegin',L.map((l,i)=>`<button class="lb__fig" data-i="${i}" style="--r:${l.r}" aria-label="Образ ${esc(l.n)}"><img src="${esc(l.cut)}" alt="" loading="eager" decoding="async" onload="this.classList.add('ok');this.naturalHeight&&this.parentNode.style.setProperty('--r',(this.naturalWidth/this.naturalHeight).toFixed(3))"><span class="plus">Смотреть</span></button>`).join(''));
   const figs=$$('.lb__fig',stage); let lbI=0, lbOpen=false;
   const mob=()=>innerWidth<900;
   const prefetch=i=>L[(i+L.length)%L.length].items.forEach(getP);
@@ -330,12 +330,34 @@ favSync();
 
 /* --- блок «товар сезона»: видео грузится и играет только в зоне видимости --- */
 (()=>{const v=$('.fe__v');if(!v)return;let ok=false;
-  const go=on=>{if(on){if(!ok){ok=true;v.src=v.dataset.src}const p=v.play&&v.play();p&&p.catch&&p.catch(()=>{})}else if(ok)v.pause()};
-  if(reduce){v.src=v.dataset.src;v.preload='metadata';return}
+  const pick=()=>{const h=v.dataset.hevc;if(h&&/probably|maybe/.test(v.canPlayType('video/mp4; codecs="hvc1"'))){v.addEventListener('error',()=>{if(v.getAttribute('src')===h)v.src=v.dataset.src},{once:true});return h}return v.dataset.src};
+  const go=on=>{if(on){if(!ok){ok=true;v.src=pick()}const p=v.play&&v.play();p&&p.catch&&p.catch(()=>{})}else if(ok)v.pause()};
+  if(reduce){v.src=pick();v.preload='metadata';return}
   const arm=()=>new IntersectionObserver(es=>es.forEach(e=>go(e.isIntersecting)),{rootMargin:'100px 0px'}).observe(v);document.readyState==='complete'?arm():addEventListener('load',arm,{once:true});
-  v.addEventListener('playing',()=>v.classList.add('is-on'));})();
+  v.addEventListener('playing',()=>v.classList.add('is-on'));
+  /* «амбилайт»: фон блока подхватывает цвета видео (крошечный canvas 24×36, растянутый и размытый) */
+  const cv=$('.fe__glow');if(!cv)return;const cx=cv.getContext('2d');let t=0,vis=false;
+  const draw=src=>{try{cx.drawImage(src,0,0,24,36)}catch(e){}};
+  if(v.poster){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{draw(im);cv.classList.add('is-on')};im.src=v.poster}
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting},{rootMargin:'50px'}).observe(cv);
+  const loop=ts=>{if(vis&&!v.paused&&v.readyState>=2&&ts-t>140){t=ts;draw(v);cv.classList.add('is-on')}requestAnimationFrame(loop)};
+  if(!reduce)requestAnimationFrame(loop);else v.addEventListener('loadeddata',()=>draw(v),{once:true});
+})();
 
 /* --- полный ролик со звуком (кнопка «Смотреть обзор») --- */
+/* длинный ролик лежит в теме частями по 6 с (лимит файла InSales — 2 МБ); браузер склеивает их через MediaSource.
+   Нет MediaSource (старые iPhone) — играем запасной цельный файл sg_feature_full.mp4 */
+const mse=(v,urls,fb)=>{const MS=window.ManagedMediaSource||window.MediaSource,mime='video/mp4; codecs="avc1.640028,mp4a.40.2"';
+  if(!MS||!MS.isTypeSupported||!MS.isTypeSupported(mime))return false;
+  const ms=new MS();if(MS===window.ManagedMediaSource)v.disableRemotePlayback=true;
+  const fail=()=>{v.src=fb;const p=v.play();p&&p.catch&&p.catch(()=>{})};
+  ms.addEventListener('sourceopen',async()=>{try{const sb=ms.addSourceBuffer(mime);
+    const app=buf=>new Promise((ok,no)=>{sb.addEventListener('updateend',ok,{once:true});sb.addEventListener('error',no,{once:true});sb.appendBuffer(buf)});
+    const get=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()});
+    let next=get(urls[0]);
+    for(let i=0;i<urls.length;i++){const buf=await next;if(i+1<urls.length)next=get(urls[i+1]);await app(buf)}
+    if(ms.readyState==='open')ms.endOfStream()}catch(e){console.warn('video segments',e);fail()}},{once:true});
+  v.src=URL.createObjectURL(ms);return true};
 (()=>{const b=$('.fe__play');if(!b)return;
   b.addEventListener('click',()=>{let d=$('#vmodal');
     if(!d){d=document.createElement('dialog');d.id='vmodal';d.className='vmodal';d.innerHTML='<button class="vmodal__x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><video controls playsinline preload="auto"></video>';document.body.appendChild(d);
@@ -344,14 +366,39 @@ favSync();
     let ifr=$('iframe',d);ifr&&ifr.remove();
     const emb=yt?`https://www.youtube.com/embed/${yt[1]}?autoplay=1&playsinline=1&rel=0`:vk?`https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&autoplay=1`:rt?`https://rutube.ru/play/embed/${rt[1]}?autoplay=1`:'';
     if(emb){v.hidden=true;d.insertAdjacentHTML('beforeend',`<iframe src="${esc(emb)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Видео"></iframe>`)}
-    else{v.hidden=false;if(v.getAttribute('src')!==u){v.src=u;if(b.dataset.poster)v.poster=b.dataset.poster}}
+    else{v.hidden=false;if(!v.dataset.ld){v.dataset.ld=1;if(b.dataset.poster)v.poster=b.dataset.poster;if(!(b.dataset.segs&&mse(v,JSON.parse(b.dataset.segs),u)))v.src=u}}
     d.showModal?d.showModal():d.setAttribute('open','');document.documentElement.classList.add('no-scroll');if(!emb){v.muted=false;const p=v.play();p&&p.catch&&p.catch(()=>{})}})})();
 
-/* --- «Оплата частями»: вкладки, даты платежей, запасной график Сплита --- */
+/* --- «Оплата частями»: вкладки, даты платежей, окно «Как это работает» --- */
 (()=>{const w=$('#pay4');if(!w)return;
   const tabs=$$('.pay4__tabs button',w);tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>{x.classList.toggle('is-on',x===b);x.setAttribute('aria-selected',x===b)});$$('.pay4__p',w).forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)}));
-  const now=new Date();$$('.p4__s span[data-d]',w).forEach(sp=>{const d=+sp.dataset.d;if(!d)return;const t=new Date(now.getTime()+d*864e5);sp.textContent=t.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','')});
-  setTimeout(()=>{if(window.SG_SPLIT_OK)return;const ys=$('.ya-split',w);if(ys&&ys.offsetHeight>40)return;const fb=$('.p4--fb',w);fb&&(fb.hidden=false)},8000);
+  const now=new Date();const dt=d=>new Date(now.getTime()+d*864e5).toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','');
+  $$('.p4__s span[data-d]',w).forEach(sp=>{const d=+sp.dataset.d;if(d)sp.textContent=dt(d)});
+  const part=($('.p4__h b',w)||{}).textContent||'';const amt=part.split('×')[0].trim();
+  const ic={cart:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',tap:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4M9 9l2 2 4-4"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h2M14 13.5h2M8 16.5h2"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/>',card:'<rect x="2.5" y="5.5" width="19" height="13" rx="1.5"/><path d="M2.5 9.5h19M6 15h4"/>'};
+  const step=(i,t,d)=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${ic[i]}</svg><b>${t}</b><span>${d}</span></li>`;
+  const C={split:{eye:'Яндекс Сплит',h:'Оплата частями без переплат',lead:`${amt} сегодня, остальное — по графику раз в 2 недели.`,
+      steps:[step('cart','Соберите заказ','Добавьте товары в корзину'),step('tap','Выберите Сплит','При оформлении — «Яндекс Пэй и Сплит»'),step('cal','Выберите срок','2 месяца без переплат или до 24 месяцев'),step('ok','Покупка ваша','Платежи спишутся автоматически')],
+      terms:true,note:'Сплит предоставляет Яндекс. Срок и итоговая сумма — в форме Сплита при оплате; на 2 месяца — без процентов и комиссий.'},
+    dol:{eye:'Долями',h:'4 платежа за 6 недель',lead:`${amt} сегодня, остальные три части — автоматически каждые 2 недели.`,
+      steps:[step('cart','Соберите заказ','Добавьте товары в корзину'),step('tap','Выберите «Долями»','На шаге оплаты при оформлении заказа'),step('card','Оплатите 25%','Картой любого банка, без анкет'),step('ok','Остальное — по графику','Без процентов и переплат')],
+      terms:false,note:'Сервис «Долями» от Т‑Банка. Если вернёте товар — деньги вернутся на карту, а будущие платежи отменятся.'}};
+  let d,mounted=false;
+  const open=(k,toTerms)=>{const c=C[k];
+    if(!d){d=document.createElement('dialog');d.className='psheet';document.body.appendChild(d);
+      d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.psheet__x'))d.close()});d.addEventListener('close',()=>document.documentElement.classList.remove('no-scroll'))}
+    d.innerHTML=`<div class="psheet__in"><button class="psheet__x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <p class="u">${c.eye}</p><h3>${c.h}</h3><p class="psheet__lead">${c.lead}</p>
+      ${$('.pay4__p:not([hidden]) .p4__s',w)?$('.pay4__p[data-p="'+k+'"] .p4__s',w).outerHTML:''}
+      <p class="psheet__t">Как это работает</p><ol class="psheet__steps">${c.steps.join('')}</ol>
+      ${c.terms?'<div class="psheet__terms" id="psTerms"><p class="psheet__t">Другие сроки — до 24 месяцев</p><div class="psheet__ya"><div class="ya-split"></div><p class="psheet__load">Загружаем калькулятор Сплита…</p></div></div>':''}
+      <p class="psheet__note">${c.note}</p></div>`;
+    d.showModal?d.showModal():d.setAttribute('open','');document.documentElement.classList.add('no-scroll');
+    if(c.terms&&window.SG_YA_MOUNT){const el=$('.ya-split',d),ld=$('.psheet__load',d);
+      window.SG_YA_MOUNT(el,ok=>{ld&&(ld.textContent=ok?'':'Калькулятор сроков откроется при оплате — выберите «Яндекс Пэй и Сплит».');if(ok)ld&&ld.remove()})}
+    if(toTerms){const t=$('#psTerms',d);t&&setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),350)}
+  };
+  $$('[data-sheet]',w).forEach(b=>b.addEventListener('click',()=>open(b.dataset.sheet,b.hasAttribute('data-terms'))));
 })();
 
 /* --- карточка товара: цвета, таблица размеров, «сообщить о поступлении», видео --- */
@@ -377,7 +424,7 @@ if(pdp){
       if(/\.(mp4|webm|mov)(\?|$)/i.test(u))h=`<video data-src="${esc(u)}" muted loop playsinline preload="none"></video>`;
       else if(yt)h=`<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&playsinline=1&rel=0&controls=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="Видео"></iframe>`;
       else if(vk)h=`<iframe src="https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="Видео"></iframe>`;
-      if(!h)return;const f=document.createElement('figure');f.className='gal__v';f.innerHTML=h;g.insertBefore(f,g.children[1]||null);const d=$('.gal__dots');d&&d.appendChild(document.createElement('i'));
+      if(!h)return;const f=document.createElement('figure');f.className='gal__v';f.innerHTML=h;g.insertBefore(f,g.children[2]||null);const d=$('.gal__dots');d&&d.appendChild(document.createElement('i'));
       const v=$('video',f);if(v){const on=x=>{if(x){if(!v.src)v.src=v.dataset.src;const p=v.play();p&&p.catch&&p.catch(()=>{})}else v.pause()};const arm=()=>new IntersectionObserver(es=>es.forEach(e=>on(e.isIntersecting)),{threshold:.25}).observe(f);document.readyState==='complete'?arm():addEventListener('load',arm,{once:true})}})})();
 }
 
@@ -432,7 +479,7 @@ if(pdp){
   if(reduce)return;
   const items=$$('.pg-x>*,.pg-x .pg-card,.pg-x .pg-steps>li,.pg-x .pg-dl>div,.pg-x .pg-faq,.pg-x .pg-gift,.pg-x .pg-duo>a,.pg-x .pg-list>li',body.parentNode).filter((x,i,a)=>a.indexOf(x)===i);
   items.forEach(x=>{x.classList.add('pgr');const sib=[...x.parentNode.children].filter(y=>y.classList.contains('pgr')||y===x);const k=Math.min(6,Math.max(0,sib.indexOf(x)));if(x.parentNode!==body)x.style.transitionDelay=(k*70)+'ms'});
-  const count=el=>{const m=el.textContent.match(/^(\D*)(\d[\d\s ]*)(\D*)$/);if(!m)return;const n=+m[2].replace(/\D/g,'');if(!n||n>1e6)return;const fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');const t0=performance.now(),d=900;
+  const count=el=>{const m=el.textContent.match(/^(\D*)(\d(?:[\d\s ]*\d)?)(\D*)$/);if(!m)return;const n=+m[2].replace(/\D/g,'');if(!n||n>1e6)return;const fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');const t0=performance.now(),d=900;
     const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=m[1]+fmt(Math.round(n*e))+m[3];if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
   const ob=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const x=e.target;x.classList.add('in');ob.unobserve(x);$$('.pg-card__k',x).forEach(k=>{if(!k.dataset.c){k.dataset.c=1;count(k)}})}),{rootMargin:'0px 0px -6% 0px'});
   items.forEach(x=>ob.observe(x));
