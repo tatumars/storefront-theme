@@ -76,7 +76,6 @@ const LOOKS: [string, string][] = [
   ["cut_1869551961_0", "Dark Blue"],
 ];
 export const Looks: React.FC = () => {
-  const f = useCurrentFrame();
   const s1 = useSpring(50, 20), s2 = useSpring(100, 20), s3 = useSpring(150, 20);
   const idx = 1 + s1 + s2 + s3; // 1 → 4
   const cur = Math.round(idx);
@@ -113,7 +112,7 @@ export const Looks: React.FC = () => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1620, display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
         <div style={{ fontSize: 40, letterSpacing: "0.04em", textTransform: "uppercase", opacity: interpolate(Math.abs(idx - cur), [0, 0.35], [1, 0], clamp) }}>{LOOKS[cur][1]}</div>
-        <div style={{ height: 84, padding: "0 40px", borderRadius: 999, background: INK, color: "#fff", display: "flex", alignItems: "center", fontSize: 32, letterSpacing: "0.12em", textTransform: "uppercase", scale: `${1 + 0.06 * Math.sin(f / 5) * (f > 30 ? 1 : 0)}`, opacity: useIn(30) }}>Смотреть образ&nbsp;&nbsp;+</div>
+        <div style={{ height: 84, padding: "0 40px", borderRadius: 999, background: INK, color: "#fff", display: "flex", alignItems: "center", fontSize: 32, letterSpacing: "0.12em", textTransform: "uppercase", opacity: useIn(30) }}>Смотреть образ&nbsp;&nbsp;+</div>
       </div>
     </Scene>
   );

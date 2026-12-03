@@ -10,6 +10,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadFont } from "@remotion/fonts";
+import { LOGO_PATHS } from "./logo-path";
 
 export const FONT = "Inter Tight";
 export const INK = "#0b0b0b";
@@ -108,21 +109,14 @@ export const Logo: React.FC<{ width: number; color?: string; reveal?: number; st
   reveal = 1,
   style,
 }) => (
-  <div
-    style={{
-      width,
-      aspectRatio: "1908 / 258",
-      background: color,
-      WebkitMaskImage: `url(${staticFile("logo.svg")})`,
-      WebkitMaskSize: "contain",
-      WebkitMaskRepeat: "no-repeat",
-      maskImage: `url(${staticFile("logo.svg")})`,
-      maskSize: "contain",
-      maskRepeat: "no-repeat",
-      clipPath: `inset(0 ${(1 - reveal) * 100}% 0 0)`,
-      ...style,
-    }}
-  />
+  <svg
+    viewBox="0 0 1908 258"
+    style={{ width, height: (width * 258) / 1908, display: "block", clipPath: `inset(0 ${(1 - reveal) * 100}% 0 0)`, ...style }}
+  >
+    {LOGO_PATHS.map((d, i) => (
+      <path key={i} d={d} fill={color} fillRule="evenodd" />
+    ))}
+  </svg>
 );
 
 /** Телефон: рамка + экран, внутри — скриншот (src) со сдвигом scroll (в пикселях экрана) */
@@ -172,9 +166,8 @@ export const Chip: React.FC<{ text: string; start: number; dark?: boolean; style
         height: 84,
         padding: "0 34px",
         borderRadius: 999,
-        background: dark ? "rgba(255,255,255,.12)" : "#fff",
+        background: dark ? "#262626" : "#fff",
         color: dark ? "#fff" : INK,
-        backdropFilter: "blur(14px)",
         boxShadow: dark ? "inset 0 0 0 1.5px rgba(255,255,255,.25)" : "0 20px 50px -18px rgba(0,0,0,.28)",
         fontSize: 36,
         letterSpacing: "-0.01em",
