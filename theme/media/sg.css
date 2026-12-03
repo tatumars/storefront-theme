@@ -1086,3 +1086,6 @@ html.no-scroll{overflow:hidden}
 .ck__t a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .ck__b{flex:none;height:40px;padding:0 20px;border-radius:999px;background:#fff;color:var(--ink);border:0;font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;cursor:pointer}
 @media (min-width:900px){.ck{left:24px;right:auto;bottom:24px;max-width:460px}}
+/* горизонтальные ряды-«таблетки»: запас по высоте, чтобы прокручиваемый контейнер не срезал рамку при дробном пиксельном положении */
+.chips{padding-block:2px}
+@media (max-width:899px){.pg-nav{padding-block:2px}}
