@@ -381,16 +381,13 @@ a:not([class]):focus,.picker-input--active:not([class]),a:not([class]):hover,.li
 .sg-dol__steps li b{font-weight:500;color:var(--ink);font-size:13px;white-space:nowrap}
 .sg-dol__note{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
 
-/* R7: кто оформляет заказ — имя, телефон, email */
-.sg-co .sg-cl{display:grid;gap:6px;margin:10px 0 18px;padding:14px 16px;background:var(--soft)}
-.sg-co .sg-cl span{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
-.sg-co .sg-cl i{font-style:normal;color:var(--muted);font-size:12.5px}
-.sg-co .sg-cl-who{margin-bottom:0!important}
+/* R7: кто оформляет заказ — подписи «Телефон» и «Email» */
+.sg-co .sg-cl-row{display:grid!important;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:baseline;font-size:14px!important;line-height:1.45;margin:0 0 6px!important;overflow-wrap:anywhere}
+.sg-co .sg-cl-row i{font-style:normal;color:var(--muted);font-size:12.5px}
+.sg-co .sg-cl-row b{font-weight:400;color:var(--ink)}
+.sg-co .sg-cl-add{margin:10px 0 4px}
+.sg-co .sg-cl-box .co-client-logged{margin-bottom:12px!important}
 
 /* R7: недоступный «Доставка не требуется» не показываем */
 .sg-co .co-delivery_method.sg-hide{display:none!important}
 .sg-co .co-delivery_method-price{padding-left:12px}
-
-.sg-co .sg-cl-hid{display:none!important}
-.sg-co .sg-cl[hidden]{display:none!important}
-.sg-co .sg-cl__edit{justify-self:start;margin-top:6px;padding:0;background:none;border:0;border-bottom:1px solid currentColor;font-size:12.5px;color:var(--ink);cursor:pointer}
