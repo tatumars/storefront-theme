@@ -4,9 +4,9 @@
     <button class="ico" id="openMenu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
     <nav class="hdr__nav">
       {% assign sg_mt = settings.sg_menu_top | strip %}{% assign sg_mt_ok = false %}{% if sg_mt != blank %}{% if linklists[sg_mt].links.size > 0 %}{% assign sg_mt_ok = true %}{% endif %}{% endif %}
-      {% if sg_mt_ok %}{% for l in linklists[sg_mt].links %}<a href="{{ l.url }}">{{ l.title }}</a>{% endfor %}{% else %}
+      {% if sg_mt_ok %}{% for l in linklists[sg_mt].links %}{% assign sg_tl = l.title | downcase %}<a href="{{ l.url }}"{% if sg_tl contains 'sale' or sg_tl contains 'распрод' %} class="is-sale"{% endif %}>{{ l.title }}</a>{% endfor %}{% else %}
       {% assign sg_top = 'new-collection,outerwear,hoodies-and-sweatshirts,sport-pants,sale-1' | split: ',' %}
-      {% for h in sg_top %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}">{% if h == 'new-collection' %}New{% elsif h == 'sale-1' %}Sale{% elsif h == 'hoodies-and-sweatshirts' %}Худи{% else %}{{ c.title }}{% endif %}</a>{% endif %}{% endfor %}{% endif %}
+      {% for h in sg_top %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}"{% if h == 'sale-1' %} class="is-sale"{% endif %}>{% if h == 'new-collection' %}New{% elsif h == 'sale-1' %}Sale{% elsif h == 'hoodies-and-sweatshirts' %}Худи{% else %}{{ c.title }}{% endif %}</a>{% endif %}{% endfor %}{% endif %}
     </nav>
   </div>
   <a href="/" class="logo" aria-label="{{ account.title | escape }}"></a>

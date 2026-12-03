@@ -1068,3 +1068,12 @@ html.no-scroll{overflow:hidden}
 .vm::after{bottom:0;height:calc(env(safe-area-inset-bottom) + 120px);background:linear-gradient(transparent,rgba(0,0,0,.45))}
 .vm__bar::before{background:rgba(255,255,255,.35)!important}
 .vm::before,.vm::after{z-index:-1}
+
+/* SALE — красным в меню и шапке */
+.menu-list a.is-sale,.menu-list a[href*="/collection/sale"]{color:#c8161d}
+.hdr__nav a.is-sale,.hdr__nav a[href*="/collection/sale"]{color:#fff!important;background:#c8161d;padding:5px 11px 4px;border-radius:999px;line-height:1}
+.menu-list a.is-sale small,.menu-list a[href*="/collection/sale"] small{color:#c8161d;opacity:.75}
+.menu-list a.is-sale::after,.menu-list a[href*="/collection/sale"]::after{content:"";width:7px;height:7px;border-radius:50%;background:#c8161d;margin-left:10px;order:1;flex:none}
+.menu-list a.is-sale small,.menu-list a[href*="/collection/sale"] small{order:2;margin-left:auto}
+.chips a[href*="/collection/sale"]{color:#c8161d;border-color:#c8161d}
+.chips a[href*="/collection/sale"].is-on{background:#c8161d;color:#fff;border-color:#c8161d}

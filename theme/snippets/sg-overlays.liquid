@@ -16,7 +16,7 @@
   <div class="dr-h"><span class="dr-ttl">Меню</span><button class="ico" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dr-b"><button class="menu-acc" type="button" id="menuFav"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>Избранное<span id="favCnt2"></span></button><a class="menu-acc" href="/client_account/orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>Личный кабинет<span>→</span></a><nav class="menu-list">
     <a href="/collection/all" class="menu-all">Весь каталог<small>→</small></a>
-    {% for h in sg_cat_handles %}{% assign c = collections[h] %}{% if c.url %}{% assign cnt = c.products_count %}{% if h == 'new-collection' and cnt > 48 %}{% assign cnt = 48 %}{% endif %}<a href="{{ c.url }}">{{ c.title }}<small>{{ cnt }}</small></a>{% endif %}{% endfor %}
+    {% for h in sg_cat_handles %}{% assign c = collections[h] %}{% if c.url %}{% assign cnt = c.products_count %}{% if h == 'new-collection' and cnt > 48 %}{% assign cnt = 48 %}{% endif %}{% assign sg_tl = c.title | downcase %}<a href="{{ c.url }}"{% if h contains 'sale' or sg_tl contains 'sale' or sg_tl contains 'распрод' %} class="is-sale"{% endif %}>{{ c.title }}<small>{{ cnt }}</small></a>{% endif %}{% endfor %}
   </nav>
   <div class="menu-sub">
     {% if linklists[sg_fm].links.size > 0 %}{% for link in linklists[sg_fm].links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}{% endif %}
