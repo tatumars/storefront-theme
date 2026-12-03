@@ -1,2 +1,8 @@
 {% comment %} Список категорий для меню и фильтра-чипсов. Порядок задаётся здесь. {% endcomment %}
-{% assign sg_cat_handles = 'new-collection,outerwear,hoodies-and-sweatshirts,sport-pants,t-shirts,shirts,tops,dresses,skirts,bodysuits,accessories,swimwear,podarochnye-sertifikaty,sale-1' | split: ',' %}
+{% comment %} Если в настройках темы указано меню (Сайт → Меню), категории берутся из него. {% endcomment %}
+{% assign sg_cl = 'new-collection,outerwear,hoodies-and-sweatshirts,sport-pants,t-shirts,shirts,tops,dresses,skirts,bodysuits,accessories,swimwear,podarochnye-sertifikaty,sale-1' %}
+{% assign sg_mc = settings.sg_menu_catalog | strip %}
+{% if sg_mc != blank %}{% if linklists[sg_mc].links.size > 0 %}{% capture sg_cl %}{% for l in linklists[sg_mc].links %}{% if l.url contains '/collection/' %}{% assign hh = l.url | split: '/collection/' | last | split: '?' | first %}{{ hh }},{% endif %}{% endfor %}{% endcapture %}{% endif %}{% endif %}
+{% assign sg_cat_handles = sg_cl | strip | split: ',' %}
+{% assign sg_fm = settings.footer_menu_permalink | strip %}{% if sg_fm == blank %}{% assign sg_fm = 'footer-menu' %}{% endif %}
+{% assign sg_mm = settings.header_menu_permalink | strip %}{% if sg_mm == blank %}{% assign sg_mm = 'main-menu' %}{% endif %}

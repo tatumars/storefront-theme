@@ -10,7 +10,7 @@
     {% for h in sg_cat_handles %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}">{{ c.title }}<small>{{ c.products_count }}</small></a>{% endif %}{% endfor %}
   </nav>
   <div class="menu-sub">
-    {% if linklists[settings.footer_menu_permalink].links.size > 0 %}{% for link in linklists[settings.footer_menu_permalink].links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}{% endif %}
+    {% if linklists[sg_fm].links.size > 0 %}{% for link in linklists[sg_fm].links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}{% endif %}
   </div></div>
 </aside>
 <div class="search" id="search">

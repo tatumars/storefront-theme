@@ -28,8 +28,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
   {% if template == 'index' %}
+    {% assign sg_hx = 'sg_hero_desktop.jpg' | asset_url_if_exists %}{% assign sg_hy = 'sg_hero_mobile.jpg' | asset_url_if_exists %}{% if sg_hx == blank and sg_hy == blank %}
     <link rel="preload" as="image" href="{{ 'hero_0_m.webp' | asset_url }}" media="(max-width: 899px)" fetchpriority="high">
     <link rel="preload" as="image" href="{{ 'hero_0_l.webp' | asset_url }}" media="(min-width: 900px)" fetchpriority="high">
+    {% endif %}
   {% endif %}
   <link rel="stylesheet" href="{{ 'sg.css' | asset_url }}">
 </head>
@@ -57,7 +59,7 @@
     window.SG = {
       cartUrl: "{{ cart_url }}",
       asset: "{{ 'sg.js' | asset_url | split: 'sg.js' | first }}",
-      freeShipping: 0
+      freeShipping: {{ settings.sg_free_shipping | remove: ' ' | plus: 0 }}
     };
   </script>
   <script src="{{ 'sg.js' | asset_url }}" defer></script>

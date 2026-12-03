@@ -1,17 +1,17 @@
 {% comment %}
-  Образы для «Собери образ» и «Winter Lookbook».
-  n — название, cut — картинка-вырезка из media, r — пропорция (ширина/высота), items — handle товаров (из адреса /product/<handle>).
-  Чтобы поменять образ: загрузить новую вырезку в файлы темы и поправить строку ниже.
+  Образы для «Собери образ» и Lookbook.
+  Меняются в админке: Сайт → Шаблоны → Настройки темы → «Собери образ».
+  Пустое поле = образ по умолчанию ниже. Название «-» = образ скрыт.
 {% endcomment %}
-<script type="application/json" id="sgLooks">[
- {"n":"Warm Chocolate","cut":"{{ 'cut_1952297521_2.webp' | asset_url }}","r":0.371,"items":["hudi-warm-chocolate","tolstovka-warm-chocolate","bryuki-relaxa-warm-chocolate"]},
- {"n":"Warm Black","cut":"{{ 'cut_1947768393_0.webp' | asset_url }}","r":0.339,"items":["hudi-warm-black","tolstovka-warm-black","bryuki-relaxa-warm-black"]},
- {"n":"Light Grey","cut":"{{ 'cut_1869546945_0.webp' | asset_url }}","r":0.362,"items":["kurtka-noa-light-grey","tolstovka-warm-light-grey","bryuki-warm-light-grey"]},
- {"n":"Velvet Grey","cut":"{{ 'cut_1939204849_1.webp' | asset_url }}","r":0.365,"items":["tolstovka-yoko-velvet-grey","bryuki-flow-velvet-grey"]},
- {"n":"Voila Grey","cut":"{{ 'cut_1843493321_0.webp' | asset_url }}","r":0.349,"items":["tolstovka-v-polosku","bryuki-voila-grey","yubka-voila-grey"]},
- {"n":"Grid Cocoa","cut":"{{ 'cut_1880217289_0.webp' | asset_url }}","r":0.375,"items":["tolstovka-beige-black","yubka-beige-black"]},
- {"n":"Warm Melange","cut":"{{ 'cut_1947756657_0.webp' | asset_url }}","r":0.345,"items":["tolstovka-fleece-melange","bryuki-relaxa-fleece-melange"]},
- {"n":"Zefir Black","cut":"{{ 'cut_1895370489_0.webp' | asset_url }}","r":0.367,"items":["tolstovka-zefir-black","bryuki-zefir-black"]},
- {"n":"Warm Graphite","cut":"{{ 'cut_1917853153_0.webp' | asset_url }}","r":0.339,"items":["tolstovka-warm-graphite","bryuki-relaxa-warm-graphite"]},
- {"n":"Dark Blue","cut":"{{ 'cut_1869551961_0.webp' | asset_url }}","r":0.369,"items":["kurtka-noa-dark-blue","zhilet-joy-ii-dark-blue"]}
+{% assign d_names = 'Warm Chocolate|Warm Black|Light Grey|Velvet Grey|Voila Grey|Grid Cocoa|Warm Melange|Zefir Black|Warm Graphite|Dark Blue' | split: '|' %}
+{% assign d_cuts = 'cut_1952297521_2.webp|cut_1947768393_0.webp|cut_1869546945_0.webp|cut_1939204849_1.webp|cut_1843493321_0.webp|cut_1880217289_0.webp|cut_1947756657_0.webp|cut_1895370489_0.webp|cut_1917853153_0.webp|cut_1869551961_0.webp' | split: '|' %}
+{% assign d_items = 'hudi-warm-chocolate,tolstovka-warm-chocolate,bryuki-relaxa-warm-chocolate|hudi-warm-black,tolstovka-warm-black,bryuki-relaxa-warm-black|kurtka-noa-light-grey,tolstovka-warm-light-grey,bryuki-warm-light-grey|tolstovka-yoko-velvet-grey,bryuki-flow-velvet-grey|tolstovka-v-polosku,bryuki-voila-grey,yubka-voila-grey|tolstovka-beige-black,yubka-beige-black|tolstovka-fleece-melange,bryuki-relaxa-fleece-melange|tolstovka-zefir-black,bryuki-zefir-black|tolstovka-warm-graphite,bryuki-relaxa-warm-graphite|kurtka-noa-dark-blue,zhilet-joy-ii-dark-blue' | split: '|' %}
+{% assign d_rs = '0.371|0.339|0.362|0.365|0.349|0.375|0.345|0.367|0.339|0.369' | split: '|' %}
+<script type="application/json" id="sgLooks">[{% assign first = true %}{% for i in (1..10) %}{% assign k = i | minus: 1 %}
+{% capture kn %}sg_look_{{ i }}_name{% endcapture %}{% capture ki %}sg_look_{{ i }}_items{% endcapture %}{% capture kf %}sg_look_{{ i }}.png{% endcapture %}
+{% assign nm = settings[kn] %}{% if nm == blank %}{% assign nm = d_names[k] %}{% endif %}
+{% assign it = settings[ki] %}{% if it == blank %}{% assign it = d_items[k] %}{% endif %}
+{% assign rr = d_rs[k] %}{% assign cut = kf | asset_url_if_exists %}{% if cut == blank %}{% assign cut = d_cuts[k] | asset_url %}{% else %}{% assign cut = cut | image_url: 900 %}{% assign rr = '0.36' %}{% endif %}
+{% if nm != '-' %}{% unless first %},{% endunless %}{% assign first = false %}
+{"n":{{ nm | json }},"cut":{{ cut | json }},"r":{{ rr }},"items":[{% assign its = it | split: ',' %}{% for h in its %}{{ h | strip | json }}{% unless forloop.last %},{% endunless %}{% endfor %}]}{% endif %}{% endfor %}
 ]</script>

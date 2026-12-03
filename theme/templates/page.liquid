@@ -6,7 +6,7 @@
   <nav class="pg-nav" aria-label="Покупателям">
     <p class="u">Покупателям</p>
     {% assign seen = '' %}
-    {% assign sg_menus = 'main-menu,footer-menu' | split: ',' %}
+    {% assign sg_fm = settings.footer_menu_permalink | strip %}{% if sg_fm == blank %}{% assign sg_fm = 'footer-menu' %}{% endif %}{% assign sg_mm = settings.header_menu_permalink | strip %}{% if sg_mm == blank %}{% assign sg_mm = 'main-menu' %}{% endif %}{% capture sg_ml %}{{ sg_mm }},{{ sg_fm }}{% endcapture %}{% assign sg_menus = sg_ml | split: ',' %}
     {% for m in sg_menus %}{% for link in linklists[m].links %}{% assign key = '|' | append: link.url | append: '|' %}{% unless seen contains key %}{% assign seen = seen | append: key %}
       <a href="{{ link.url }}"{% if link.url == page.url %} class="is-on" aria-current="page"{% endif %}>{{ link.title | downcase | capitalize }}</a>
     {% endunless %}{% endfor %}{% endfor %}

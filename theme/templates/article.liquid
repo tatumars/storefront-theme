@@ -1,0 +1,7 @@
+<section class="pg-hero"><div class="crumbs"><a href="/">Главная</a> / <a href="{{ blog.url }}">{{ blog.title }}</a></div><h1>{{ article.title }}</h1><p class="u" style="color:var(--muted);margin-top:10px">{{ article.created_at | date: "%d.%m.%Y" }}</p></section>
+<article class="ar">
+  {% unless article.image.original_url contains 'no_image' %}{% if article.image %}<img class="ar__img" src="{{ article.image.original_url | image_url: 1400 }}" data-fb="{{ article.image.original_url }}" alt="{{ article.title | escape }}">{% endif %}{% endunless %}
+  <div class="pg-body rte">{{ article.content }}</div>
+  {% if article.tags.size > 0 %}<div class="ar__tags">{% for tag in article.tags %}<a class="chip" href="{{ tag.url }}">#{{ tag.title }}</a>{% endfor %}</div>{% endif %}
+  <p style="margin-top:40px"><a class="btn" href="{{ blog.url }}">← Все записи</a></p>
+</article>

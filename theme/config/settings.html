@@ -1,0 +1,99 @@
+<div style="padding:10px 15px">Настройки темы SOHOGIRLS. Пустое поле — используется значение по умолчанию. Картинки можно загружать любого размера: сайт сам ужимает их под экран.</div>
+<fieldset>
+  <legend>Верхняя строка</legend>
+  <p style="color:#666;margin:6px 0 10px">Сообщения сменяют друг друга каждые 4 секунды. Лучше коротко: 3–6 слов.</p>
+  <table>
+    <tr><td><label for="sg_bar_1">Сообщение 1</label><br><small style="color:#888">Чтобы скрыть — поставьте «-»</small></td><td><input type="text" id="sg_bar_1" name="sg_bar_1" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_bar_2">Сообщение 2</label></td><td><input type="text" id="sg_bar_2" name="sg_bar_2" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_bar_3">Сообщение 3</label></td><td><input type="text" id="sg_bar_3" name="sg_bar_3" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Главная — первый экран</legend>
+  
+  <table>
+    <tr><td><label for="sg_hero_desktop_jpg">Баннер для компьютера</label><br><small style="color:#888">Горизонтальный, от 1600 px по ширине. Текст на фото — в левой половине</small></td><td><input type="file" id="sg_hero_desktop_jpg" name="sg_hero_desktop.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_hero_mobile_jpg">Баннер для телефона</label><br><small style="color:#888">Вертикальный, примерно 1080×1600</small></td><td><input type="file" id="sg_hero_mobile_jpg" name="sg_hero_mobile.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_hero_link">Куда ведёт баннер</label><br><small style="color:#888">Например: /collection/new-collection</small></td><td><input type="text" id="sg_hero_link" name="sg_hero_link" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_hero_button">Текст кнопки на баннере</label><br><small style="color:#888">По умолчанию: Смотреть коллекцию</small></td><td><input type="text" id="sg_hero_button" name="sg_hero_button" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_hero_product">Товар справа (адрес)</label><br><small style="color:#888">Последняя часть адреса товара, например: kurtka-short-graphite</small></td><td><input type="text" id="sg_hero_product" name="sg_hero_product" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_hero_label">Подпись над товаром</label><br><small style="color:#888">По умолчанию: Winter 26 · Новая коллекция</small></td><td><input type="text" id="sg_hero_label" name="sg_hero_label" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Главная — «Собери образ» и Lookbook</legend>
+  <p style="color:#666;margin:6px 0 10px">Если поле пустое — остаётся текущий образ. Фото без фона я могу подготовить сам из обычного фото товара.</p>
+  <table>
+    <tr><td><label for="sg_look_1_png">Образ 1: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_1_png" name="sg_look_1.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_1_name">Образ 1: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_1_name" name="sg_look_1_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_1_items">Образ 1: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_1_items" name="sg_look_1_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_2_png">Образ 2: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_2_png" name="sg_look_2.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_2_name">Образ 2: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_2_name" name="sg_look_2_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_2_items">Образ 2: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_2_items" name="sg_look_2_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_3_png">Образ 3: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_3_png" name="sg_look_3.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_3_name">Образ 3: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_3_name" name="sg_look_3_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_3_items">Образ 3: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_3_items" name="sg_look_3_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_4_png">Образ 4: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_4_png" name="sg_look_4.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_4_name">Образ 4: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_4_name" name="sg_look_4_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_4_items">Образ 4: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_4_items" name="sg_look_4_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_5_png">Образ 5: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_5_png" name="sg_look_5.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_5_name">Образ 5: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_5_name" name="sg_look_5_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_5_items">Образ 5: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_5_items" name="sg_look_5_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_6_png">Образ 6: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_6_png" name="sg_look_6.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_6_name">Образ 6: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_6_name" name="sg_look_6_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_6_items">Образ 6: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_6_items" name="sg_look_6_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_7_png">Образ 7: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_7_png" name="sg_look_7.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_7_name">Образ 7: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_7_name" name="sg_look_7_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_7_items">Образ 7: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_7_items" name="sg_look_7_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_8_png">Образ 8: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_8_png" name="sg_look_8.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_8_name">Образ 8: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_8_name" name="sg_look_8_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_8_items">Образ 8: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_8_items" name="sg_look_8_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_9_png">Образ 9: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_9_png" name="sg_look_9.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_9_name">Образ 9: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_9_name" name="sg_look_9_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_9_items">Образ 9: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_9_items" name="sg_look_9_items" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_10_png">Образ 10: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_10_png" name="sg_look_10.png" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_look_10_name">Образ 10: название</label><br><small style="color:#888">«-» — скрыть образ</small></td><td><input type="text" id="sg_look_10_name" name="sg_look_10_name" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_look_10_items">Образ 10: товары</label><br><small style="color:#888">Адреса товаров через запятую, например: hudi-warm-black, bryuki-relaxa-warm-black</small></td><td><input type="text" id="sg_look_10_items" name="sg_look_10_items" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Главная — блоки</legend>
+  
+  <table>
+    <tr><td><label for="sg_new_collection">Коллекция для ленты «New in»</label><br><small style="color:#888">По умолчанию: new-collection</small></td><td><input type="text" id="sg_new_collection" name="sg_new_collection" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_tiles">Плитки категорий (4 шт.)</label><br><small style="color:#888">Адреса категорий через запятую. По умолчанию: outerwear, hoodies-and-sweatshirts, sport-pants, skirts</small></td><td><input type="text" id="sg_tiles" name="sg_tiles" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Меню</legend>
+  <p style="color:#666;margin:6px 0 10px">Меню создаются и редактируются в админке: Сайт → Меню. Здесь указывается код (латиница) нужного меню.</p>
+  <table>
+    <tr><td><label for="sg_menu_top">Меню в шапке (компьютер)</label><br><small style="color:#888">Код меню из «Сайт → Меню». Пусто — New, Верхняя одежда, Худи, Брюки, Sale</small></td><td><input type="text" id="sg_menu_top" name="sg_menu_top" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_menu_catalog">Категории в боковом меню и в каталоге</label><br><small style="color:#888">Код меню. Пусто — все основные категории</small></td><td><input type="text" id="sg_menu_catalog" name="sg_menu_catalog" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="header_menu_permalink">Меню «Покупателям» (1)</label><br><small style="color:#888">По умолчанию: main-menu</small></td><td><input type="text" id="header_menu_permalink" name="header_menu_permalink" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="footer_menu_permalink">Меню «Покупателям» (2) и подвал</label><br><small style="color:#888">По умолчанию: footer-menu</small></td><td><input type="text" id="footer_menu_permalink" name="footer_menu_permalink" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Корзина</legend>
+  
+  <table>
+    <tr><td><label for="sg_free_shipping">Бесплатная доставка от, ₽</label><br><small style="color:#888">Пусто или 0 — полоска «до бесплатной доставки» не показывается</small></td><td><input type="text" id="sg_free_shipping" name="sg_free_shipping" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Соцсети</legend>
+  
+  <table>
+    <tr><td><label for="telegram">Telegram</label></td><td><input type="text" id="telegram" name="telegram" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="vk">VK</label></td><td><input type="text" id="vk" name="vk" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="tiktok">TikTok</label></td><td><input type="text" id="tiktok" name="tiktok" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="instagram">Instagram</label></td><td><input type="text" id="instagram" name="instagram" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>

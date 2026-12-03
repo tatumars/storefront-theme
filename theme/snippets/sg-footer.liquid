@@ -9,8 +9,8 @@
       {% for h in sg_cat_handles limit: 6 %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}">{{ c.title }}</a>{% endif %}{% endfor %}
     </div>
     <div><h4>Покупателям</h4>
-      {% if linklists[settings.footer_menu_permalink].links.size > 0 %}
-        {% for link in linklists[settings.footer_menu_permalink].links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
+      {% if linklists[sg_fm].links.size > 0 %}
+        {% for link in linklists[sg_fm].links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}
       {% endif %}
     </div>
     <div><h4>Мы в соцсетях</h4>

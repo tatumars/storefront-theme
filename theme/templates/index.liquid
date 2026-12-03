@@ -1,18 +1,27 @@
-{% assign newc = collections['new-collection'] %}
+{% assign sg_nc = settings.sg_new_collection | strip %}{% if sg_nc == blank %}{% assign sg_nc = 'new-collection' %}{% endif %}
+{% assign newc = collections[sg_nc] %}{% unless newc.url %}{% assign newc = collections['new-collection'] %}{% endunless %}
+{% assign sg_hp = settings.sg_hero_product | strip %}{% if sg_hp == blank %}{% assign sg_hp = 'kurtka-short-graphite' %}{% endif %}
+{% capture sg_hp_url %}/{{ sg_hp }}{% endcapture %}
 {% assign hero = nil %}
-{% for p in collections['outerwear'].products %}{% if p.url contains '/kurtka-short-graphite' %}{% assign hero = p %}{% endif %}{% endfor %}
-{% unless hero %}{% for p in newc.products %}{% if p.url contains '/kurtka-short-graphite' %}{% assign hero = p %}{% endif %}{% endfor %}{% endunless %}
+{% for p in newc.products %}{% assign pu = p.url | append: '?' %}{% capture want %}{{ sg_hp_url }}?{% endcapture %}{% if pu contains want %}{% assign hero = p %}{% endif %}{% endfor %}
+{% unless hero %}{% for p in collections['outerwear'].products %}{% assign pu = p.url | append: '?' %}{% capture want %}{{ sg_hp_url }}?{% endcapture %}{% if pu contains want %}{% assign hero = p %}{% endif %}{% endfor %}{% endunless %}
 {% unless hero %}{% assign hero = newc.products.first %}{% endunless %}
+{% assign sg_hl = settings.sg_hero_link | strip %}{% if sg_hl == blank %}{% assign sg_hl = newc.url %}{% endif %}{% if sg_hl == blank %}{% assign sg_hl = '/collection/new-collection' %}{% endif %}
+{% assign sg_hb = settings.sg_hero_button | strip %}{% if sg_hb == blank %}{% assign sg_hb = 'Смотреть коллекцию' %}{% endif %}
+{% assign sg_hlab = settings.sg_hero_label | strip %}{% if sg_hlab == blank %}{% assign sg_hlab = 'Winter 26 · Новая коллекция' %}{% endif %}
+{% assign sg_hd = 'sg_hero_desktop.jpg' | asset_url_if_exists %}{% assign sg_hm = 'sg_hero_mobile.jpg' | asset_url_if_exists %}
+{% if sg_hd == blank and sg_hm != blank %}{% assign sg_hd = sg_hm %}{% endif %}{% if sg_hm == blank and sg_hd != blank %}{% assign sg_hm = sg_hd %}{% endif %}
 
 <section class="hero">
-  <a class="hero__a" href="{{ newc.url | default: '/collection/new-collection' }}">
-    <picture><source media="(min-width:900px)" srcset="{{ 'hero_0_l.webp' | asset_url }}"><img src="{{ 'hero_0_m.webp' | asset_url }}" alt="{{ account.title | escape }} — новая коллекция" fetchpriority="high"></picture>
-    <div class="hero__txt"><span class="btn btn--light reveal">Смотреть коллекцию</span></div>
+  <a class="hero__a" href="{{ sg_hl }}">
+    {% if sg_hd != blank %}<picture><source media="(min-width:900px)" srcset="{{ sg_hd | image_url: 1400 }} 1400w, {{ sg_hd | image_url: 2000 }} 2000w" sizes="50vw"><img src="{{ sg_hm | image_url: 900 }}" srcset="{{ sg_hm | image_url: 900 }} 900w, {{ sg_hm | image_url: 1400 }} 1400w" sizes="100vw" data-fb="{{ sg_hm }}" alt="{{ account.title | escape }} — {{ sg_hlab | escape }}" fetchpriority="high"></picture>
+    {% else %}<picture><source media="(min-width:900px)" srcset="{{ 'hero_0_l.webp' | asset_url }}"><img src="{{ 'hero_0_m.webp' | asset_url }}" alt="{{ account.title | escape }} — новая коллекция" fetchpriority="high"></picture>{% endif %}
+    <div class="hero__txt"><span class="btn btn--light reveal">{{ sg_hb }}</span></div>
   </a>
   {% if hero %}
   <a class="hero__b" href="{{ hero.url }}">
     <img src="{{ hero.first_image.original_url | image_url: 900 }}" srcset="{{ hero.first_image.original_url | image_url: 900 }} 900w, {{ hero.first_image.original_url | image_url: 1400 }} 1400w" data-fb="{{ hero.first_image.large_url }}" sizes="50vw" alt="{{ hero.title | escape }}">
-    <div class="hero__lbl"><p class="u reveal" style="color:var(--muted)">Winter 26 · Новая коллекция</p><p class="reveal">{{ hero.title }} — {% include 'sg-money', amount: hero.price %}</p><span class="hero__ctas reveal"><span class="btn btn--dark">Купить</span><span class="btn" data-href="{{ newc.url }}">Вся коллекция</span></span></div>
+    <div class="hero__lbl"><p class="u reveal" style="color:var(--muted)">{{ sg_hlab }}</p><p class="reveal">{{ hero.title }} — {% include 'sg-money', amount: hero.price %}</p><span class="hero__ctas reveal"><span class="btn btn--dark">Купить</span><span class="btn" data-href="{{ newc.url }}">Вся коллекция</span></span></div>
   </a>
   {% endif %}
 </section>
@@ -46,7 +55,7 @@
 <section class="sec">
   <div class="sec__h rv"><h2>Категории</h2><a class="link" href="/collection/all">Весь каталог</a></div>
   <div class="tiles">
-    {% assign tile_handles = 'outerwear,hoodies-and-sweatshirts,sport-pants,skirts' | split: ',' %}
+    {% assign sg_t = settings.sg_tiles | remove: ' ' %}{% if sg_t == blank %}{% assign sg_t = 'outerwear,hoodies-and-sweatshirts,sport-pants,skirts' %}{% endif %}{% assign tile_handles = sg_t | split: ',' %}
     {% for h in tile_handles %}{% assign c = collections[h] %}{% if c.url %}{% assign tp = c.products.first %}
       <a class="tile rv" href="{{ c.url }}">{% if tp.first_image %}<img src="{{ tp.first_image.original_url | image_url: 600 }}" srcset="{{ tp.first_image.original_url | image_url: 600 }} 600w, {{ tp.first_image.original_url | image_url: 900 }} 900w" data-fb="{{ tp.first_image.large_url }}" sizes="(min-width:900px) 25vw, 50vw" loading="lazy" alt="">{% endif %}<span>{{ c.title }} <em style="font-style:normal">→</em></span></a>
     {% endif %}{% endfor %}

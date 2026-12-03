@@ -49,7 +49,7 @@ bindClick('#zoom',()=>$('#zoom').classList.remove('is-on'));
 let cart={order_lines:[],items_count:0,total_price:0}, cartLoaded=false;
 const form=o=>Object.entries(o).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
 async function api(method,data){
-  const r=await fetch('/cart_items.json',{method,credentials:'same-origin',headers:method==='POST'?{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','Accept':'application/json','X-Requested-With':'XMLHttpRequest'}:{'Accept':'application/json'},body:data?form(data):undefined});
+  const r=await fetch(method==='GET'?'/cart_items.json?_='+Date.now():'/cart_items.json',{method,cache:'no-store',credentials:'same-origin',headers:method==='POST'?{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','Accept':'application/json','X-Requested-With':'XMLHttpRequest'}:{'Accept':'application/json'},body:data?form(data):undefined});
   if(!r.ok)throw new Error('cart '+r.status);
   return r.json();
 }
@@ -171,7 +171,7 @@ let L=[];try{L=JSON.parse(($('#sgLooks')||{}).textContent||'[]')}catch(e){}
 const lb=$('#lb');
 if(lb&&L.length){
   const stage=$('#lbStage'), name=$('#lbName'), panelEl=$('#lbPanel');
-  stage.insertAdjacentHTML('afterbegin',L.map((l,i)=>`<button class="lb__fig" data-i="${i}" style="--r:${l.r}" aria-label="Образ ${esc(l.n)}"><img src="${esc(l.cut)}" alt="" loading="${i<3||i>L.length-3?'eager':'lazy'}" decoding="async"><span class="plus">Смотреть</span></button>`).join(''));
+  stage.insertAdjacentHTML('afterbegin',L.map((l,i)=>`<button class="lb__fig" data-i="${i}" style="--r:${l.r}" aria-label="Образ ${esc(l.n)}"><img src="${esc(l.cut)}" alt="" loading="${i<3||i>L.length-3?'eager':'lazy'}" decoding="async" onload="this.naturalHeight&&this.parentNode.style.setProperty('--r',(this.naturalWidth/this.naturalHeight).toFixed(3))"><span class="plus">Смотреть</span></button>`).join(''));
   const figs=$$('.lb__fig',stage); let lbI=0, lbOpen=false;
   const mob=()=>innerWidth<900;
   const prefetch=i=>L[(i+L.length)%L.length].items.forEach(getP);

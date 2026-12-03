@@ -7,7 +7,7 @@ import sys, os, json, base64, urllib.request, urllib.error
 BASE = 'https://myshop-yn570.myinsales.ru/admin'
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'theme')
 TYPES = {'templates': 'Asset::Template', 'snippets': 'Asset::Snippet', 'media': 'Asset::Media', 'config': 'Asset::Configuration'}
-TEXT = ('.liquid', '.css', '.js', '.json', '.svg', '.txt')
+TEXT = ('.html', '.liquid', '.css', '.js', '.json', '.svg', '.txt')
 
 def req(method, path, data=None):
     r = urllib.request.Request(BASE + path, method=method, data=json.dumps(data).encode() if data else None,
@@ -30,7 +30,7 @@ def main():
         rel = os.path.relpath(os.path.join(ROOT, rel) if not os.path.isabs(rel) else rel, ROOT)
         d, name = rel.split(os.sep)[0], os.path.basename(rel)
         typ = TYPES[d]; raw = open(os.path.join(ROOT, rel), 'rb').read()
-        body = {'content': raw.decode()} if name.endswith(TEXT) and typ != 'Asset::Media' else {'attachment': base64.b64encode(raw).decode()}
+        body = {'content': raw.decode()} if name.endswith(TEXT) else {'attachment': base64.b64encode(raw).decode()}
         aid = have.get((typ, name))
         if aid and 'attachment' in body:  # бинарник: пересоздаём
             req('DELETE', f'/themes/{tid}/assets/{aid}.json'); aid = None

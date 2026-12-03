@@ -29,7 +29,7 @@
 
   <footer class="co-ft">
     <span>© {{ 'now' | date: '%Y' }} {{ account.title }}</span>
-    <span class="co-ft__links">{% for link in linklists[settings.footer_menu_permalink].links %}<a href="{{ link.url }}" target="_blank">{{ link.title }}</a>{% endfor %}</span>
+    <span class="co-ft__links">{% assign sg_fm = settings.footer_menu_permalink | strip %}{% if sg_fm == blank %}{% assign sg_fm = 'footer-menu' %}{% endif %}{% for link in linklists[sg_fm].links %}<a href="{{ link.url }}" target="_blank">{{ link.title }}</a>{% endfor %}</span>
   </footer>
 
   <script>

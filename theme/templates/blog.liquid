@@ -1,0 +1,12 @@
+<section class="pg-hero"><div class="crumbs"><a href="/">Главная</a> / <span>{{ blog.title }}</span></div><h1>{{ blog.title }}</h1></section>
+<div class="bl">
+  {% for article in blog.articles %}
+  <a class="bl__card rv" href="{{ article.url }}">
+    {% unless article.image.original_url contains 'no_image' %}{% if article.image %}<div class="bl__img"><img src="{{ article.image.original_url | image_url: 900 }}" data-fb="{{ article.image.original_url }}" loading="lazy" alt="{{ article.title | escape }}"></div>{% endif %}{% endunless %}
+    <p class="u">{{ article.created_at | date: "%d.%m.%Y" }}</p>
+    <h2>{{ article.title }}</h2>
+    {% if article.preview_content != blank %}<div class="bl__ex">{{ article.preview_content | strip_html | truncate: 180 }}</div>{% endif %}
+    <span class="link">Читать →</span>
+  </a>
+  {% else %}<p class="bl__empty">Скоро здесь появятся новости.</p>{% endfor %}
+</div>
