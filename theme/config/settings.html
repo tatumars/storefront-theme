@@ -17,11 +17,27 @@
     <tr><td><label for="sg_hero_mobile_jpg">Баннер для телефона</label><br><small style="color:#888">Вертикальный, примерно 1080×1600</small></td><td><input type="file" id="sg_hero_mobile_jpg" name="sg_hero_mobile.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
     <tr><td><label for="sg_hero_link">Куда ведёт баннер</label><br><small style="color:#888">Например: /collection/new-collection</small></td><td><input type="text" id="sg_hero_link" name="sg_hero_link" value="" style="width:100%" /></td></tr>
     <tr><td><label for="sg_hero_button">Текст кнопки на баннере</label><br><small style="color:#888">По умолчанию: Смотреть коллекцию</small></td><td><input type="text" id="sg_hero_button" name="sg_hero_button" value="" style="width:100%" /></td></tr>
-    <tr><td><label for="sg_hero_product">Товар справа (адрес)</label><br><small style="color:#888">Последняя часть адреса товара, например: kurtka-short-graphite</small></td><td><input type="text" id="sg_hero_product" name="sg_hero_product" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_hero_product">Товар справа (адрес)</label><br><small style="color:#888">Последняя часть адреса товара, например: kurtka-fluff-black</small></td><td><input type="text" id="sg_hero_product" name="sg_hero_product" value="" style="width:100%" /></td></tr>
     <tr><td><label for="sg_hero_video">Видео для компьютера (ссылка на .mp4)</label><br><small style="color:#888">Необязательно. Загрузите ролик в «Файлы» и вставьте ссылку. Без звука, до 10–15 МБ. Фото баннера будет обложкой</small></td><td><input type="text" id="sg_hero_video" name="sg_hero_video" value="" style="width:100%" /></td></tr>
     <tr><td><label for="sg_hero_video_mobile">Видео для телефона (ссылка на .mp4)</label><br><small style="color:#888">Вертикальное. Пусто — на телефоне показывается фото</small></td><td><input type="text" id="sg_hero_video_mobile" name="sg_hero_video_mobile" value="" style="width:100%" /></td></tr>
     <tr><td><label for="sg_hero_label">Подпись над товаром</label><br><small style="color:#888">По умолчанию: Winter 26 · Новая коллекция</small></td><td><input type="text" id="sg_hero_label" name="sg_hero_label" value="" style="width:100%" /></td></tr>
   </table>
+</fieldset>
+
+<fieldset>
+  <legend>Главная — товар сезона (блок с видео)</legend>
+  <p style="color:#666;margin:6px 0 10px">Блок сразу после первого экрана: видео, название крупно, цена, цвета и кнопка «Выбрать».</p>
+  <table>
+    <tr><td><label for="sg_feat_product">Товар (адрес)</label><br><small style="color:#888">Последняя часть адреса товара. По умолчанию: kurtka-fluff-black</small></td><td><input type="text" id="sg_feat_product" name="sg_feat_product" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_feat_label">Подпись над названием</label><br><small style="color:#888">По умолчанию: Winter 26 · Пуховик сезона</small></td><td><input type="text" id="sg_feat_label" name="sg_feat_label" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_feat_points">Преимущества</label><br><small style="color:#888">Через вертикальную черту |. По умолчанию — про FLUFF</small></td><td><input type="text" id="sg_feat_points" name="sg_feat_points" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_feature_mp4">Видео (.mp4)</label><br><small style="color:#888">Вертикальное 2:3, без звука, до 3 МБ</small></td><td><input type="file" id="sg_feature_mp4" name="sg_feature.mp4" /></td></tr>
+    <tr><td><label for="sg_feature_full_mp4">Полный ролик со звуком (.mp4)</label><br><small style="color:#888">Открывается по кнопке «Смотреть обзор». Вертикальный, до 15 МБ</small></td><td><input type="file" id="sg_feature_full_mp4" name="sg_feature_full.mp4" /></td></tr>
+    <tr><td><label for="sg_feature_full_url">…или ссылка на полный ролик</label><br><small style="color:#888">Для качества выше 2 МБ: ссылка на .mp4 из «Файлов», VK Видео, YouTube или Rutube. Важнее файла выше</small></td><td><input type="text" id="sg_feature_full_url" name="sg_feature_full_url" value="" style="width:100%" /></td></tr>
+    <tr><td><label for="sg_feature_full_jpg">Обложка полного ролика</label></td><td><input type="file" id="sg_feature_full_jpg" name="sg_feature_full.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_feature_jpg">Обложка видео</label><br><small style="color:#888">Первый кадр, 2:3</small></td><td><input type="file" id="sg_feature_jpg" name="sg_feature.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+  </table>
+  <p style="color:#666;margin:10px 0 0">Видео в карточке товара: загрузите в «Файлы темы» ролик с именем <b>sg_video_АДРЕС-ТОВАРА.mp4</b> (например, sg_video_kurtka-fluff-black.mp4) — он появится вторым кадром в галерее.</p>
 </fieldset>
 
 <fieldset>

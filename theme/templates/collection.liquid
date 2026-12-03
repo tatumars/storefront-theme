@@ -14,7 +14,8 @@
   <div class="crumbs"><a href="/">Главная</a> / {{ collection.title }}</div>
   <h1>{{ collection.title }}</h1>
 </div>
-<script type="application/json" id="sgColl">{"url":{{ collection.url | json }},"n":{{ collection.products_count }},"isNew":{% if collection.handle == 'new-collection' %}true{% else %}false{% endif %}}</script>
+{% assign sg_isnew = false %}{% if collection.handle == 'new-collection' %}{% assign sg_isnew = true %}{% endif %}{% assign sg_cap = 48 %}
+<script type="application/json" id="sgColl">{"url":{{ collection.url | json }},"n":{% if sg_isnew and collection.products_count > sg_cap %}{{ sg_cap }},"cap":{{ sg_cap }}{% else %}{{ collection.products_count }}{% endif %},"isNew":{% if collection.handle == 'new-collection' %}true{% else %}false{% endif %}}</script>
 <div class="toolbar">
   <button class="fbtn" id="openFilters" type="button" aria-label="Фильтры"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Фильтры</span><b id="fCnt"></b></button>
   <div class="chips">
@@ -38,6 +39,18 @@
 </div>
 <div class="fact" id="fActive"></div>
 
+{% if sg_isnew %}
+{% paginate collection.products by 48 %}
+  {% assign n = collection.products_count %}{% if n > sg_cap %}{% assign n = sg_cap %}{% endif %}
+  <div class="count" id="cCount">{{ n }} последних новинок</div>
+  <div class="ntypes" id="nTypes" hidden></div>
+  <div id="srvList">
+    {% assign sg_new = true %}
+    <div class="grid" data-d="md">{% for product in collection.products %}{% include 'sg-card' %}{% endfor %}</div>
+    <div class="new-end"><p class="u">Это все свежие поступления</p><h3>Остальные модели — в каталоге</h3><a class="btn btn--dark" href="/collection/all">Весь каталог</a></div>
+  </div>
+{% endpaginate %}
+{% else %}
 {% paginate collection.products by 24 %}
   {% assign n = collection.products_count %}
   {% assign n100 = n | modulo: 100 %}{% assign n10 = n | modulo: 10 %}
@@ -52,6 +65,7 @@
   {% include 'sg-pagination' %}
   </div>
 {% endpaginate %}
+{% endif %}
 <div id="fList" hidden><div class="grid" id="fGrid" data-d="md"></div><div class="fmore"><button class="btn" id="fMore" type="button">Показать ещё</button></div></div>
 
 <aside class="drawer" id="filters" aria-label="Фильтры">

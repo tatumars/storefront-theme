@@ -1,3 +1,4 @@
+{% assign sg_ph = product.url | split: "?" | first | split: "/" | last %}{% capture sg_pvf %}sg_video_{{ sg_ph }}.mp4{% endcapture %}{% assign sg_pv = sg_pvf | asset_url_if_exists %}{% if sg_pv != blank %}<script>window.SG_PV={{ sg_pv | json }}</script>{% endif %}
 <script type="application/json" id="pjson">{{ product | json }}</script>
 {% assign one = false %}{% if product.variants.size == 1 %}{% assign one = true %}{% endif %}
 <div class="pdp" id="pdp" data-id="{{ product.id }}" data-p="{{ product.price | ceil }}" data-o="{{ product.old_price | ceil }}">
@@ -19,10 +20,19 @@
     <h1>{{ product.title }}</h1>
     {% include 'sg-price' %}
     {% assign part = product.price | divided_by: 4 | ceil %}
-    <div class="bnpl">
-      <div class="bnpl__row"><span class="bnpl__logo">Долями</span><span>4 платежа по <b>{% include 'sg-money', amount: part %}</b></span><span class="segs"><i></i><i></i><i></i><i></i></span></div>
+{% assign part3 = part | times: 3 %}{% assign plast = product.price | minus: part3 %}
+    {% capture sg_p4 %}<span class="p4__ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100" class="a"/><circle cx="18" cy="18" r="15" pathLength="100" class="b"/></svg></span>{% endcapture %}
+    {% capture sg_p4s %}<div class="p4__s"><div class="is-now"><i></i><span data-d="0">сегодня</span><b>{% include 'sg-money', amount: part %}</b></div><div><i></i><span data-d="14">через 2 нед.</span><b>{% include 'sg-money', amount: part %}</b></div><div><i></i><span data-d="28">через 4 нед.</span><b>{% include 'sg-money', amount: part %}</b></div><div><i></i><span data-d="42">через 6 нед.</span><b>{% include 'sg-money', amount: plast %}</b></div></div>{% endcapture %}
+    <div class="pay4" id="pay4">
+      <div class="pay4__h"><span class="u">Оплата частями</span><div class="pay4__tabs" role="tablist"><button type="button" role="tab" class="is-on" aria-selected="true" data-t="split">Сплит</button><button type="button" role="tab" aria-selected="false" data-t="dol">Долями</button></div></div>
+      <div class="pay4__p" data-p="split" role="tabpanel">
+        <div class="ya-split"></div>
+        <div class="p4 p4--fb" hidden>{{ sg_p4 }}<div class="p4__h"><p>Сплит</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}<p class="p4__n">Раз в 2 недели. Выберите «Яндекс Пэй и Сплит» при оформлении заказа.</p></div>
+      </div>
+      <div class="pay4__p" data-p="dol" role="tabpanel" hidden>
+        <div class="p4">{{ sg_p4 }}<div class="p4__h"><p>Долями</p><b>{% include 'sg-money', amount: part %} × 4 платежа</b><em>без переплат</em></div>{{ sg_p4s }}<p class="p4__n">Раз в 2 недели. Выберите «Долями» при оформлении заказа.</p></div>
+      </div>
     </div>
-    <div class="ya-split"></div>
 
     <div class="swatches" id="swatches" hidden></div>
     <form action="/cart_items" method="post" id="buyForm">
@@ -97,11 +107,11 @@ function onYaPayLoad(){
   .then(function(s){
     s.mountWidget(el,{
       widgetType:YaPay.WidgetType.Ultimate, widgetTheme:YaPay.WidgetTheme.Light,
-      borderRadius:31, padding:YaPay.WidgetPaddingType.Default, withOutline:true,
+      borderRadius:22, padding:YaPay.WidgetPaddingType.Default, withOutline:true,
       widgetBackground:YaPay.WidgetBackgroundType.Transparent, hideWidgetHeader:false,
       widgetSize:YaPay.WidgetSize.Medium
     });
-    el.classList.add('is-on');
+    el.classList.add('is-on');window.SG_SPLIT_OK=1;
   }).catch(function(e){console.error('Split',e)});
 }
 </script>

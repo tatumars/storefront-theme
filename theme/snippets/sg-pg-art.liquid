@@ -1,0 +1,31 @@
+{% comment %} Линейная графика в шапке страниц «Покупателям». Рисуется при загрузке (stroke-dashoffset). {% endcomment %}
+<svg class="pg-art" viewBox="0 0 120 90" aria-hidden="true" focusable="false">
+{% case page.url %}
+{% when '/page/payment-and-order' %}
+  <path pathLength="1" d="M8 30h58v34H8z"/><path pathLength="1" d="M66 42h20l14 14v8H66"/><circle pathLength="1" cx="26" cy="68" r="7"/><circle pathLength="1" cx="86" cy="68" r="7"/><path pathLength="1" d="M2 40h14M0 48h10M4 56h8"/><path pathLength="1" d="M72 48h12l6 6"/>
+{% when '/page/ordering' %}
+  <path pathLength="1" d="M30 30h60l-6 52H36z"/><path pathLength="1" d="M46 30v-6a14 14 0 0 1 28 0v6"/><path pathLength="1" d="M48 56l9 9 17-19"/>
+{% when '/page/otslezhivanie-zakaza' %}
+  <path pathLength="1" d="M10 74c18-2 22-22 40-22s20 14 34 10 12-26 20-34"/><path pathLength="1" d="M98 8a10 10 0 0 1 10 10c0 8-10 18-10 18S88 26 88 18A10 10 0 0 1 98 8z"/><circle pathLength="1" cx="98" cy="18" r="3"/><circle class="pg-art__dot" r="2.6"><animateMotion dur="4s" repeatCount="indefinite" path="M10 74c18-2 22-22 40-22s20 14 34 10 12-26 20-34"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="4s" repeatCount="indefinite"/></circle>
+{% when '/page/exchange-and-return', '/page/return' %}
+  <path pathLength="1" d="M24 38a34 34 0 0 1 62-10"/><path pathLength="1" d="M88 14v14H74"/><path pathLength="1" d="M96 52a34 34 0 0 1-62 10"/><path pathLength="1" d="M32 76V62h14"/>
+{% when '/page/warranty' %}
+  <path pathLength="1" d="M60 6l34 12v24c0 22-15 36-34 42-19-6-34-20-34-42V18z"/><path pathLength="1" d="M44 44l11 11 22-24"/>
+{% when '/page/contacts' %}
+  <path pathLength="1" d="M60 8a22 22 0 0 1 22 22c0 18-22 40-22 40S38 48 38 30A22 22 0 0 1 60 8z"/><circle pathLength="1" cx="60" cy="30" r="8"/><ellipse pathLength="1" cx="60" cy="78" rx="36" ry="7"/>
+{% when '/page/about-us' %}
+  <path pathLength="1" d="M60 22a7 7 0 1 1 7 7c-4 0-7 3-7 6v4"/><path pathLength="1" d="M60 39L12 70h96z"/><path pathLength="1" d="M30 70v8M90 70v8"/>
+{% when '/page/cooperation' %}
+  <circle pathLength="1" cx="44" cy="45" r="28"/><circle pathLength="1" cx="76" cy="45" r="28"/><path pathLength="1" d="M60 22v46"/>
+{% when '/page/bonusnaya-sistema' %}
+  <rect pathLength="1" x="30" y="10" width="64" height="40" rx="4"/><rect pathLength="1" x="22" y="24" width="64" height="40" rx="4"/><rect pathLength="1" x="14" y="38" width="64" height="40" rx="4"/><path pathLength="1" d="M24 66h20M24 48h8"/>
+{% when '/page/podarochnye-karty' %}
+  <rect pathLength="1" x="18" y="36" width="84" height="46"/><path pathLength="1" d="M12 24h96v12H12z"/><path pathLength="1" d="M60 24v58"/><path pathLength="1" d="M60 24c-6-14-24-16-24-6s18 6 24 6c6 0 24 4 24-6s-18-8-24 6"/>
+{% when '/page/rekomendatsii-po-uhodu' %}
+  <path pathLength="1" d="M14 22h92l-10 60H24z"/><path pathLength="1" d="M20 40c8-6 14 6 22 0s14 6 22 0 14 6 22 0 14 6 20 0"/><path pathLength="1" d="M52 56c0-4 3-8 8-8s8 4 8 8"/><path pathLength="1" d="M40 66h40"/>
+{% when '/page/agreement', '/page/oferta' %}
+  <path pathLength="1" d="M28 6h46l18 18v60H28z"/><path pathLength="1" d="M74 6v18h18"/><path pathLength="1" d="M38 36h40M38 46h40M38 56h26"/><circle pathLength="1" cx="78" cy="72" r="9"/><path pathLength="1" d="M74 72l3 3 6-6"/>
+{% else %}
+  <path pathLength="1" d="M60 22a7 7 0 1 1 7 7c-4 0-7 3-7 6v4"/><path pathLength="1" d="M60 39L12 70h96z"/>
+{% endcase %}
+</svg>

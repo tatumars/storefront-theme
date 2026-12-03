@@ -238,3 +238,49 @@ html.sg-co,html.sg-co body{background:#fff!important}
   .acc-side .co-menu a.is-on,.acc-side .co-menu a.co-link--active{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
   .acc-side .co-menu a.is-on::after,.acc-side .co-menu a.co-link--active::after{content:none}
 }
+
+/* ===== R4: убираем бирюзовый InSales (#1f91ba и др.) в оформлении заказа и кабинете ===== */
+.co-notice--info{color:#111!important;background-color:#f2f2f0!important}
+a:not([class]):focus,.picker-input--active:not([class]),a:not([class]):hover,.link:focus,.link.picker-input--active,.link:hover,.co-link:focus,.co-link.picker-input--active,.co-link:hover{color:#111!important}
+.co-social_login-button--vkontakte{border-color:#111!important;background-color:#111!important}
+.co-social_login-button--vkontakte:hover,.co-social_login-button--vkontakte:focus,.co-social_login-button--vkontakte.picker-input--active{background-color:#111!important}
+.co-social_login-button--vkontakte-logo{border-color:#111!important;background-color:#111!important}
+.co-social_login-button--vkontakte-logo:hover,.co-social_login-button--vkontakte-logo:focus,.co-social_login-button--vkontakte-logo.picker-input--active{background-color:#111!important}
+.co-social_login-button--google{border-color:#111!important;background-color:#111!important}
+.co-social_login-button--google:hover,.co-social_login-button--google:focus,.co-social_login-button--google.picker-input--active{background-color:#111!important}
+.co-social_login-button--facebook{border-color:#111!important;background-color:#111!important}
+.co-social_login-button--facebook:hover,.co-social_login-button--facebook:focus,.co-social_login-button--facebook.picker-input--active{background-color:#111!important}
+.picker-button:focus,.picker-button.picker-input--active,.picker-button:hover{border-color:#111!important;color:#111!important}
+.picker-select--month:focus,.picker-select--month.picker-input--active,.picker-select--year:focus,.picker-select--year.picker-input--active{border-color:#111!important}
+.picker-nav--prev:hover,.picker-nav--next:hover{color:#111!important}
+.picker-day--today:before{border-top:0.5em solid #111!important}
+.picker-day--highlighted{border-color:#111!important;background-color:#f2f2f0!important}
+.picker-day--selected{background-color:#111!important}
+.picker-day:hover{border-color:#111!important;background-color:#f2f2f0!important}
+.picker-list_item:hover{background:#f2f2f0!important;border-color:#111!important}
+.picker-list_item--highlighted{border-color:#111!important;background:#f2f2f0!important}
+.picker-list_item--highlighted:hover,.picker--focused .picker-list_item--highlighted{background:#f2f2f0!important}
+.picker-list_item--selected,.picker-list_item--selected:hover,.picker--focused .picker-list_item--selected{background:#111!important}
+.tt-suggestion.tt-is-under-cursor,.tt-footer.tt-is-under-cursor{background-color:#f2f2f0!important}
+.tt-suggestion.tt-cursor,.tt-footer.tt-cursor{background-color:#111!important}
+.co-bonus_points-info b{color:#111!important}
+.co-modal-close:hover{color:#111!important}
+.co-pick_up-point--bordered{border:1px solid #111!important}
+.co-modal--pick_up_modal .co-pick_up-desktop-list_filter{border:1px solid #111!important}
+.co-modal--pick_up_modal .co-pick_up-desktop-list_filter:hover{-webkit-box-shadow:none!important;-moz-box-shadow:none!important;box-shadow:none!important}
+.co-modal--pick_up_modal .co-pick_up-item{border:1px solid #111!important}
+.co-modal--pick_up_modal .co-pick_up-details-field-price{color:#111!important}
+.co-modal--pick_up_modal .co-pick_up-input,.co-modal--pick_up_modal .co-pick_up-button,.co-modal--pick_up_modal .co-pick_up-button-for-switcher,.co-modal--pick_up_modal .co-pick_up-button-list,.co-modal--pick_up_modal .co-pick_up-button-map,.co-modal--pick_up_modal .co-pick_up-button-details,.co-modal--pick_up_modal .co-pick_up-button-select,.co-modal--pick_up_modal .co-pick_up-tariff_select{border:1px solid #111!important}
+.co-modal--pick_up_modal .co-pick_up-button-select{background-color:#111!important}
+.co-modal--pick_up_modal .co-pick_up-button-details{color:#111!important}
+.co-modal--pick_up_modal .co-pick_up-button:hover,.co-modal--pick_up_modal .co-pick_up-button-for-switcher:hover,.co-modal--pick_up_modal .co-pick_up-button-list:hover,.co-modal--pick_up_modal .co-pick_up-button-map:hover,.co-modal--pick_up_modal .co-pick_up-button-select:hover,.co-modal--pick_up_modal .co-pick_up-button-details:hover{-webkit-box-shadow:none!important;-moz-box-shadow:none!important;box-shadow:none!important}
+.co-modal--pick_up_modal .co-pick_up-button-for-switcher,.co-modal--pick_up_modal .co-pick_up-button-list,.co-modal--pick_up_modal .co-pick_up-button-map{color:#111!important}
+.co-modal--pick_up_modal .co-pick_up-button-active{background-color:#111!important}
+.co-button,.picker-button{background-color:#111!important}
+.co-button:focus,.picker-button:focus,.co-button.picker-input--active,.picker-button.picker-input--active,.co-button:hover,.picker-button:hover{background-color:#111!important}
+.co-button:focus,.picker-button:focus,.co-button.picker-input--active,.picker-button.picker-input--active{-webkit-box-shadow:none!important;box-shadow:none!important}
+.co-button--link:focus,.co-button--link.picker-input--active,.co-button--link:hover,.co-button--password_recover:focus,.co-button--password_recover.picker-input--active,.co-button--password_recover:hover{color:#111!important}
+.link:focus,.link.picker-input--active,.link:hover,.co-link:focus,.co-link.picker-input--active,.co-link:hover{color:#111!important}
+.link--active,.co-link--active{color:#111!important}
+.co-tabs-node:focus,.co-tabs-node.picker-input--active,.co-tabs-node:hover{background-color:#f2f2f0!important}
+.co-tabs-node--active{background-color:#f2f2f0!important}

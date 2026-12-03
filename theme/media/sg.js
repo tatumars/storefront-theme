@@ -131,7 +131,7 @@ $$('.rail-wrap').forEach(w=>{const r=$('.rail',w);if(!r)return;const p=$('.rail-
 
 /* ---------- catalog density ---------- */
 const grid=$('.tpl-collection .grid');
-if(grid){let d=ls.get('sg_dens')||'md';if(innerWidth<900&&d==='sm')d='md';const set=x=>{d=x;$$('.tpl-collection .grid').forEach(g=>g.dataset.d=x);$$('.dens button').forEach(b=>b.classList.toggle('is-on',b.dataset.d===x))};set(d);$$('.dens button').forEach(b=>b.onclick=()=>{set(b.dataset.d);ls.set('sg_dens',b.dataset.d)})}
+if(grid){let d=ls.get('sg_dens')||'md';const set=x=>{d=x;$$('.tpl-collection .grid').forEach(g=>g.dataset.d=x);$$('.dens button').forEach(b=>b.classList.toggle('is-on',b.dataset.d===x))};set(d);$$('.dens button').forEach(b=>b.onclick=()=>{set(b.dataset.d);ls.set('sg_dens',b.dataset.d)})}
 const chipOn=$('.toolbar .chips .is-on'); chipOn&&chipOn.scrollIntoView({block:'nearest',inline:'center'});
 
 /* ---------- product page ---------- */
@@ -239,7 +239,7 @@ if(zp){
   const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   if(reduce){zp.classList.add('zp--static')}
   else{
-    $$('img',zp).forEach(i=>i.loading='eager');
+    {const io2=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){$$('img',zp).forEach(i=>i.loading='eager');io2.disconnect()}},{rootMargin:'1200px 0px'});io2.observe(zp)}
     let last=-1;
     edTick=()=>{const r=zp.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
       const p=Math.min(1,Math.max(0,-r.top/Math.max(1,zp.offsetHeight-innerHeight)));
@@ -255,7 +255,7 @@ if(zp){
 /* ---------- scroll effects ---------- */
 const band=$('#band'), heroImgs=$$('.hero img');
 function bandTick(){if(!band)return;const r=band.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;band.style.transform=`translateX(${-(innerHeight-r.top)*.35}px)`}
-function heroPar(){if(!heroImgs.length)return;const y=scrollY;if(y>innerHeight)return;heroImgs.forEach(i=>i.style.translate=`0 ${y*.25}px`)}
+function heroPar(){}
 if(!reduce){let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;edTick&&edTick();bandTick();heroPar()})},{passive:true});bandTick()}
 
 /* ==================== v3: избранное, фильтры, цвета, размеры, видео ==================== */
@@ -327,6 +327,33 @@ favSync();
   const src=innerWidth>=900?(v.dataset.d||v.dataset.m):v.dataset.m;if(!src)return;
   v.src=src;v.addEventListener('playing',()=>v.classList.add('is-on'),{once:true});const p=v.play&&v.play();p&&p.catch&&p.catch(()=>{});})();
 
+
+/* --- блок «товар сезона»: видео грузится и играет только в зоне видимости --- */
+(()=>{const v=$('.fe__v');if(!v)return;let ok=false;
+  const go=on=>{if(on){if(!ok){ok=true;v.src=v.dataset.src}const p=v.play&&v.play();p&&p.catch&&p.catch(()=>{})}else if(ok)v.pause()};
+  if(reduce){v.src=v.dataset.src;v.preload='metadata';return}
+  const arm=()=>new IntersectionObserver(es=>es.forEach(e=>go(e.isIntersecting)),{rootMargin:'100px 0px'}).observe(v);document.readyState==='complete'?arm():addEventListener('load',arm,{once:true});
+  v.addEventListener('playing',()=>v.classList.add('is-on'));})();
+
+/* --- полный ролик со звуком (кнопка «Смотреть обзор») --- */
+(()=>{const b=$('.fe__play');if(!b)return;
+  b.addEventListener('click',()=>{let d=$('#vmodal');
+    if(!d){d=document.createElement('dialog');d.id='vmodal';d.className='vmodal';d.innerHTML='<button class="vmodal__x" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><video controls playsinline preload="auto"></video>';document.body.appendChild(d);
+      const v=$('video',d),close=()=>{v.pause();d.close()};$('.vmodal__x',d).onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});d.addEventListener('close',()=>{v.pause();const f=$('iframe',d);f&&f.remove();document.documentElement.classList.remove('no-scroll')})}
+    const u=b.dataset.src,v=$('video',d),yt=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/),vk=u.match(/video(-?\d+)_(\d+)/),rt=u.match(/rutube\.ru\/(?:video|shorts)\/([\w]+)/);
+    let ifr=$('iframe',d);ifr&&ifr.remove();
+    const emb=yt?`https://www.youtube.com/embed/${yt[1]}?autoplay=1&playsinline=1&rel=0`:vk?`https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&autoplay=1`:rt?`https://rutube.ru/play/embed/${rt[1]}?autoplay=1`:'';
+    if(emb){v.hidden=true;d.insertAdjacentHTML('beforeend',`<iframe src="${esc(emb)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="Видео"></iframe>`)}
+    else{v.hidden=false;if(v.getAttribute('src')!==u){v.src=u;if(b.dataset.poster)v.poster=b.dataset.poster}}
+    d.showModal?d.showModal():d.setAttribute('open','');document.documentElement.classList.add('no-scroll');if(!emb){v.muted=false;const p=v.play();p&&p.catch&&p.catch(()=>{})}})})();
+
+/* --- «Оплата частями»: вкладки, даты платежей, запасной график Сплита --- */
+(()=>{const w=$('#pay4');if(!w)return;
+  const tabs=$$('.pay4__tabs button',w);tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>{x.classList.toggle('is-on',x===b);x.setAttribute('aria-selected',x===b)});$$('.pay4__p',w).forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)}));
+  const now=new Date();$$('.p4__s span[data-d]',w).forEach(sp=>{const d=+sp.dataset.d;if(!d)return;const t=new Date(now.getTime()+d*864e5);sp.textContent=t.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace('.','')});
+  setTimeout(()=>{if(window.SG_SPLIT_OK)return;const ys=$('.ya-split',w);if(ys&&ys.offsetHeight>40)return;const fb=$('.p4--fb',w);fb&&(fb.hidden=false)},8000);
+})();
+
 /* --- карточка товара: цвета, таблица размеров, «сообщить о поступлении», видео --- */
 if(pdp){
   let pj={};try{pj=JSON.parse($('#pjson').textContent)}catch(e){}
@@ -345,13 +372,71 @@ if(pdp){
       sw.innerHTML=`<div class="opt"><span class="u">Цвет <em>${esc(colorName(pj.title))}</em></span><span class="opt__n">${sib.length} ${plural(sib.length,'цвет','цвета','цветов')}</span></div><div class="sw">${sib.slice(0,14).map(p=>{const im=(p.images&&p.images[0])||p.first_image||{};const cur=p.id===pj.id;const nm=colorName(p.title)||p.title;return `<a href="${esc(p.url)}" class="sw__i${cur?' is-on':''}${p.available===false?' is-out':''}" title="${esc(nm)}" aria-label="${esc(nm)}"${cur?' aria-current="true"':''}><img src="${esc(im.medium_url||im.large_url||im.compact_url||'')}" alt="" loading="lazy"></a>`}).join('')}</div>`;
       sw.hidden=false;dispatchEvent(new Event('resize'))}catch(e){}})();
   /* видео товара (если добавлены ссылки в карточке товара) */
-  (()=>{const g=$('#gal');if(!g)return;const vids=(pj.video_links||[]).map(v=>typeof v==='string'?v:(v&&(v.url||v.link||v.video_url||v.src))).filter(Boolean);
+  (()=>{const g=$('#gal');if(!g)return;const vids=[window.SG_PV||''].concat(pj.video_links||[]).map(v=>typeof v==='string'?v:(v&&(v.url||v.link||v.video_url||v.src))).filter(Boolean);
     vids.slice(0,2).forEach(u=>{let h='';const yt=u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/),vk=u.match(/video(-?\d+)_(\d+)/);
-      if(/\.(mp4|webm|mov)(\?|$)/i.test(u))h=`<video src="${esc(u)}" autoplay muted loop playsinline></video>`;
+      if(/\.(mp4|webm|mov)(\?|$)/i.test(u))h=`<video data-src="${esc(u)}" muted loop playsinline preload="none"></video>`;
       else if(yt)h=`<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&playsinline=1&rel=0&controls=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="Видео"></iframe>`;
       else if(vk)h=`<iframe src="https://vk.com/video_ext.php?oid=${vk[1]}&id=${vk[2]}&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="Видео"></iframe>`;
-      if(!h)return;const f=document.createElement('figure');f.className='gal__v';f.innerHTML=h;g.insertBefore(f,g.children[1]||null);const d=$('.gal__dots');d&&d.appendChild(document.createElement('i'))})})();
+      if(!h)return;const f=document.createElement('figure');f.className='gal__v';f.innerHTML=h;g.insertBefore(f,g.children[1]||null);const d=$('.gal__dots');d&&d.appendChild(document.createElement('i'));
+      const v=$('video',f);if(v){const on=x=>{if(x){if(!v.src)v.src=v.dataset.src;const p=v.play();p&&p.catch&&p.catch(()=>{})}else v.pause()};const arm=()=>new IntersectionObserver(es=>es.forEach(e=>on(e.isIntersecting)),{threshold:.25}).observe(f);document.readyState==='complete'?arm():addEventListener('load',arm,{once:true})}})})();
 }
+
+/* --- NEW: вкладки по типу вещи (по первому слову названия) --- */
+(()=>{const w=$('#nTypes'),g=$('#srvList .grid');if(!w||!g)return;const cards=$$('.card',g);
+  const typeOf=c=>{const t=(($('.card__t',c)||{}).textContent||'').trim().split(/\s+/)[0].replace(/[,.]/g,'');return t?t[0].toUpperCase()+t.slice(1).toLowerCase():''};
+  const PL={'Куртка':'Куртки','Толстовка':'Толстовки','Худи':'Худи','Брюки':'Брюки','Брюки-палаццо':'Брюки','Жилет':'Жилеты','Рубашка':'Рубашки','Футболка':'Футболки','Юбка':'Юбки','Платье':'Платья','Топ':'Топы','Свитшот':'Свитшоты','Лонгслив':'Лонгсливы','Шорты':'Шорты','Боди':'Боди','Пиджак':'Пиджаки','Костюм':'Костюмы','Кардиган':'Кардиганы','Шапка':'Шапки','Сумка':'Сумки','Шарф':'Шарфы','Жакет':'Жакеты','Бомбер':'Бомберы','Пуховик':'Пуховики','Свитер':'Свитеры','Джемпер':'Джемперы','Лосины':'Лосины','Леггинсы':'Леггинсы','Купальник':'Купальники'};
+  const grp=c=>{const t=typeOf(c);return PL[t]||(t?t:'Другое')};
+  const cnt={};cards.forEach(c=>{const k=grp(c);c.dataset.ty=k;cnt[k]=(cnt[k]||0)+1});
+  const keys=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);if(keys.length<2)return;
+  w.innerHTML=`<button type="button" class="chip is-on" data-ty="">Все <small>${cards.length}</small></button>`+keys.map(k=>`<button type="button" class="chip" data-ty="${esc(k)}">${esc(k)} <small>${cnt[k]}</small></button>`).join('');w.hidden=false;
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-ty]');if(!b)return;const k=b.dataset.ty;$$('.chip',w).forEach(x=>x.classList.toggle('is-on',x===b));
+    cards.forEach(c=>{c.hidden=!!k&&c.dataset.ty!==k});const cc=$('#cCount');cc&&(cc.textContent=k?nGoods(cnt[k]):cards.length+' последних новинок');
+    w.scrollTo({left:b.offsetLeft-(w.clientWidth-b.offsetWidth)/2,behavior:'smooth'})});
+})();
+
+/* --- «Покупателям»: иконки в карточках, появление блоков, счётчики, активная вкладка --- */
+(()=>{const body=$('.pg-x');const nav=$('.pg-nav');
+  if(nav){const on=$('a.is-on',nav);const fit=()=>{if(on&&innerWidth<900)nav.scrollLeft=on.offsetLeft-(nav.clientWidth-on.offsetWidth)/2};fit();addEventListener('load',fit,{once:true})}
+  if(!body)return;
+  const I={truck:'<path d="M2 7h12v9H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/>',
+    card:'<rect x="2.5" y="5.5" width="19" height="13" rx="1.5"/><path d="M2.5 9.5h19M6 15h4"/>',
+    split:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12H3"/>',
+    store:'<path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/>',
+    box:'<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.6"/>',
+    star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    bag:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+    mail:'<rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="M3.5 6l8.5 7 8.5-7"/>',
+    gift:'<rect x="3.5" y="9" width="17" height="11"/><path d="M2.5 6h19v3h-19zM12 6v14M12 6c-2-3-6-3.5-6-1.5S10 6 12 6c2 0 6 .5 6-1.5S14 3 12 6"/>',
+    leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15M5 19l8-8"/>',
+    needle:'<path d="M19 3L6 16l-1.5 4.5L9 19 22 6zM16 6l2 2M4 21c3-3 6 0 9-3"/>',
+    spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
+    palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+    square:'<rect x="4" y="4" width="16" height="16"/>',
+    drop:'<path d="M3 8h18l-2 12H5zM3 8c3-2 5 2 9 0s6 2 9 0"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    iron:'<path d="M3 17h18c0-5-3-9-9-9H8M3 17l2-6h8"/><circle cx="10" cy="13.5" r=".6"/><circle cx="14" cy="13.5" r=".6"/>',
+    spin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5"/>',
+    hanger:'<path d="M12 7a2 2 0 1 1 2 2c-1 0-2 .8-2 1.8V11L3 17h18l-9-6"/>',
+    thread:'<path d="M4 7c4-4 12-4 16 0M4 12c4-4 12-4 16 0M4 17c4-4 12-4 16 0"/>',
+    pin:'<path d="M12 21s-7-7-7-12a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    ret:'<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/>',
+    chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+    doc:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>',
+    shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
+  const MAP=[[/бесплатн|доставк|транспорт/,'truck'],[/самовывоз|розничн|магазин(?!е)|store|оттепел|индустри/,'store'],[/банковск|оплат/,'card'],[/долями|сплит/,'split'],[/cdek|сдэк|почта/,'box'],
+    [/gray|gold|platinum/,'star'],[/интернет/,'bag'],[/электронн/,'mail'],[/физическ|подар|сертифик/,'gift'],[/натуральн/,'leaf'],[/производств|ремонт/,'needle'],[/качеств/,'spark'],[/оттенк/,'palette'],
+    [/минималист/,'square'],[/стирк/,'drop'],[/сушк/,'sun'],[/глажен/,'iron'],[/отжим/,'spin'],[/хранен/,'hanger'],[/трикотаж|начес|меланж/,'thread'],[/адрес|мира|вейнбаума/,'pin'],
+    [/возврат|обмен/,'ret'],[/связат|контакт/,'chat'],[/гаранти/,'shield'],[/услови|договор|оферт/,'doc']];
+  $$('.pg-card',body).forEach(c=>{const h=$('h3',c);if(!h||$('.pg-ic',c))return;const t=h.textContent.toLowerCase();const m=MAP.find(([r])=>r.test(t));if(!m)return;
+    c.insertAdjacentHTML('afterbegin',`<svg class="pg-ic" viewBox="0 0 24 24" aria-hidden="true">${I[m[1]]}</svg>`);c.classList.add('has-ic')});
+  if(reduce)return;
+  const items=$$('.pg-x>*,.pg-x .pg-card,.pg-x .pg-steps>li,.pg-x .pg-dl>div,.pg-x .pg-faq,.pg-x .pg-gift,.pg-x .pg-duo>a,.pg-x .pg-list>li',body.parentNode).filter((x,i,a)=>a.indexOf(x)===i);
+  items.forEach(x=>{x.classList.add('pgr');const sib=[...x.parentNode.children].filter(y=>y.classList.contains('pgr')||y===x);const k=Math.min(6,Math.max(0,sib.indexOf(x)));if(x.parentNode!==body)x.style.transitionDelay=(k*70)+'ms'});
+  const count=el=>{const m=el.textContent.match(/^(\D*)(\d[\d\s ]*)(\D*)$/);if(!m)return;const n=+m[2].replace(/\D/g,'');if(!n||n>1e6)return;const fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');const t0=performance.now(),d=900;
+    const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=m[1]+fmt(Math.round(n*e))+m[3];if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+  const ob=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const x=e.target;x.classList.add('in');ob.unobserve(x);$$('.pg-card__k',x).forEach(k=>{if(!k.dataset.c){k.dataset.c=1;count(k)}})}),{rootMargin:'0px 0px -6% 0px'});
+  items.forEach(x=>ob.observe(x));
+})();
 
 /* --- фильтры каталога --- */
 const fBtn=$('#openFilters');let CJ=null;try{CJ=JSON.parse(($('#sgColl')||{}).textContent||'null')}catch(e){}
@@ -367,7 +452,7 @@ if(fBtn&&CJ){
   const SZ=['XXS','XS','XS-S','S','S-M','M','M-L','L','L-XL','XL','XXL','ONESIZE'];
   const szSort=(a,b)=>{const x=SZ.indexOf(a.toUpperCase()),y=SZ.indexOf(b.toUpperCase());return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b,'ru',{numeric:true})};
   const page=n=>fetch(CJ.url+(CJ.url.indexOf('?')<0?'?':'&')+'price_min=0&page='+n,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(h=>{const m=h.match(/<script type="application\/json" id="sgIdx">([\s\S]*?)<\/script>/);if(!m)throw new Error('no index');return JSON.parse(m[1])});
-  function load(){return loading||(loading=Promise.all(Array.from({length:Math.max(1,Math.min(20,Math.ceil((CJ.n||1)/100)))},(_,i)=>page(i+1))).then(parts=>{const seen=new Set();IDX=[].concat(...parts).filter(p=>!seen.has(p.i)&&seen.add(p.i));IDX.forEach((p,k)=>{p.k=k;p.cs=p.g?[]:colorsOf(p.t)});return IDX}).catch(e=>{loading=null;throw e}))}
+  function load(){return loading||(loading=Promise.all(Array.from({length:Math.max(1,Math.min(20,Math.ceil((CJ.n||1)/100)))},(_,i)=>page(i+1))).then(parts=>{const seen=new Set();IDX=[].concat(...parts).filter(p=>!seen.has(p.i)&&seen.add(p.i));if(CJ.cap)IDX=IDX.slice(0,CJ.cap);IDX.forEach((p,k)=>{p.k=k;p.cs=p.g?[]:colorsOf(p.t)});return IDX}).catch(e=>{loading=null;throw e}))}
   const match=(p,s,skip)=>{
     if(skip!=='c'&&s.c.length&&!s.c.some(c=>p.cs.includes(c)))return false;
     if(skip!=='s'&&s.s.length&&!p.v.some(v=>v[2]&&s.s.includes(v[1])))return false;

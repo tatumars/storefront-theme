@@ -1,9 +1,10 @@
 {% assign sg_nc = settings.sg_new_collection | strip %}{% if sg_nc == blank %}{% assign sg_nc = 'new-collection' %}{% endif %}
 {% assign newc = collections[sg_nc] %}{% unless newc.url %}{% assign newc = collections['new-collection'] %}{% endunless %}
-{% assign sg_hp = settings.sg_hero_product | strip %}{% if sg_hp == blank %}{% assign sg_hp = 'kurtka-short-graphite' %}{% endif %}
+{% assign sg_hp = settings.sg_hero_product | strip %}{% if sg_hp == blank %}{% assign sg_hp = 'kurtka-fluff-black' %}{% endif %}
 {% capture sg_hp_url %}/{{ sg_hp }}{% endcapture %}
 {% assign hero = nil %}
 {% for p in newc.products %}{% assign pu = p.url | append: '?' %}{% capture want %}{{ sg_hp_url }}?{% endcapture %}{% if pu contains want %}{% assign hero = p %}{% endif %}{% endfor %}
+{% unless hero %}{% for p in collections['autumn'].products %}{% assign pu = p.url | append: '?' %}{% capture want %}{{ sg_hp_url }}?{% endcapture %}{% if pu contains want %}{% assign hero = p %}{% endif %}{% endfor %}{% endunless %}
 {% unless hero %}{% for p in collections['outerwear'].products %}{% assign pu = p.url | append: '?' %}{% capture want %}{{ sg_hp_url }}?{% endcapture %}{% if pu contains want %}{% assign hero = p %}{% endif %}{% endfor %}{% endunless %}
 {% unless hero %}{% assign hero = newc.products.first %}{% endunless %}
 {% assign sg_hl = settings.sg_hero_link | strip %}{% if sg_hl == blank %}{% assign sg_hl = newc.url %}{% endif %}{% if sg_hl == blank %}{% assign sg_hl = '/collection/new-collection' %}{% endif %}
@@ -27,6 +28,38 @@
   </a>
   {% endif %}
 </section>
+
+{% comment %} Блок «товар сезона» с видео. Товар: настройка sg_feat_product (по умолчанию kurtka-fluff-black). Видео: файл sg_feature.mp4 (+ обложка sg_feature.jpg) в настройках темы. {% endcomment %}
+{% assign sg_fp = settings.sg_feat_product | strip %}{% if sg_fp == blank %}{% assign sg_fp = 'kurtka-fluff-black' %}{% endif %}
+{% capture sg_fp_url %}/{{ sg_fp }}?{% endcapture %}{% assign feat = nil %}
+{% for p in collections['autumn'].products %}{% assign pu = p.url | append: '?' %}{% if pu contains sg_fp_url %}{% assign feat = p %}{% endif %}{% endfor %}
+{% unless feat %}{% for p in collections['outerwear'].products %}{% assign pu = p.url | append: '?' %}{% if pu contains sg_fp_url %}{% assign feat = p %}{% endif %}{% endfor %}{% endunless %}
+{% unless feat %}{% for p in newc.products %}{% assign pu = p.url | append: '?' %}{% if pu contains sg_fp_url %}{% assign feat = p %}{% endif %}{% endfor %}{% endunless %}
+{% if feat %}
+{% assign fw = feat.title | split: ' ' %}{% assign fkey = feat.title | remove: fw.last | strip | append: ' ' %}{% assign fname = fw[1] | default: feat.title %}
+{% assign sg_fv = 'sg_feature.mp4' | asset_url_if_exists %}{% assign sg_fpo = 'sg_feature.jpg' | asset_url_if_exists %}
+{% assign sg_ft = settings.sg_feat_points | strip %}{% if sg_ft == blank %}{% assign sg_ft = 'Эко-пух — тепло до −30 °C|Съёмный капюшон и пояс|Объёмный силуэт, горизонтальная стёжка' %}{% endif %}
+{% assign sg_fl = settings.sg_feat_label | strip %}{% if sg_fl == blank %}{% assign sg_fl = 'Winter 26 · Пуховик сезона' %}{% endif %}
+<section class="fe" id="fe">
+  <div class="fe__media">
+    <div class="fe__frame">
+      {% if sg_fv != blank %}<video class="fe__v" muted loop playsinline preload="none" {% if sg_fpo != blank %}poster="{{ sg_fpo }}"{% endif %} data-src="{{ sg_fv }}" aria-label="{{ feat.title | escape }} — видео"></video>
+      {% else %}<img src="{{ feat.first_image.original_url | image_url: 900 }}" data-fb="{{ feat.first_image.large_url }}" alt="{{ feat.title | escape }}" loading="lazy">{% endif %}
+      <span class="fe__rec" aria-hidden="true"><i></i>{{ fname }}</span>
+      {% assign sg_ffv = settings.sg_feature_full_url | strip %}{% if sg_ffv == blank %}{% assign sg_ffv = 'sg_feature_full.mp4' | asset_url_if_exists %}{% endif %}{% assign sg_ffp = 'sg_feature_full.jpg' | asset_url_if_exists %}
+      {% if sg_ffv != blank %}<button class="fe__play" type="button" data-src="{{ sg_ffv }}" data-poster="{{ sg_ffp }}"><span class="fe__pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span>Смотреть обзор<small>со звуком</small></span></button>{% endif %}
+    </div>
+  </div>
+  <div class="fe__info">
+    <p class="u rv">{{ sg_fl }}</p>
+    <h2 class="fe__t rv" aria-label="{{ fname }}">{% assign fl = fname | split: '' %}{% for ch in fl %}<span style="--i:{{ forloop.index0 }}">{{ ch }}</span>{% endfor %}</h2>
+    <p class="fe__price rv">{% include 'sg-money', amount: feat.price %}</p>
+    <ul class="fe__pts rv">{% assign pts = sg_ft | split: '|' %}{% for t in pts %}<li>{{ t | strip }}</li>{% endfor %}</ul>
+    {% assign fsib = 0 %}<div class="fe__sw rv">{% for p in collections['outerwear'].products %}{% if p.title contains fkey and fsib < 6 %}{% assign fsib = fsib | plus: 1 %}{% assign pw = p.title | split: ' ' %}<a class="fe__c{% if p.id == feat.id %} is-on{% endif %}" href="{{ p.url }}"><img src="{{ p.first_image.original_url | image_url: 300 }}" data-fb="{{ p.first_image.medium_url }}" alt="" loading="lazy"><span>{{ pw.last | capitalize }}</span></a>{% endif %}{% endfor %}</div>
+    <div class="fe__cta rv"><a class="btn btn--dark" href="{{ feat.url }}">Выбрать</a><a class="btn" href="{{ collections['outerwear'].url | default: '/collection/outerwear' }}">Вся верхняя одежда</a></div>
+  </div>
+</section>
+{% endif %}
 
 {% include 'sg-looks' %}
 <section class="lb" id="lb">
