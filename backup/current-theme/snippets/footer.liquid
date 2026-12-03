@@ -1,0 +1,198 @@
+<footer class="pallette_2">
+  <style>
+    /* Create two equal columns that floats next to each other */
+    .column {
+      float: left;
+      width: 50%;
+      padding: 10px;
+    }
+
+    /* Responsive layout - makes the two columns stack on top of each other instead of next to each other */
+    @media screen and (max-width: 600px) {
+      .column {
+        width: 100%;
+      }
+      .f-bottom{
+	      border-bottom: 1px solid {{ settings.color_p1_text }}63;
+      }
+    }
+  </style>
+  <!-- Проверка на cookie  -->
+  <div id="overlay">
+      <div class="popup">
+          <div style="text-align: center;">
+              <p>Мы используем файлы cookie для обеспечения правильной работы сайта. Благодаря им мы улучшаем сайт, обслуживание и товары.</p>
+              <button class="close" onclick="document.getElementById('overlay').style.display='none';" style="background-color: #000000; border-color: #000000; color: #000000;"></button>
+          </div>
+      </div>
+  </div>
+  <script src="https://yastatic.net/jquery/2.1.4/jquery.min.js"></script>
+  <script src="https://yastatic.net/jquery/cookie/1.0/jquery.cookie.min.js"></script>
+  <script type="text/javascript">
+      $(function () {
+          if (!$.cookie("hideModal")) {
+              var delay_popup = 5000;
+              setTimeout("document.getElementById('overlay').style.display='block'", delay_popup);
+          }
+          $.cookie("hideModal", true, {
+              expires: 7,
+              path: "/",
+          });
+      });
+  </script>
+  <!-- Проверка на cookie  -->
+  <div class="container">
+    <div class="b-bottom p-t-10"></div>
+    <!--
+    <div class="text-left">
+      <a href="/" title="{{ account.title }}">
+        {% include 'logotypes' with 'footer' %}
+      </a>
+    </div>
+    -->
+    <div class="row is-grid text-center">
+      <div class="column text-left">
+        {% if linklists[settings.footer_menu_permalink].links.size > 0 %}
+          <div class="footer-menu" style="margin-left: 10%; font-size: 10px;">
+            <!-- <ul class="no-list-style no-pad no-marg fw-300"> -->
+            <ul class="no-list-style no-pad fw-300">
+              {% for link in linklists[settings.footer_menu_permalink].links %}
+                <li class="inline-top m-t-5 m-l-5 m-r-5 m-b-5"><a class="bttn-underline" href="{{ link.url }}">{{ link.title }}</a></li><br>
+              {% endfor %} 
+            </ul>
+          </div>
+        {% endif %}
+        <div class="f-bottom p-t-10"></div>
+      </div>
+      <div class="column">
+        <!-- Subscription Form -->
+        <style>
+          .sp-form[sp-id="200655"] {
+              display: block;
+              background: #ffffff;
+              padding: 10px;
+              width: 100%;
+              max-width: 100%;
+              border-radius: 3px;
+              font-family: Istok Web, "Helvetica Neue", sans-serif;
+              background-repeat: no-repeat;
+              background-position: center;
+              background-size: auto;
+              border-width: 0px;
+              border-style: none;
+              /* border-width: 3px; */
+              /* border-style: solid; */
+          }
+          .sp-form[sp-id="200655"] input[type="checkbox"] {
+              display: inline-block;
+              opacity: 1;
+              visibility: visible;
+          }
+          .sp-form[sp-id="200655"] .sp-form-fields-wrapper {
+              /* margin: 0 auto; */
+              /* width: 940px; */
+              width: auto;
+          }
+          .sp-form[sp-id="200655"] .sp-form-control {
+              background: #ffffff;
+              border-color: #cccccc;
+              border-style: solid;
+              border-width: 1px;
+              font-size: 15px;
+              padding-left: 8.75px;
+              padding-right: 8.75px;
+              border-radius: 4px;
+              height: 35px;
+              width: 100%;
+          }
+          .sp-form[sp-id="200655"] .sp-field label {
+              color: #000000;
+              font-size: 13px;
+              font-style: normal;
+          }
+          .sp-form[sp-id="200655"] .sp-button-messengers {
+              border-radius: 4px;
+          }
+          .sp-form[sp-id="200655"] .sp-button {
+              border-radius: 4px;
+              background-color: #000000;
+              color: #ffffff;
+              width: 100%;
+              font-weight: 700;
+              font-style: normal;
+              font-family: Istok Web, sans-serif;
+              box-shadow: none;
+          }
+          .sp-form[sp-id="200655"] .sp-button-container {
+              text-align: center;
+          }
+          * {
+              box-sizing: border-box;
+          }
+          /* Create two equal columns that floats next to each other */
+          /*.column_tt {
+              float: left;
+              width: 50%;
+              padding: 10px;
+          }*/
+        </style>
+        <div class="sp-form-outer">
+          <div
+              id="sp-form-200655"
+              sp-id="200655"
+              sp-hash="c76546379d7783c11a426f40259c0b034a9cd9df02b3dcdec98a8655d9677f46"
+              sp-lang="ru"
+              class="sp-form sp-form-regular sp-form-embed sp-form-full-width"
+              sp-show-options="%7B%22satellite%22%3Afalse%2C%22maDomain%22%3A%22login.sendpulse.com%22%2C%22formsDomain%22%3A%22forms.sendpulse.com%22%2C%22condition%22%3A%22onEnter%22%2C%22scrollTo%22%3A25%2C%22delay%22%3A1%2C%22repeat%22%3A3%2C%22background%22%3A%22rgba(0%2C%200%2C%200%2C%200.5)%22%2C%22position%22%3A%22bottom-center%22%2C%22animation%22%3A%22sp-animation-fade%22%2C%22hideOnMobile%22%3Afalse%2C%22urlFilter%22%3Afalse%2C%22urlFilterConditions%22%3A%5B%7B%22force%22%3A%22hide%22%2C%22clause%22%3A%22contains%22%2C%22token%22%3A%22%22%7D%5D%2C%22analytics%22%3A%7B%22ga%22%3A%7B%22eventLabel%22%3A%22%D0%A4%D0%BE%D1%80%D0%BC%D0%B0_%D0%BF%D0%BE%D0%B4%D0%BF%D0%B8%D1%81%D0%BA%D0%B8_%D0%9F%D1%80%D0%BE%D0%B1%D0%B0%22%2C%22send%22%3Afalse%7D%2C%22ym%22%3A%7B%22counterId%22%3Anull%2C%22eventLabel%22%3Anull%2C%22targetId%22%3Anull%2C%22send%22%3Afalse%7D%7D%2C%22utmEnable%22%3Afalse%7D"
+          >
+            <div class="sp-form-fields-wrapper show-grid" style="font-family: Istok Web; line-height: 1.1;">
+              <div class="sp-message"><div></div></div>
+                <form novalidate="" class="sp-element-container sp-sm">
+                    <div class="sp-field row" sp-id="sp-f5db3281-9a69-42d5-8895-38d0cac1cfb2">
+                        <label class="sp-control-label">
+                            <p style="text-align: center; font-size: 10px;"><span style="color: #000000;">УЗНАВАЙ ПЕРВОЙ О НАШИХ РАСПРОДАЖАХ, ПОСТУПЛЕНИЯХ И СЕЗОННЫХ СКИДКАХ:</span></p>
+                        </label>
+                        <div class="sp-field column_tt" style="text-align: center; width: 80%;">
+                            <input
+                                type="email"
+                                sp-type="email"
+                                name="sform[email]"
+                                class="sp-form-control"
+                                placeholder="EMAIL*"
+                                sp-tips="%7B%22required%22%3A%22%D0%9E%D0%B1%D1%8F%D0%B7%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BF%D0%BE%D0%BB%D0%B5%22%2C%22wrong%22%3A%22%D0%9D%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D1%8B%D0%B9%20email-%D0%B0%D0%B4%D1%80%D0%B5%D1%81%22%7D"
+                                autocomplete="on"
+                                required="required"
+                            />
+                        </div>
+                        <div class="sp-field column_tt" style="text-align: center; width: 20%;">
+                            <button id="sp-a06aeab0-362d-485f-a54f-94267f9d20d9" class="bttn-reg c_button w-100" style="height: 100%;">
+                              <p style="font-size: 7px;">ОК</p>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+          </div>
+        <div class="sp-form-outer">
+        <script type="text/javascript" async="async" src="//web.webformscr.com/apps/fc3/build/default-handler.js?1630912267696"></script>
+        <!-- <div class="m-b-20"></div> -->
+        <!-- /Subscription Form -->
+        <div class="cell-12">
+          {% include "social" %}<br>
+          <div class="cell-12 buy-vars text-center">
+            {% for i in (1..5) %}
+              {% capture image %}buy-var-{{ i }}.png{% endcapture %}
+              {% capture image_on %}buy-var-{{ i }}_on{% endcapture %}
+              {% if settings[image_on] == '1' or settings[image_on] == 'on' %}
+                <span class="inline-middle m-t-10 m-b-10 m-l-10 m-l-0-sm m-r-10-sm"><img src="{{ image | asset_url }}" /></span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cell-12 text-center m-b-20">
+    <h5 style="text-transform: uppercase; font-size: 6pt; ">© SOHOGIRLS. Все права защищены</h5>
+  </div>
+</footer>

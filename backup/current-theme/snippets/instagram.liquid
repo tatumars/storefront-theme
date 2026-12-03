@@ -1,0 +1,111 @@
+{% assign show_instagram = false %}
+{% if template == 'index' %}
+  {% if settings.instagram_main_on == '1' or settings.instagram_main_on == 'on' %}
+    {% assign show_instagram = true %}
+  {% endif %}
+{% else %}
+  {% if settings.instagram_other_on == '1' or settings.instagram_other_on == 'on' %}
+    {% assign show_instagram = true %}
+  {% endif %}
+{% endif %}
+
+{% assign instagram_title = settings.instagram_link | split: '/' | last %}
+{% assign instagram_token = settings.instagram_token %}
+{% assign instagram_user = settings.instagram_token | split: '.' | first %}
+
+{% if show_instagram == true %}
+  <div class="instagram b-top p-t-50 p-b-50 pallette_1">
+    <div class="container">
+      <div class="row is-grid">
+        <div class="text-center cell-12 m-b-30">
+          <div class="h2-like fw-700 m-t-0 m-b-0">{{ messages.we_in }} Instagram</div>
+          <div class="h3-like fw-300 ">@{{ instagram_title }}</div>
+        </div>
+        <div class="cell-12 m-b-30">
+          <div class="instagram-photos row" data-user="{{ instagram_user }}" data-token="{{ instagram_token }}">
+            <div class="frame frame-1 cell-3 cell-6-sm"></div>
+            <div class="frame frame-2 cell-3 cell-6-sm"></div>
+            <div class="frame frame-3 cell-3 cell-6-sm"></div>
+            <div class="frame frame-4 cell-3 cell-6-sm"></div>
+          </div>
+        </div>
+        <div class="cell-12">{{ settings.instagram_title | editable }} <a class="bttn-underline hover-opacity c_special_2_color" href="{{ settings.instagram_link }}" target="_blank">{{ messages.button_more }}</a></div>
+      </div>
+    </div>
+    
+  </div>
+
+  <script type="text/javascript">
+    $(document).ready(function(){
+      $('.instagram-photos').each(function(){
+        var dataUser = $('.instagram-photos').attr('data-user');
+        var dataToken = $('.instagram-photos').attr('data-token');
+
+        $.ajax({
+          type: 'GET',
+          dataType: 'jsonp',
+          cache: false,
+          url: 'https://api.instagram.com/v1/users/' + dataUser + '/media/recent',
+          data: {
+            access_token : dataToken,
+            count : '20',
+          },
+
+          success: function(data){
+            var framesCount = $('.instagram-photos .frame:last-child').index() * 1 + 1;
+
+            for(var i = 0; i < data.data.length; i++){
+              var frameCount = i + 1;
+
+              if(frameCount <= framesCount){
+                var needCount = frameCount;
+              } else{
+                var needCount = Math.floor(frameCount / framesCount);
+                var needCount = frameCount - (needCount * framesCount);
+
+                if(needCount == 0){
+                  var needCount = framesCount;
+                }
+              }
+
+              var needClass = '.instagram-photos .frame.frame-' + needCount;
+              $(needClass).append('<span data-src="' + data.data[i].images.standard_resolution.url + '""></span>');
+            }
+
+            $('.instagram-photos .frame').each(function(){
+              var thisEl = $(this);
+              var thisUrl = thisEl.find('span:first-child').attr('data-src');
+
+              $(this).css({
+                'background-image' : 'url(' + thisUrl + ')'
+              });
+            });
+          } 
+        });
+      });
+    });
+  </script>
+{% endif %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

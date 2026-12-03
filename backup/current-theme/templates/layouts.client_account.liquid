@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html class='{{ default_checkout2_layout_class }} insales-checkout2' lang='ru' xml:lang='ru' xmlns='http://www.w3.org/1999/xhtml'>
+<head>
+  <meta content='text/html; charset=UTF-8' http-equiv='Content-Type'>
+  <meta content='noindex, nofollow' name='robots'>
+  <meta content='width=device-width, initial-scale=1.0 user-scalable=no' name='viewport'>
+
+  <link rel="shortcut icon" href="{{ 'favicon.png' | asset_url }}">
+
+  <link href='https://fonts.googleapis.com/css?family=Ubuntu:400,300,500,700&amp;subset=latin,cyrillic' rel='stylesheet' type='text/css'>
+  <title>{% yield 'title' %}</title>
+
+  {{ 'checkout2' | global_stylesheet_tag }}
+  {% assign custom_checkout_css = 'custom_checkout2.css' | asset_url_if_exists %}
+  {% if custom_checkout_css %}
+  <link href='{{ custom_checkout_css }}' rel='stylesheet'>
+  {% endif %}
+
+  {% include "styles", is_checkout: true %}
+</head>
+<body class='adaptive template-is-checkout2 not-index-page'>
+  {% include "header" %}
+  <div class="container"><div class="b-bottom"></div></div>
+
+  {% yield 'menu' %}
+
+  <div class="container m-t-50 m-b-70">
+
+  <div>
+    <div>
+      <div class="reg-title text-center">
+        <h1 class='h2-like'>{% yield 'title' %}</h1>
+      </div>
+
+      {% yield %}
+    </div>
+  </div>
+
+  </div>
+
+  {% include "footer" %}
+  {% include "scripts", is_checkout: true %}
+</body>
+</html>

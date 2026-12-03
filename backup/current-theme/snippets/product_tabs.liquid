@@ -1,0 +1,78 @@
+{% if product.description != blank %}
+<div class="product-description pallette_2 no_bg">
+    {% comment %}
+    <div class="tabs-item transition inline-top is-button-active h4-like p-t-10 p-b-10 m-r-20"
+        data-tab-anchor="description">
+        {{ messages.label_description }}
+    </div>
+    {% endcomment %}
+    <div class="tabs-target editor" data-tab-target="description" itemprop="description">
+        {{ product.description | editable }}
+    </div>
+</div>
+{% endif %}
+
+{% if account.reviews_enabled? %}
+<div class="tabs-item transition inline-top is-button-active h4-like p-t-10 p-b-10" data-tab-anchor="description">
+    {{ messages.label_reviews }} {% if product.reviews_count > 0 %}({{ product.reviews_count }}){% endif %}
+</div>
+<div class="tabs-target">
+    {% include "product_reviews" %}
+</div>
+{% endif %}
+
+{% assign fields_tab = 'Razmernaya_setka,Sostav,Uhod' %}
+{% assign tabs_array = fields_tab | split: ',' %}
+
+<div class="product__accordions">
+    {% for item in tabs_array %}
+    {% if product.fields[item].value != blank %}
+    <div class="accordion-item">
+        <button class="product__block-title accordion-item__title" data-accordion-btn aria-expanded="false">
+            {{ product.fields[item].title }}
+            <span class="icon">
+                <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L5 5L9 1" stroke="#0C171A" stroke-linecap="square" stroke-linejoin="round"/>
+                </svg>
+            </span>
+        </button>
+        <div class="accordion-item__content accordion-content">
+            {{ product.fields[item].value }}
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+    <div class="accordion-item">
+
+        <button class="product__block-title accordion-item__title" data-accordion-btn aria-expanded="false">
+            Наличие в магазинах
+            <span class="icon">
+                <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L5 5L9 1" stroke="#0C171A" stroke-linecap="square" stroke-linejoin="round"/>
+                </svg>
+            </span>
+        </button>
+        <div class="accordion-item__content accordion-content">
+            <div class="product-warehouses__data">
+                {% for block in block_lists.with_template['shops'].shops-list.blocks %}
+                    <div 
+                        data-stock-name="{{ block.stock-name }}"
+                        data-stock-shop="{{ block.shop-name }}"
+                        data-stock-address="{{ block.shop-address }}"
+                        data-stock-phone="{{ block.shop-phone }}"
+                        data-stock-wa="{{ block.shop-wa }}"
+                        ></div>
+                {% endfor %}
+            </div>
+            <div class="product-warehouses">
+                <div>
+                    {% for variant in product.variants %}
+                        <div class="product-warehouses__item {% if variant.available %} is-available {% endif %}" data-stcoksid='{{ variant.id }}'
+                            data-itemstocks='{{ variant.quantity_at_warehouses |  json }}'>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html class='{{default_checkout2_layout_class}}' lang='ru' xml:lang='ru' xmlns='http://www.w3.org/1999/xhtml'>
+<head>
+  <meta content='text/html; charset=UTF-8' http-equiv='Content-Type'>
+  <meta content='noindex, nofollow' name='robots'>
+  <meta content='width=device-width, initial-scale=1.0 user-scalable=no' name='viewport'>
+
+  <link rel="shortcut icon" href="{{ 'favicon.png' | asset_url }}">
+
+  <link href='https://fonts.googleapis.com/css?family=Ubuntu:400,300,500,700&amp;subset=latin,cyrillic' rel='stylesheet' type='text/css'>
+  <title>{% yield 'title' %}</title>
+
+  {{ 'checkout2' | global_stylesheet_tag }}
+
+  {% assign custom_checkout_css = 'custom_checkout2.css' | asset_url_if_exists %}
+  {% if custom_checkout_css %}
+    <link href='{{ custom_checkout_css }}' rel='stylesheet'>
+  {% endif %}
+
+  {% include "styles", is_checkout: true %}
+
+  <style>
+    .checkout-help-notice {
+      display: none;
+      box-sizing: border-box;
+
+      margin-top: 0 !important;
+      margin-bottom: 14px !important;
+
+      padding: 12px 16px;
+      background: #f7f7f7;
+      border: 1px solid #e2e2e2;
+      border-radius: 2px;
+
+      color: #333;
+      font-size: 14px;
+      line-height: 1.45;
+      letter-spacing: 0.03em;
+
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .checkout-help-notice__text {
+      margin: 0;
+    }
+
+    .checkout-help-notice__button {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #000;
+      color: #fff !important;
+      border-radius: 4px;
+      font-size: 13px;
+      line-height: 1;
+      text-decoration: none !important;
+      white-space: nowrap;
+    }
+
+    .checkout-help-notice__button:hover {
+      opacity: 0.85;
+    }
+
+    @media (max-width: 600px) {
+      .checkout-help-notice {
+        padding: 10px 12px;
+        font-size: 13px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .checkout-help-notice__button {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body class='adaptive template-is-checkout2 not-index-page'>
+
+  {% include "header" with "no-basket" %}
+
+  <div class="container"><div class="b-bottom"></div></div>
+
+  <div class='co-section--checkout_content'>
+    <div class='co-section--checkout_order co-section--checkout_order_sided'>
+
+      <div class='co-section--checkout_header co-checkout-block--padded'>
+        <h1 class='co-checkout-title co-title co-title--h1 page-title'>
+          {% yield 'title' %}
+        </h1>
+        {% comment %}{% yield 'breadcrumbs' %}{% endcomment %}
+      </div>
+
+      {% yield 'sidebar' %}
+      {% yield %}
+
+    </div>
+  </div>
+
+  {% include "footer" %}
+  {% include "scripts", is_checkout: true %}
+
+  <script>
+    function syncNoticeWidth(errorBlock, notice) {
+      const styles = window.getComputedStyle(errorBlock);
+
+      notice.style.width = errorBlock.offsetWidth + 'px';
+      notice.style.marginLeft = styles.marginLeft;
+      notice.style.marginRight = styles.marginRight;
+    }
+
+    function checkErrors() {
+      const errorBlock = document.querySelector('#checkout_order_errors');
+      let notice = document.getElementById('checkout-help-notice');
+
+      if (errorBlock && errorBlock.textContent.trim().length > 0) {
+        if (!notice) {
+          notice = document.createElement('div');
+          notice.id = 'checkout-help-notice';
+          notice.className = 'checkout-help-notice';
+
+          notice.innerHTML = `
+            <p class="checkout-help-notice__text">
+              Ошибка с наличием? Напишите нам — поможем оформить заказ.
+              Можно через кнопку связи на сайте или в VK.
+            </p>
+
+            <a class="checkout-help-notice__button"
+               href="https://vk.com/sohogirls"
+               target="_blank"
+               rel="noopener">
+              Написать
+            </a>
+          `;
+
+          errorBlock.parentNode.insertBefore(notice, errorBlock);
+        }
+
+        syncNoticeWidth(errorBlock, notice);
+        notice.style.display = 'flex';
+
+      } else if (notice) {
+        notice.style.display = 'none';
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", checkErrors);
+    window.addEventListener("resize", checkErrors);
+    setInterval(checkErrors, 1000);
+  </script>
+
+</body>
+</html>

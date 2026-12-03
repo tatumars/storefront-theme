@@ -1,0 +1,801 @@
+{% comment %}
+  SOHOGIRLS — page.return.liquid
+  MVP страницы возврата для InSales.
+
+  Что заменить перед запуском:
+  1. PASTE_WEBHOOK_URL_HERE — URL Google Apps Script Web App.
+  2. При необходимости заменить тексты условий возврата.
+
+  Рекомендованный URL страницы: /return
+  Название страницы в админке: Возврат
+
+  noindex лучше добавить в layout/head:
+  {% if template contains 'return' %}
+    <meta name="robots" content="noindex, follow">
+  {% endif %}
+{% endcomment %}
+
+<section class="soho-return" data-return-form>
+  <div class="soho-return__head">
+    <h1>Оформить возврат</h1>
+    <p>
+      Оформите заявку на возврат онлайн.<br>
+      После отправки заявки с вами свяжется менеджер.
+    </p>
+  </div>
+
+  <form class="soho-return__form" id="returnForm" novalidate>
+    <input
+      type="text"
+      name="website"
+      class="soho-return__hp"
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+    >
+
+    <div class="soho-return__section">
+      <h2>Контактные данные</h2>
+
+      <label class="soho-field">
+        <span>Имя <b>*</b></span>
+        <input
+          name="name"
+          type="text"
+          placeholder="Введите ваше имя"
+          autocomplete="name"
+          required
+        >
+        <em class="soho-error" data-error-for="name"></em>
+      </label>
+
+      <label class="soho-field">
+        <span>Номер заказа <b>*</b></span>
+        <input
+          name="order_number"
+          type="text"
+          placeholder="Например: 1048"
+          inputmode="numeric"
+          required
+        >
+        <em class="soho-error" data-error-for="order_number"></em>
+      </label>
+
+      <label class="soho-field">
+        <span>Телефон <b>*</b></span>
+        <input
+          name="phone"
+          type="tel"
+          placeholder="+7 900 000-00-00"
+          autocomplete="tel"
+          required
+        >
+        <em class="soho-error" data-error-for="phone"></em>
+      </label>
+    </div>
+
+    <div class="soho-return__section">
+      <fieldset class="soho-options">
+        <legend>Как с вами удобнее связаться? <b>*</b></legend>
+
+        <label>
+          <input type="radio" name="contact_type" value="Telegram" required>
+          <span>Telegram</span>
+        </label>
+
+        <label>
+          <input type="radio" name="contact_type" value="WhatsApp">
+          <span>WhatsApp</span>
+        </label>
+
+        <label>
+          <input type="radio" name="contact_type" value="Телефон">
+          <span>Телефон</span>
+        </label>
+
+        <label>
+          <input type="radio" name="contact_type" value="Email">
+          <span>Email</span>
+        </label>
+      </fieldset>
+
+      <em class="soho-error" data-error-for="contact_type"></em>
+
+      <label class="soho-field" id="contactField" hidden>
+        <span>Контакт для связи <b>*</b></span>
+        <input
+          name="contact_value"
+          type="text"
+          placeholder="Укажите контакт"
+          autocomplete="off"
+        >
+        <small id="contactHint">Укажите контакт для выбранного способа связи</small>
+        <em class="soho-error" data-error-for="contact_value"></em>
+      </label>
+    </div>
+
+    <div class="soho-return__section">
+      <h2>Укажите товары для возврата <b>*</b></h2>
+      <p class="soho-note">
+        Укажите название товара, размер и количество.<br>
+        Например:<br>
+        — Рубашка в клетку CREAM LINE, ONESIZE, 1 шт<br>
+        — Топ Line, XS, 1 шт
+      </p>
+
+      <label class="soho-field">
+        <textarea
+          name="items"
+          maxlength="700"
+          placeholder="Введите товары для возврата"
+          required
+        ></textarea>
+        <small><span data-counter="items">0</span> / 700</small>
+        <em class="soho-error" data-error-for="items"></em>
+      </label>
+    </div>
+
+    <div class="soho-return__section">
+      <fieldset class="soho-options soho-options--reasons">
+        <legend>Причина возврата <b>*</b></legend>
+
+        <label>
+          <input type="radio" name="reason" value="Не подошёл размер" required>
+          <span>Не подошёл размер</span>
+        </label>
+
+        <label>
+          <input type="radio" name="reason" value="Не подошёл фасон">
+          <span>Не подошёл фасон</span>
+        </label>
+
+        <label>
+          <input type="radio" name="reason" value="Не понравился товар">
+          <span>Не понравился товар</span>
+        </label>
+
+        <label>
+          <input type="radio" name="reason" value="Отличается от фото">
+          <span>Отличается от фото</span>
+        </label>
+
+        <label>
+          <input type="radio" name="reason" value="Пришёл другой товар">
+          <span>Пришёл другой товар</span>
+        </label>
+
+        <label>
+          <input type="radio" name="reason" value="Брак">
+          <span>Брак</span>
+        </label>
+
+        <label>
+          <input type="radio" name="reason" value="Другое">
+          <span>Другое</span>
+        </label>
+      </fieldset>
+
+      <em class="soho-error" data-error-for="reason"></em>
+
+      <div class="soho-return__alert" id="defectAlert" hidden>
+        Пожалуйста, когда с вами свяжется менеджер, приложите фото товара в чат.
+      </div>
+
+      <label class="soho-field" id="otherReasonField" hidden>
+        <span>Укажите причину <b>*</b></span>
+        <input
+          name="reason_other"
+          type="text"
+          placeholder="Опишите причину возврата"
+        >
+        <em class="soho-error" data-error-for="reason_other"></em>
+      </label>
+    </div>
+
+    <div class="soho-return__section">
+      <h2>Комментарий</h2>
+      <p class="soho-note">При необходимости укажите дополнительную информацию</p>
+
+      <label class="soho-field">
+        <textarea
+          name="comment"
+          maxlength="700"
+          placeholder="Комментарий не обязателен"
+        ></textarea>
+        <small><span data-counter="comment">0</span> / 700</small>
+      </label>
+    </div>
+
+    <div class="soho-return__info">
+      <h2>Информация о доставке</h2>
+      <p>Стоимость возврата оплачивается покупателем, кроме случаев производственного брака.</p>
+      <p>Товар должен быть без следов носки, с сохранёнными бирками и в первоначальном виде.</p>
+      <p>После отправки возврата необходимо сообщить менеджеру трек-номер отправления.</p>
+      <p>После оформления заявки менеджер свяжется с вами.</p>
+    </div>
+
+    <label class="soho-return__agree">
+      <input type="checkbox" name="agree" required>
+      <span>Я ознакомлен(а) с условиями возврата</span>
+    </label>
+    <em class="soho-error" data-error-for="agree"></em>
+
+    <div class="soho-return__submit-error" id="returnSubmitError" hidden>
+      Не удалось отправить заявку. Пожалуйста, попробуйте ещё раз или напишите нам в чат.
+    </div>
+
+    <button class="soho-return__button" type="submit">Отправить</button>
+  </form>
+
+  <div class="soho-return__success" id="returnSuccess" hidden>
+    <h2>Спасибо. Ваша заявка отправлена.</h2>
+    <p>Менеджер скоро с вами свяжется.</p>
+    <p class="soho-return__success-id">Номер заявки: <b id="returnRequestId"></b></p>
+  </div>
+</section>
+
+<style>
+  .soho-return {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 16px 72px;
+    color: #1a1a1a;
+    font-family: inherit;
+  }
+
+  .soho-return__head {
+    margin-bottom: 36px;
+    text-align: center;
+  }
+
+  .soho-return__head h1 {
+    margin: 0 0 14px;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
+
+  .soho-return__head p {
+    max-width: 520px;
+    margin: 0 auto;
+    color: #5f5f5f;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .soho-return__section {
+    margin-bottom: 28px;
+  }
+
+  .soho-return h2,
+  .soho-options legend {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .soho-return b {
+    color: #b64a4a;
+  }
+
+  .soho-field {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .soho-field span {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .soho-field input,
+  .soho-field textarea {
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    border: 1px solid #d9d9d9;
+    border-radius: 0;
+    padding: 13px 14px;
+    background: #fff;
+    color: #1a1a1a;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s ease, background .2s ease;
+  }
+
+  .soho-field input:focus,
+  .soho-field textarea:focus {
+    border-color: #1a1a1a;
+  }
+
+  .soho-field input.is-invalid,
+  .soho-field textarea.is-invalid {
+    border-color: #b64a4a;
+    background: #fffafa;
+  }
+
+  .soho-field textarea {
+    min-height: 142px;
+    resize: vertical;
+  }
+
+  .soho-field small {
+    display: block;
+    margin-top: 6px;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .soho-field small:has([data-counter]) {
+    text-align: right;
+  }
+
+  .soho-note {
+    margin: -4px 0 14px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .soho-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .soho-options legend {
+    grid-column: 1 / -1;
+  }
+
+  .soho-options label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #dedede;
+    cursor: pointer;
+    font-size: 14px;
+    transition: border-color .2s ease, background .2s ease;
+  }
+
+  .soho-options label:hover {
+    border-color: #1a1a1a;
+  }
+
+  .soho-options label:has(input:checked) {
+    border-color: #1a1a1a;
+    background: #f7f7f7;
+  }
+
+  .soho-options input {
+    margin: 0;
+    accent-color: #1a1a1a;
+  }
+
+  .soho-options--reasons {
+    grid-template-columns: 1fr;
+  }
+
+  .soho-return__alert {
+    margin: 14px 0 16px;
+    padding: 13px 14px;
+    border: 1px solid #e3d7c5;
+    background: #faf7f1;
+    color: #4b3d2d;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .soho-return__info {
+    margin: 30px 0 20px;
+    padding: 22px 18px;
+    background: #f6f2ec;
+  }
+
+  .soho-return__info h2 {
+    margin-bottom: 12px;
+  }
+
+  .soho-return__info p {
+    margin: 0 0 10px;
+    color: #4f4f4f;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .soho-return__info p:last-child {
+    margin-bottom: 0;
+  }
+
+  .soho-return__agree {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0 6px;
+    color: #444;
+    font-size: 14px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .soho-return__agree input {
+    margin-top: 2px;
+    accent-color: #1a1a1a;
+  }
+
+  .soho-return__button {
+    width: 100%;
+    min-height: 54px;
+    margin-top: 18px;
+    border: 1px solid #1a1a1a;
+    border-radius: 0;
+    background: #1a1a1a;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity .2s ease, background .2s ease, color .2s ease;
+  }
+
+  .soho-return__button:hover {
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  .soho-return__button[disabled] {
+    opacity: .55;
+    pointer-events: none;
+  }
+
+  .soho-return__success {
+    margin-top: 28px;
+    padding: 32px 20px;
+    background: #f3f7f0;
+    text-align: center;
+  }
+
+  .soho-return__success h2 {
+    margin: 0 0 10px;
+  }
+
+  .soho-return__success p {
+    margin: 8px 0 0;
+    color: #4f4f4f;
+  }
+
+  .soho-return__success-id {
+    font-size: 14px;
+  }
+
+  .soho-error {
+    display: none;
+    margin-top: 6px;
+    color: #b64a4a;
+    font-style: normal;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .soho-error.is-visible {
+    display: block;
+  }
+
+  .soho-return__submit-error {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #e4b8b8;
+    background: #fff5f5;
+    color: #8d3333;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .soho-return__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  @media (max-width: 640px) {
+    .soho-return {
+      padding-top: 34px;
+    }
+
+    .soho-options {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwp1cDKA4oS5w4c6WJMkBI2-cM7Af_8Z-Kn4PvViWBlWNmqVXbsoLYujmhFpZaoCHcK/exec';
+
+    var form = document.getElementById('returnForm');
+    if (!form) return;
+
+    var success = document.getElementById('returnSuccess');
+    var requestIdEl = document.getElementById('returnRequestId');
+    var contactField = document.getElementById('contactField');
+    var contactInput = form.querySelector('[name="contact_value"]');
+    var defectAlert = document.getElementById('defectAlert');
+    var otherReasonField = document.getElementById('otherReasonField');
+    var otherReasonInput = form.querySelector('[name="reason_other"]');
+    var submitError = document.getElementById('returnSubmitError');
+
+    var contactPlaceholders = {
+      Telegram: '@username',
+      WhatsApp: '+7 900 000-00-00',
+      'Телефон': '+7 900 000-00-00',
+      Email: 'email@mail.com'
+    };
+
+    var contactHints = {
+      Telegram: 'Укажите ваш Telegram, например @username',
+      WhatsApp: 'Укажите номер WhatsApp, например +7 900 000-00-00',
+      'Телефон': 'Укажите номер телефона, например +7 900 000-00-00',
+      Email: 'Укажите email, например email@mail.com'
+    };
+
+    function getField(name) {
+      return form.querySelector('[name="' + name + '"]');
+    }
+
+    function getError(name) {
+      return form.querySelector('[data-error-for="' + name + '"]');
+    }
+
+    function setError(name, message) {
+      var field = getField(name);
+      var error = getError(name);
+
+      if (field) field.classList.add('is-invalid');
+      if (error) {
+        error.textContent = message;
+        error.classList.add('is-visible');
+      }
+    }
+
+    function clearError(name) {
+      var field = getField(name);
+      var error = getError(name);
+
+      if (field) field.classList.remove('is-invalid');
+      if (error) {
+        error.textContent = '';
+        error.classList.remove('is-visible');
+      }
+    }
+
+    function clearAllErrors() {
+      var errors = form.querySelectorAll('.soho-error');
+      var invalidFields = form.querySelectorAll('.is-invalid');
+
+      errors.forEach(function (error) {
+        error.textContent = '';
+        error.classList.remove('is-visible');
+      });
+
+      invalidFields.forEach(function (field) {
+        field.classList.remove('is-invalid');
+      });
+
+      if (submitError) submitError.hidden = true;
+    }
+
+    function getCheckedValue(name) {
+      var checked = form.querySelector('[name="' + name + '"]:checked');
+      return checked ? checked.value : '';
+    }
+
+    function isEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function validateForm() {
+      var isValid = true;
+
+      clearAllErrors();
+
+      var name = getField('name').value.trim();
+      var orderNumber = getField('order_number').value.trim();
+      var phone = getField('phone').value.trim();
+      var contactType = getCheckedValue('contact_type');
+      var contactValue = contactInput.value.trim();
+      var items = getField('items').value.trim();
+      var reason = getCheckedValue('reason');
+      var reasonOther = otherReasonInput.value.trim();
+      var agree = getField('agree').checked;
+
+      if (!name) {
+        setError('name', 'Укажите имя');
+        isValid = false;
+      }
+
+      if (!orderNumber) {
+        setError('order_number', 'Укажите номер заказа');
+        isValid = false;
+      }
+
+      if (!phone) {
+        setError('phone', 'Укажите телефон');
+        isValid = false;
+      }
+
+      if (!contactType) {
+        setError('contact_type', 'Выберите удобный способ связи');
+        isValid = false;
+      }
+
+      if (contactType && !contactValue) {
+        setError('contact_value', 'Укажите контакт для связи');
+        isValid = false;
+      }
+
+      if (contactType === 'Email' && contactValue && !isEmail(contactValue)) {
+        setError('contact_value', 'Укажите корректный email');
+        isValid = false;
+      }
+
+      if (!items) {
+        setError('items', 'Укажите товары для возврата');
+        isValid = false;
+      }
+
+      if (!reason) {
+        setError('reason', 'Выберите причину возврата');
+        isValid = false;
+      }
+
+      if (reason === 'Другое' && !reasonOther) {
+        setError('reason_other', 'Опишите причину возврата');
+        isValid = false;
+      }
+
+      if (!agree) {
+        setError('agree', 'Подтвердите, что вы ознакомились с условиями возврата');
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    form.querySelectorAll('[name="contact_type"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var hint = document.getElementById('contactHint');
+
+        contactField.hidden = false;
+        contactInput.required = true;
+        contactInput.value = '';
+        contactInput.placeholder = contactPlaceholders[radio.value] || 'Укажите контакт';
+
+        if (hint) {
+          hint.textContent = contactHints[radio.value] || 'Укажите контакт для выбранного способа связи';
+        }
+
+        clearError('contact_type');
+        clearError('contact_value');
+      });
+    });
+
+    form.querySelectorAll('[name="reason"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var isDefect = radio.value === 'Брак';
+        var isOther = radio.value === 'Другое';
+
+        defectAlert.hidden = !isDefect;
+        otherReasonField.hidden = !isOther;
+        otherReasonInput.required = isOther;
+
+        if (!isOther) {
+          otherReasonInput.value = '';
+          clearError('reason_other');
+        }
+
+        clearError('reason');
+      });
+    });
+
+    form.querySelectorAll('input, textarea').forEach(function (field) {
+      field.addEventListener('input', function () {
+        clearError(field.name);
+      });
+    });
+
+    form.querySelectorAll('textarea[maxlength]').forEach(function (textarea) {
+      var counter = form.querySelector('[data-counter="' + textarea.name + '"]');
+
+      textarea.addEventListener('input', function () {
+        if (counter) counter.textContent = textarea.value.length;
+      });
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      if (!validateForm()) {
+        var firstError = form.querySelector('.soho-error.is-visible');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      var formData = new FormData(form);
+
+      if (formData.get('website')) return;
+
+      if (!WEBHOOK_URL || WEBHOOK_URL === 'PASTE_WEBHOOK_URL_HERE') {
+        if (submitError) {
+          submitError.textContent = 'Webhook URL не настроен. Добавьте URL Google Apps Script в код формы.';
+          submitError.hidden = false;
+        }
+        return;
+      }
+
+      var orderNumber = String(formData.get('order_number') || '').trim();
+      var requestId = 'RETURN-' + orderNumber + '-' + Date.now().toString().slice(-5);
+
+      var payload = {
+        request_id: requestId,
+        created_at: new Date().toISOString(),
+        name: String(formData.get('name') || '').trim(),
+        order_number: orderNumber,
+        phone: String(formData.get('phone') || '').trim(),
+        contact_type: String(formData.get('contact_type') || '').trim(),
+        contact_value: String(formData.get('contact_value') || '').trim(),
+        items: String(formData.get('items') || '').trim(),
+        reason: String(formData.get('reason') || '').trim(),
+        reason_other: String(formData.get('reason_other') || '').trim(),
+        comment: String(formData.get('comment') || '').trim(),
+        page_url: window.location.href,
+        user_agent: window.navigator.userAgent
+      };
+
+      var button = form.querySelector('button[type="submit"]');
+      var originalText = button.textContent;
+
+      button.disabled = true;
+      button.textContent = 'Отправляем...';
+      if (submitError) submitError.hidden = true;
+
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function () {
+          form.hidden = true;
+          requestIdEl.textContent = requestId;
+          success.hidden = false;
+          success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(function () {
+          if (submitError) {
+            submitError.textContent = 'Не удалось отправить заявку. Пожалуйста, попробуйте ещё раз или напишите нам в чат.';
+            submitError.hidden = false;
+          }
+          button.disabled = false;
+          button.textContent = originalText;
+        });
+    });
+  })();
+</script>

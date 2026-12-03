@@ -1,0 +1,56 @@
+{% if template contains 'product'%}
+  <style>
+    .ya-split {
+      width: 100%;
+    }
+  </style>
+  <script>
+    
+    function onYaPayLoad() {
+    const YaPay = window.YaPay;
+
+    // Данные платежа
+    const paymentData = {
+        version: 4,
+        currencyCode: YaPay.CurrencyCode.Rub,
+        merchantId: '2babee71-4930-4ede-8614-2c4d951b74f7',
+        totalAmount: '{{product.price}}',
+        //availablePaymentMethods: ['CARD','SPLIT'],
+        availablePaymentMethods: ['SPLIT'],
+    };
+
+    async function onPayButtonClick() {
+    }
+
+    function onFormOpenError(reason) {
+        console.error(`Payment error — ${reason}`);
+    }
+
+    YaPay.createSession(paymentData, {
+        onPayButtonClick: onPayButtonClick,
+        onFormOpenError: onFormOpenError,
+    })
+        .then(function (paymentSession) {
+            
+      paymentSession.mountWidget(
+    document.querySelector('.ya-split'),
+    {
+      widgetType: YaPay.WidgetType.Ultimate,
+      widgetTheme: YaPay.WidgetTheme.Light,
+      borderRadius: 31,
+      padding: YaPay.WidgetPaddingType.Default,
+      withOutline: true,
+      widgetBackground: YaPay.WidgetBackgroundType.Transparent,
+      hideWidgetHeader: false,
+      widgetSize: YaPay.WidgetSize.Medium,
+    }
+  );
+        })
+        .catch(function (err) {
+        });
+}
+
+
+  </script>
+<script src="https://pay.yandex.ru/sdk/v1/pay.js" onload="onYaPayLoad()" async></script>
+{% endif %}
