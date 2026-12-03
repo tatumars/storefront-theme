@@ -3,9 +3,13 @@
 <div class="pdp" id="pdp" data-id="{{ product.id }}">
   <div class="gal">
     <div class="gal__track" id="gal">
+      {% if product.title contains 'ертификат' %}
+      <figure style="height:auto">{% include 'sg-gift' %}</figure>
+      {% else %}
       {% for image in product.images %}
-      <figure><img src="{{ image.original_url | image_url: 1000 }}" srcset="{{ image.original_url | image_url: 600 }} 600w, {{ image.original_url | image_url: 1000 }} 1000w, {{ image.original_url | image_url: 1500 }} 1500w" sizes="(min-width:900px) 30vw, 100vw" data-full="{{ image.original_url | image_url: 2000 }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" alt="{{ product.title | escape }}{% unless forloop.first %} — фото {{ forloop.index }}{% endunless %}"></figure>
+      <figure>{% if forloop.first %}{% include 'sg-img', im: image, w1: 900, w2: 1400, sizes: '(min-width:900px) 60vw, 100vw', alt: product.title, eager: true %}{% else %}{% include 'sg-img', im: image, w1: 900, w2: 1400, sizes: '(min-width:900px) 30vw, 100vw', alt: product.title, eager: false %}{% endif %}</figure>
       {% endfor %}
+      {% endif %}
     </div>
     <div class="gal__dots">{% for image in product.images %}<i{% if forloop.first %} class="is-on"{% endif %}></i>{% endfor %}</div>
   </div>
@@ -15,8 +19,10 @@
     <h1>{{ product.title }}</h1>
     {% include 'sg-price' %}
     {% assign part = product.price | divided_by: 4 | ceil %}
-    <div class="pay4"><span>4 × <b>{% include 'sg-money', amount: part %}</b> с Долями</span><span class="segs"><i></i><i></i><i></i><i></i></span></div>
-    <div class="ya-split"></div>
+    <div class="bnpl">
+      <div class="bnpl__row"><span class="bnpl__logo">Долями</span><span>4 платежа по <b>{% include 'sg-money', amount: part %}</b></span><span class="segs"><i></i><i></i><i></i><i></i></span></div>
+      <div class="ya-split"></div>
+    </div>
 
     <form action="/cart_items" method="post" id="buyForm">
       {% if product.available %}
@@ -38,8 +44,7 @@
         {% for property in product.properties %}{% assign vals = '' %}{% for ch in property.characteristics %}{% assign vals = vals | append: ch.title %}{% unless forloop.last %}{% assign vals = vals | append: ', ' %}{% endunless %}{% endfor %}{% if vals != '' and property.title != 'размер' %}<div><span style="color:var(--muted)">{{ property.title }}:</span> {{ vals }}</div>{% endif %}{% endfor %}
       </div></details>
       {% endif %}
-      <details><summary>Доставка и оплата</summary><div class="body">Доставка по всей России — способы, сроки и стоимость рассчитываются при оформлении заказа.
-Оплата картой, СБП или Долями — 4 платежа без переплат.</div></details>
+      <details><summary>Доставка и оплата</summary><div class="body">Доставка по всей России — способы, сроки и стоимость рассчитываются при оформлении заказа.<br>Оплата картой, СБП, Долями или Сплитом — частями без переплат.</div></details>
       <details><summary>Обмен и возврат</summary><div class="body">Если вещь не подошла — оформите обмен или возврат, условия на странице <a href="/page/return" class="u" style="border-bottom:1px solid">возврата</a>.</div></details>
     </div>
   </div>

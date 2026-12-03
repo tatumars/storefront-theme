@@ -14,6 +14,27 @@ const ICON_X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 /* ---------- toast ---------- */
 let tt;function toast(h,ms=2400){const t=$('#toast');if(!t)return;t.innerHTML=h;t.classList.add('is-on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('is-on'),ms)}
 
+/* ---------- announcement bar ---------- */
+(()=>{const m=$$('#bar .bar__msg');if(m.length<2||reduce)return;let i=0;setInterval(()=>{m[i].classList.toggle('is-on',false);i=(i+1)%m.length;m[i].classList.add('is-on')},4200)})();
+
+/* ---------- CDN fallback: если ресайз не ответил — берём готовый размер ---------- */
+function imgFb(im){if(im.dataset.fb&&!im.dataset.fbd){im.dataset.fbd=1;im.removeAttribute('srcset');im.src=im.dataset.fb}}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG')imgFb(t)},true);
+setTimeout(()=>$$('img[data-fb]').forEach(im=>{const r=im.getBoundingClientRect();if(!im.complete&&r.top<innerHeight&&r.bottom>0)imgFb(im)}),9000);
+
+/* ---------- текст из старого редактора: пустые абзацы, «жирные строки» → подзаголовки ---------- */
+$$('.rte').forEach(r=>{
+  $$('p,div',r).forEach(p=>{
+    const t=p.textContent.replace(/\u00a0/g,' ').trim();
+    if(!t&&!p.querySelector('img,iframe,table')){p.style.display='none';return}
+    const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let fn=tw.nextNode();while(fn&&!fn.nodeValue.replace(/[\s\u00a0]/g,'')){fn.nodeValue='';fn=tw.nextNode()}if(fn)fn.nodeValue=fn.nodeValue.replace(/^[\s\u00a0]+/,'');
+    const st=$$('strong,b',p).map(x=>x.textContent).join('').replace(/\u00a0/g,' ').trim();
+    if(t&&st===t&&t.length<90&&!p.querySelector('img'))p.classList.add('rte-h');
+    else if((p.getAttribute('style')||'').includes('center')&&p.querySelector('img'))p.classList.add('rte-c');
+  });
+  $$('br+br',r).forEach(b=>b.style.display='none');
+});
+
 /* ---------- overlays ---------- */
 function openD(id){closeAll(true);$('#toast')&&$('#toast').classList.remove('is-on');const el=$('#'+id);if(!el)return;el.classList.add('is-on');$('#scrim').classList.add('is-on');body.classList.add('lock');if(id==='search')setTimeout(()=>$('#q')&&$('#q').focus(),300);if(id==='cart')loadCart()}
 function closeAll(keep){$$('.drawer,.search').forEach(e=>e.classList.remove('is-on'));if(!keep){$('#scrim').classList.remove('is-on');body.classList.remove('lock')}}
@@ -51,7 +72,7 @@ async function addToCart(vid,src,btn){
 document.addEventListener('click',e=>{if(e.target.closest('[data-open-cart]')){e.preventDefault();openD('cart')}});
 async function setQty(vid,q){
   $$(`[data-line="${vid}"]`).forEach(el=>el.style.opacity=.5);
-  try{setCart(await api('POST',{_method:'put',[`cart[quantity][${vid}]`]:Math.max(0,q)}))}catch(e){toast('Ошибка, обновите страницу');loadCart()}
+  try{await api('POST',{_method:'put',[`cart[quantity][${vid}]`]:Math.max(0,q)});setCart(await api('GET'))}catch(e){toast('Не получилось обновить корзину');loadCart()}
 }
 function lineHTML(l){
   const sum=(+l.sale_price||0)*l.quantity;
@@ -116,6 +137,9 @@ const chipOn=$('.toolbar .chips .is-on'); chipOn&&chipOn.scrollIntoView({block:'
 /* ---------- product page ---------- */
 const pdp=$('#pdp');
 if(pdp){
+  const info=$('.info',pdp);
+  const stick=()=>{if(!info)return;if(innerWidth<900){info.style.top='';return}const hh=(hdr?hdr.offsetHeight:56);info.style.top=Math.min(hh,innerHeight-info.offsetHeight-16)+'px'};
+  stick(); addEventListener('resize',stick); $$('details',pdp).forEach(d=>d.addEventListener('toggle',stick));
   const add=$('#add'), vidIn=$('#vid'), sizes=$('#sizes'), sb=$('#sbuy'), firstImg=$('#gal img');
   let pj={};try{pj=JSON.parse($('#pjson').textContent)}catch(e){}
   const setV=id=>{vidIn.value=id;$$('#sizes .chip').forEach(c=>c.classList.toggle('is-on',c.dataset.v===String(id)));add.textContent='Добавить в корзину';const b=$('#sbuyBtn');b&&(b.textContent='В корзину')};
@@ -125,7 +149,7 @@ if(pdp){
     const ok=await addToCart(vidIn.value,firstImg,add); if(ok)add.textContent='Добавлено ✓';setTimeout(()=>add.textContent='Добавить в корзину',1800)};
   const bf=$('#buyForm'); bf&&bf.addEventListener('submit',doAdd);
   const g=$('#gal'); if(g){g.addEventListener('scroll',()=>{const i=Math.round(g.scrollLeft/g.clientWidth);$$('.gal__dots i').forEach((d,j)=>d.classList.toggle('is-on',i===j))},{passive:true});
-    $$('img',g).forEach((im,i)=>im.addEventListener('click',()=>{const z=$('#zoom');z.innerHTML=$$('img',g).map(x=>`<img src="${esc(x.dataset.full||x.src)}" alt="" loading="lazy">`).join('');z.classList.add('is-on');z.scrollTop=0;const t=$$('img',z)[i];t&&setTimeout(()=>t.scrollIntoView(),30)}))}
+    $$('img',g).forEach((im,i)=>im.addEventListener('click',()=>{const z=$('#zoom');z.innerHTML=$$('img',g).map(x=>`<img src="${esc(x.currentSrc||x.src)}" alt="" loading="lazy">`).join('');z.classList.add('is-on');z.scrollTop=0;const t=$$('img',z)[i];t&&setTimeout(()=>t.scrollIntoView(),30)}))}
   if(sb&&add){
     const pr=$('.info .price');
     sb.innerHTML=`<div class="t"><div>${esc(pj.title||$('h1').textContent)}</div>${pr?pr.outerHTML:''}</div><button class="btn btn--dark" id="sbuyBtn" style="height:44px;padding:0 22px">${vidIn&&vidIn.value?'В корзину':'Выбрать размер'}</button>`;
@@ -189,8 +213,8 @@ if(lb&&L.length){
     $$('.lb__it .add',panelEl).forEach(b=>b.onclick=()=>{const row=b.closest('.lb__it');addToCart(vOf(row),$('img',row),b)});
     const all=$('#lbAll'); all&&(all.onclick=async()=>{all.disabled=true;for(const row of $$('.lb__it',panelEl)){const v=vOf(row);if(v&&$('.add',row))await addToCart(v,$('img',row))}all.disabled=false});
   }
-  function open(){lbOpen=true;sec(true);layout();panel();$('#lbOpen').textContent='Закрыть образ'}
-  function close(){lbOpen=false;sec(false);layout();$('#lbOpen').textContent='Смотреть образ'}
+  function open(){lbOpen=true;sec(true);layout();panel()}
+  function close(){lbOpen=false;sec(false);layout()}
   function sec(on){lb.classList.toggle('is-open',on);if(!on){const pf=$('.lb__pf',panelEl);pf&&pf.remove()}}
   let x0=null,moved=false;
   figs.forEach(f=>f.onclick=()=>{if(moved)return;const i=+f.dataset.i; i===lbI?(lbOpen?close():open()):go(i)});
@@ -206,32 +230,27 @@ if(lb&&L.length){
   layout(); setName();
 }
 
-/* ---------- floating lookbook ---------- */
-let flTick=null;
-const fl=$('#fl');
-if(fl&&L.length){
-  const order=[0,3,5,1,9,2,6,4,8,7].filter(i=>i<L.length);
-  $('.fl__cap',fl).insertAdjacentHTML('beforebegin',order.map(i=>`<a class="fl__f" href="#lb" data-look="${i}" style="--r:${L[i].r}"><img src="${esc(L[i].cut)}" alt="${esc(L[i].n)}" loading="lazy" decoding="async"></a>`).join(''));
-  const figs=$$('.fl__f',fl);
-  const cfg=[[8,.55,.05],[62,1.05,.12],[34,.38,.2],[78,.62,.3],[14,1.15,.42],[50,.45,.5],[70,1.2,.6],[26,.7,.7],[84,.4,.78],[44,.95,.86]];
-  const mob=innerWidth<900;
-  figs.forEach((f,i)=>{const [x,dp]=cfg[i];f.style.left=(mob?Math.min(x,70):x)+'%';f.style.height=(mob?18:24)+dp*(mob?24:36)+'vh';f.style.zIndex=dp>.8?5:2;if(dp<.5)f.style.filter=`blur(${(0.5-dp)*6}px)`;
-    f.onclick=e=>{e.preventDefault();window.openLook&&window.openLook(+f.dataset.look)}});
-  let mx=0,my=0; fl.addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
-  const nm=$('#flName'),cnt=$('#flCnt'),buy=$('#flBuy'); let cur=-1;
-  flTick=()=>{
-    const r=fl.getBoundingClientRect(), total=r.height-innerHeight, p=Math.min(1,Math.max(0,-r.top/total));
-    if(r.bottom<0||r.top>innerHeight)return;
-    figs.forEach((f,i)=>{const [,dp,st]=cfg[i];const y=(st-p)*dp*260+40; f.style.transform=`translate3d(${mx*dp*-40}px,${y+my*dp*-24}vh,0) rotate(${(st-p)*dp*6}deg)`});
-    let best=0,bd=1e9; figs.forEach((f,i)=>{const b=f.getBoundingClientRect();const d=Math.abs(b.top+b.height/2-innerHeight/2)/(cfg[i][1]);if(d<bd){bd=d;best=i}});
-    if(best!==cur){cur=best;const li=+figs[best].dataset.look;nm.classList.add('sw');setTimeout(()=>{nm.textContent=L[li].n;nm.classList.remove('sw')},180);buy.onclick=()=>window.openLook&&window.openLook(li);cnt.textContent=String(li+1).padStart(2,'0')+' / '+String(L.length).padStart(2,'0')}
-  };
-  flTick();
+/* ---------- editorial lookbook ---------- */
+let edTick=null;
+const ed=$('#ed');
+if(ed&&L.length){
+  const track=$('#edTrack'), prog=$('#edProg'), cnt=$('#edCnt');
+  track.innerHTML=L.map((l,i)=>`<a class="ed__card" href="#lb" data-look="${i}"><div class="ed__fig"><img src="${esc(l.cut)}" alt="${esc(l.n)}" loading="lazy" decoding="async"></div><div class="ed__meta"><div><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(l.n)}</h3></div><em>Собрать образ</em></div></a>`).join('');
+  $$('.ed__card',track).forEach(a=>a.addEventListener('click',e=>{e.preventDefault();window.openLook&&window.openLook(+a.dataset.look)}));
+  const desk=()=>innerWidth>=900;
+  let dist=0;
+  const size=()=>{if(desk()){dist=Math.max(0,track.scrollWidth-innerWidth);ed.style.height=(innerHeight+dist)+'px'}else{ed.style.height='';track.style.transform=''}};
+  size(); addEventListener('resize',()=>{size();edTick&&edTick()});
+  addEventListener('load',size);
+  const setP=p=>{prog.style.width=(p*100)+'%';cnt.textContent=String(Math.min(L.length,Math.round(p*(L.length-1))+1)).padStart(2,'0')+' / '+String(L.length).padStart(2,'0')};
+  edTick=()=>{if(!desk())return;const r=ed.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const p=Math.min(1,Math.max(0,-r.top/Math.max(1,dist)));track.style.transform=`translate3d(${-p*dist}px,0,0)`;setP(p)};
+  track.addEventListener('scroll',()=>{if(desk())return;const m=track.scrollWidth-track.clientWidth;setP(m?track.scrollLeft/m:0)},{passive:true});
+  setP(0); edTick();
 }
 
 /* ---------- scroll effects ---------- */
 const band=$('#band'), heroImgs=$$('.hero img');
 function bandTick(){if(!band)return;const r=band.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;band.style.transform=`translateX(${-(innerHeight-r.top)*.35}px)`}
 function heroPar(){if(!heroImgs.length)return;const y=scrollY;if(y>innerHeight)return;heroImgs.forEach(i=>i.style.translate=`0 ${y*.25}px`)}
-if(!reduce){let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;flTick&&flTick();bandTick();heroPar()})},{passive:true});bandTick()}
+if(!reduce){let raf=0;addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;edTick&&edTick();bandTick();heroPar()})},{passive:true});bandTick()}
 })();

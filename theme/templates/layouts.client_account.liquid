@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html class="{{ default_checkout2_layout_class }} insales-checkout2 sg-co" lang="ru">
+<head>
+{% include 'sg-head' %}
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% yield 'title' %} — {{ account.title }}</title>
+  {{ 'checkout2' | global_stylesheet_tag }}
+  <link rel="stylesheet" href="{{ 'sg.css' | asset_url }}">
+  <link rel="stylesheet" href="{{ 'sg-co.css' | asset_url }}">
+</head>
+<body class="adaptive is-page is-account template-is-checkout2">
+  {% include "sg-header" %}
+  <main class="acc-wrap">
+    <div class="acc-head">
+      <p class="u" style="color:var(--muted)">{% if client %}{{ client.name }}{% else %}Личный кабинет{% endif %}</p>
+      <h1>{% yield 'title' %}</h1>
+    </div>
+    {% if client %}
+    <nav class="acc-nav">
+      <a href="/client_account/orders">Заказы</a>
+      <a href="/client_account/contacts">Контактные данные</a>
+      <a href="/client_account/addresses">Адреса</a>
+      <a href="/client_account/feedback">Обратная связь</a>
+      <a href="/client_account/exit">Выйти</a>
+    </nav>
+    {% endif %}
+    {% yield 'menu' %}
+    <div class="acc-body">{% yield %}</div>
+  </main>
+  {% include "sg-footer" %}
+  {% include "sg-overlays" %}
+  <script>window.SG={cartUrl:"{{ cart_url }}",freeShipping:0};</script>
+  <script src="{{ 'sg.js' | asset_url }}" defer></script>
+</body>
+</html>

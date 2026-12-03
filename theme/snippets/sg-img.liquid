@@ -1,0 +1,2 @@
+{% comment %} Картинка товара с CDN-ресайзом. Параметры: im (картинка), w1/w2 — ширины, sizes, eager. При ошибке CDN sg.js подменит на оригинал (data-fb). {% endcomment %}
+<img src="{{ im.original_url | image_url: w1 }}" srcset="{{ im.original_url | image_url: w1 }} {{ w1 }}w, {{ im.original_url | image_url: w2 }} {{ w2 }}w" sizes="{{ sizes }}" data-fb="{{ im.large_url }}" {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" alt="{{ alt | escape }}">

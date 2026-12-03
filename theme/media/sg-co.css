@@ -1,0 +1,87 @@
+/* SOHOGIRLS — оформление заказа и личный кабинет поверх стандартной разметки InSales (co-*) */
+.sg-co body,.sg-co input,.sg-co select,.sg-co textarea,.sg-co button{font-family:var(--f)!important;letter-spacing:.01em}
+.sg-co body{background:#fff;color:var(--ink);font-size:14px}
+.sg-co a{color:inherit}
+
+/* шапка оформления */
+.co-hdr{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;padding:0 var(--pad);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.co-hdr__back{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;justify-self:start}
+.co-hdr__safe{justify-self:end;display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.co-hdr__safe svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4}
+.co-wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad) 64px}
+.co-ft{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px var(--pad);border-top:1px solid var(--line);font-size:11px;color:var(--muted);letter-spacing:.04em}
+.co-ft__links{display:flex;gap:18px;flex-wrap:wrap}.co-ft__links a:hover{color:var(--ink)}
+
+/* заголовки */
+.sg-co .co-section--checkout_header{padding:40px 0 8px!important}
+.sg-co .co-title--h1,.sg-co .co-checkout-title{font-family:var(--f)!important;font-weight:400!important;font-size:clamp(28px,3.4vw,44px)!important;text-transform:uppercase;letter-spacing:-.01em!important;line-height:1.05!important;margin:0!important}
+.sg-co .co-title--h2,.sg-co h2.co-title{font-family:var(--f)!important;font-size:12px!important;font-weight:500!important;letter-spacing:.14em!important;text-transform:uppercase;margin:36px 0 14px!important;padding:0!important}
+.sg-co .co-checkout-block--padded{padding-left:0!important;padding-right:0!important}
+
+/* поля */
+.sg-co .co-input-label{font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important;font-weight:500}
+.sg-co .co-input-field,.sg-co .co-input select,.sg-co select.co-input-field,.sg-co textarea{border:1px solid #d9d9d9!important;border-radius:0!important;background:#fff!important;height:50px;padding:0 14px!important;font-size:15px!important;box-shadow:none!important;transition:border-color .2s}
+.sg-co textarea{height:auto;min-height:96px;padding:12px 14px!important}
+.sg-co .co-input-field:focus,.sg-co textarea:focus{border-color:var(--ink)!important;outline:none}
+.sg-co .co-input--nested .co-input-label{top:8px}
+.sg-co .co-input-description{font-size:11.5px!important;color:var(--muted)!important}
+.sg-co .co-notice--danger,.sg-co .co-input-notice{color:#b3261e!important;font-size:12px}
+.sg-co .link,.sg-co .co-link,.sg-co .co-button--link{color:var(--ink)!important;text-decoration:none!important;border-bottom:1px solid currentColor;font-size:12px;letter-spacing:.04em}
+
+/* способы доставки и оплаты — карточки */
+.sg-co .co-toggable_field--bordered,.sg-co .co-delivery_method,.sg-co .co-payment_method{border:1px solid var(--line)!important;border-radius:0!important;margin:0 0 8px!important;padding:16px 18px!important;background:#fff!important;transition:border-color .2s,background .2s}
+.sg-co .co-delivery_method:hover,.sg-co .co-payment_method:hover{border-color:#bdbdbd!important}
+.sg-co .co-delivery_method:has(input:checked),.sg-co .co-payment_method:has(input:checked),.sg-co .co-toggable_field--bordered:has(input:checked){border-color:var(--ink)!important;background:#fafafa!important}
+.sg-co .co-delivery_method-title,.sg-co .co-payment_method-title,.sg-co .co-toggable_field-title{font-size:14px!important;font-weight:500!important}
+.sg-co .co-delivery_method-description,.sg-co .co-payment_method-description,.sg-co .co-toggable_field-description{font-size:12.5px!important;color:#555!important;line-height:1.55}
+.sg-co .co-delivery_method-price,.sg-co .co-toggable_field-price{font-weight:500}
+.sg-co input[type=radio],.sg-co input[type=checkbox]{accent-color:#0b0b0b}
+
+/* кнопки */
+.sg-co .co-button:not(.co-button--link),.sg-co button[type=submit]:not(.co-button--link),.sg-co input[type=submit]{background:var(--ink)!important;color:#fff!important;border:1px solid var(--ink)!important;border-radius:0!important;height:54px;padding:0 32px!important;font-size:11.5px!important;letter-spacing:.14em!important;text-transform:uppercase;font-weight:500!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+.sg-co .co-button:not(.co-button--link):hover,.sg-co button[type=submit]:hover{background:#333!important}
+.sg-co #create_order,.sg-co .co-checkout-order_form button[type=submit]{width:100%}
+
+/* корзина в боковой колонке */
+.sg-co .co-sidebar,.sg-co .co-basket{background:var(--soft)!important;border:0!important;border-radius:0!important}
+.sg-co .co-basket>div{padding:24px!important}
+.sg-co .co-basket_item{align-items:center;padding:10px 0!important;border-bottom:1px solid #e4e1dc}
+.sg-co .co-basket_item-image img{width:56px;height:84px;object-fit:cover;border-radius:0}
+.sg-co .co-basket_item-description{font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.sg-co .co-basket_subtotal{font-size:13px;padding:6px 0}
+.sg-co .co-basket_total{border-top:1px solid #d9d5ce!important;padding-top:14px!important;margin-top:8px}
+.sg-co .co-basket_total-title,.sg-co .co-basket_total-price{font-size:18px!important;font-weight:500!important;text-transform:uppercase}
+.sg-co .co-sidebar-toggler{background:var(--soft)!important;border:0!important;border-radius:0!important;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+/* модальные окна */
+.sg-co .co-modal{border-radius:0!important}
+.sg-co .co-modal-title{font-weight:400!important;text-transform:uppercase}
+
+/* подсказка при ошибке */
+.checkout-help-notice{display:none;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px;margin:0 0 14px;background:var(--soft);font-size:13px}
+.checkout-help-notice .btn{height:40px;padding:0 18px}
+
+/* ===== личный кабинет ===== */
+.acc-wrap{max-width:1100px;margin:0 auto;padding:clamp(32px,6vw,72px) var(--pad) 72px}
+.acc-head h1{font-weight:400;font-size:clamp(28px,4vw,48px);text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin-top:8px}
+.acc-nav{display:flex;gap:6px;flex-wrap:wrap;margin:28px 0 8px;overflow-x:auto}
+.acc-nav a{height:38px;padding:0 16px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;transition:all .2s}
+.acc-nav a:hover{border-color:var(--ink)}
+.acc-body{margin-top:28px}
+.is-account .co-login,.is-account .co-login-form_placeholder{max-width:440px}
+.is-account .co-form-controls{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-top:20px}
+.is-account .co-form-controls .co-button--link{align-self:flex-start}
+.is-account .co-input{margin-bottom:14px}
+.is-account .co-table{width:100%;border-collapse:collapse}
+.is-account .co-table-cell{padding:14px 10px!important;border-bottom:1px solid var(--line);font-size:13px;text-align:left}
+.is-account .co-table-cell--head{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.is-account .co-table-row--striped:nth-child(even){background:transparent!important}
+.is-account .co-order_history-total_title{color:var(--muted);font-size:12px}
+@media (max-width:899px){.co-hdr{height:56px}.co-hdr .logo{width:120px;height:16.2px}}
+
+.sg-co .co-basket_item-image_container,.sg-co .co-basket_item-image{background:transparent!important;border:0!important;width:56px!important;height:auto!important;padding:0!important}
+.sg-co .co-basket_item{display:grid!important;grid-template-columns:56px 1fr auto;gap:14px}
+.sg-co .co-basket_item-total{white-space:nowrap;font-size:13px}
+.sg-co .co-basket_item-price{font-size:14px!important;font-weight:500}
+.sg-co .co-basket_subtotal-price{font-size:14px!important;font-weight:500!important}
+.co-hdr .logo{justify-self:center}

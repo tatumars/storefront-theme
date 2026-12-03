@@ -5,13 +5,12 @@
   <div class="dr-f" id="cartFoot"></div>
 </aside>
 <aside class="drawer drawer--l" id="menu" aria-label="Меню">
-  <div class="dr-h"><a href="/" class="logo" style="width:120px"></a><button class="ico" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="dr-b"><nav class="menu-list">
+  <div class="dr-h"><span class="dr-ttl">Меню</span><button class="ico" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dr-b"><a class="menu-acc" href="/client_account/orders"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4.2-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>Личный кабинет<span>→</span></a><nav class="menu-list">
     {% for h in sg_cat_handles %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}">{{ c.title }}<small>{{ c.products_count }}</small></a>{% endif %}{% endfor %}
   </nav>
   <div class="menu-sub">
     {% if linklists[settings.footer_menu_permalink].links.size > 0 %}{% for link in linklists[settings.footer_menu_permalink].links %}<a href="{{ link.url }}">{{ link.title }}</a>{% endfor %}{% endif %}
-    <a href="/client_account/login">Личный кабинет</a>
   </div></div>
 </aside>
 <div class="search" id="search">

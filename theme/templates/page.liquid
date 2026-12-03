@@ -1,5 +1,23 @@
-<article class="page">
-  <div class="crumbs"><a href="/">Главная</a> / {{ page.title }}</div>
+<div class="pg-hero">
+  <div class="crumbs"><a href="/">Главная</a> / Покупателям</div>
   <h1>{{ page.title }}</h1>
-  <div class="rte">{{ page.content }}</div>
-</article>
+</div>
+<div class="pg">
+  <nav class="pg-nav" aria-label="Покупателям">
+    <p class="u">Покупателям</p>
+    {% assign seen = '' %}
+    {% assign sg_menus = 'main-menu,footer-menu' | split: ',' %}
+    {% for m in sg_menus %}{% for link in linklists[m].links %}{% assign key = '|' | append: link.url | append: '|' %}{% unless seen contains key %}{% assign seen = seen | append: key %}
+      <a href="{{ link.url }}"{% if link.url == page.url %} class="is-on" aria-current="page"{% endif %}>{{ link.title | downcase | capitalize }}</a>
+    {% endunless %}{% endfor %}{% endfor %}
+    {% unless seen contains '|/page/contacts|' %}<a href="/page/contacts"{% if page.url == '/page/contacts' %} class="is-on"{% endif %}>Контакты</a>{% endunless %}
+  </nav>
+  <article class="pg-body rte">{{ page.content }}</article>
+</div>
+<section class="pg-help">
+  <div><p class="u" style="color:var(--muted)">Остались вопросы?</p><h2>Напишите нам — ответим быстро</h2></div>
+  <div class="pg-help__a">
+    {% if settings.telegram != blank %}<a class="btn btn--dark" href="{{ settings.telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
+    {% if settings.vk != blank %}<a class="btn" href="{{ settings.vk }}" target="_blank" rel="noopener">VK</a>{% endif %}
+  </div>
+</section>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html class="{{ default_checkout2_layout_class }} sg-co" lang="ru">
+<head>
+{% include 'sg-head' %}
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% yield 'title' %} — {{ account.title }}</title>
+  {{ 'checkout2' | global_stylesheet_tag }}
+  <link rel="stylesheet" href="{{ 'sg.css' | asset_url }}">
+  <link rel="stylesheet" href="{{ 'sg-co.css' | asset_url }}">
+</head>
+<body class="adaptive is-page is-checkout template-is-checkout2">
+  <header class="co-hdr">
+    <a class="co-hdr__back" href="/cart_items"><span aria-hidden="true">←</span><span class="hide-m"> Корзина</span></a>
+    <a href="/" class="logo" aria-label="{{ account.title | escape }}"></a>
+    <span class="co-hdr__safe"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span class="hide-m">Безопасная оплата</span></span>
+  </header>
+
+  <main class="co-wrap">
+    <div class="co-section--checkout_content">
+      <div class="co-section--checkout_order co-section--checkout_order_sided">
+        <div class="co-section--checkout_header co-checkout-block--padded">
+          <h1 class="co-checkout-title co-title co-title--h1 page-title">{% yield 'title' %}</h1>
+        </div>
+        {% yield 'sidebar' %}
+        {% yield %}
+      </div>
+    </div>
+  </main>
+
+  <footer class="co-ft">
+    <span>© {{ 'now' | date: '%Y' }} {{ account.title }}</span>
+    <span class="co-ft__links">{% for link in linklists[settings.footer_menu_permalink].links %}<a href="{{ link.url }}" target="_blank">{{ link.title }}</a>{% endfor %}</span>
+  </footer>
+
+  <script>
+  (function(){
+    function check(){
+      var err=document.querySelector('#checkout_order_errors'), n=document.getElementById('checkout-help-notice');
+      if(err&&err.textContent.trim().length){
+        if(!n){n=document.createElement('div');n.id='checkout-help-notice';n.className='checkout-help-notice';
+          n.innerHTML='<p>Ошибка с наличием? Напишите нам — поможем оформить заказ.</p><a class="btn btn--dark" href="https://vk.com/sohogirls" target="_blank" rel="noopener">Написать</a>';
+          err.parentNode.insertBefore(n,err)}
+        n.style.display='flex';
+      } else if(n){n.style.display='none'}
+    }
+    document.addEventListener('DOMContentLoaded',check); setInterval(check,1000);
+  })();
+  </script>
+  <script>
+  (function(){
+    var re=/(\d[\d\s\u00a0]*)(?:[.,]0+)?\s*руб\.?/gi;
+    function fix(root){
+      var w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
+      while(n=w.nextNode()){if(/руб/i.test(n.nodeValue))list.push(n)}
+      list.forEach(function(t){var nv=t.nodeValue.replace(re,function(m,num){var v=num.replace(/[\s\u00a0]/g,'');return v.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+'\u00a0₽'});if(nv!==t.nodeValue)t.nodeValue=nv});
+    }
+    document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(function(ms){ms.forEach(function(m){if(m.target&&m.target.nodeType===1)fix(m.target);else if(m.target&&m.target.parentNode)fix(m.target.parentNode)})}).observe(document.body,{subtree:true,childList:true,characterData:true})});
+  })();
+  </script>
+</body>
+</html>

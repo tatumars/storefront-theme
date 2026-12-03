@@ -1,0 +1,15 @@
+{% if template contains 'product' %}
+<script>
+function onYaPayLoad(){
+  var Y=window.YaPay, el=document.querySelector('.ya-split'); if(!Y||!el)return;
+  Y.createSession({version:4,currencyCode:Y.CurrencyCode.Rub,merchantId:'2babee71-4930-4ede-8614-2c4d951b74f7',totalAmount:'{{ product.price }}',availablePaymentMethods:['SPLIT']},
+    {onPayButtonClick:function(){},onFormOpenError:function(r){console.warn('Split',r)}})
+  .then(function(s){
+    var T=Y.WidgetType||{};
+    s.mountWidget(el,{widgetType:T.Simple||T.Info||T.Ultimate,widgetTheme:Y.WidgetTheme.Light,borderRadius:0,
+      padding:(Y.WidgetPaddingType||{}).None,withOutline:false,widgetBackground:(Y.WidgetBackgroundType||{}).Transparent,hideWidgetHeader:true,widgetSize:(Y.WidgetSize||{}).Small});
+  }).catch(function(){});
+}
+</script>
+<script src="https://pay.yandex.ru/sdk/v1/pay.js" onload="onYaPayLoad()" async></script>
+{% endif %}

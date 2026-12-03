@@ -39,9 +39,10 @@
 {% if template contains 'product' %}{% assign body_class = 'is-product' %}{% endif %}
 <body class="{{ body_class }} tpl-{{ template | replace: '.', '_' }}">
 
-  <div class="bar" aria-hidden="true"><div class="bar__track">
-    {% for i in (1..4) %}<span>Новая коллекция Winter 26</span><span>Оплата Долями — 4 платежа без переплат</span><span>Доставка по всей России</span><span>Обмен и возврат</span>{% endfor %}
-  </div></div>
+  {% assign sg_b1 = settings.sg_bar_1 %}{% if sg_b1 == blank %}{% assign sg_b1 = 'Новая коллекция Winter 26' %}{% endif %}
+  {% assign sg_b2 = settings.sg_bar_2 %}{% if sg_b2 == blank %}{% assign sg_b2 = 'Оплата частями — Долями и Сплитом' %}{% endif %}
+  {% assign sg_b3 = settings.sg_bar_3 %}{% if sg_b3 == blank %}{% assign sg_b3 = 'Доставка по всей России' %}{% endif %}
+  <div class="bar" id="bar">{% if sg_b1 != '-' %}<p class="bar__msg is-on">{{ sg_b1 }}</p>{% endif %}{% if sg_b2 != '-' %}<p class="bar__msg">{{ sg_b2 }}</p>{% endif %}{% if sg_b3 != '-' %}<p class="bar__msg">{{ sg_b3 }}</p>{% endif %}</div>
 
   {% include "sg-header" %}
 
@@ -60,6 +61,6 @@
     };
   </script>
   <script src="{{ 'sg.js' | asset_url }}" defer></script>
-  {% include 'split' %}
+  {% include 'sg-split' %}
 </body>
 </html>
