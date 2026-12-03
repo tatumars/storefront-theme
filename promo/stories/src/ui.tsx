@@ -147,10 +147,15 @@ export const Phone: React.FC<{
       }}
     >
       <div style={{ width: "100%", height: "100%", borderRadius: width * 0.085, overflow: "hidden", background: "#fff", position: "relative" }}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: scr, translate: `0 ${-scroll}px` }}>
-          {src ? <Img src={staticFile(src)} style={{ width: scr, display: "block" }} /> : null}
-          {children}
-        </div>
+        {src ? (
+          <>
+            {/* скрытая копия — Remotion ждёт загрузку картинки до кадра */}
+            <Img src={staticFile(src)} style={{ position: "absolute", width: 2, height: 2, opacity: 0 }} />
+            {/* видимый кусок скриншота — фоном, без огромного слоя */}
+            <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${staticFile(src)})`, backgroundSize: `${scr}px auto`, backgroundPosition: `0 ${-scroll}px`, backgroundRepeat: "no-repeat" }} />
+          </>
+        ) : null}
+        <div style={{ position: "absolute", left: 0, top: -scroll, width: scr }}>{children}</div>
         {gloss !== undefined ? (
           <div style={{ position: "absolute", inset: "-20%", background: "linear-gradient(110deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%)", translate: `${gloss}% 0`, mixBlendMode: "soft-light", pointerEvents: "none" }} />
         ) : null}

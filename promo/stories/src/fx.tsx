@@ -203,7 +203,8 @@ export const Tilt: React.FC<{ rx?: number; ry?: number; rz?: number; persp?: num
   style,
   children,
 }) => (
-  <div style={{ perspective: persp, ...style }}>
-    <div style={{ transform: `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`, transformStyle: "preserve-3d" }}>{children}</div>
+  // 3D без preserve-3d: перспектива внутри transform самого элемента (стабильно рендерится в Chrome)
+  <div style={style}>
+    <div style={{ transform: `perspective(${persp}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)` }}>{children}</div>
   </div>
 );

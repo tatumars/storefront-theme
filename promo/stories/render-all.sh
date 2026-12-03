@@ -2,7 +2,8 @@
 # Рендер: полный ролик со звуком → нарезка на сторис → статичные картинки для Instagram
 set -e
 cd "$(dirname "$0")"
-B=--browser-executable=/opt/pw-browsers/chromium
+# headless-shell: без него Chrome иногда снимает кадр до конца отрисовки (мигание)
+B="--browser-executable=/opt/pw-browsers/chromium_headless_shell --chrome-mode=headless-shell"
 O=../out/stories
 mkdir -p "$O/video" "$O/images"
 python3 music.py

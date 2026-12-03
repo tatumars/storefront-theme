@@ -185,7 +185,7 @@ export const Looks: React.FC = () => {
         const y = 1740 - (1740 - 300) * p - Math.sin(p * Math.PI) * 180;
         return <div key={t} style={{ position: "absolute", left: x - 34, top: y - 34, width: 68, height: 68, borderRadius: 34, background: INK, color: "#fff", display: "grid", placeItems: "center", fontSize: 28, scale: `${1 - p * 0.4}` }}>+3</div>;
       })}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 600, height: 960, perspective: 1800 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 600, height: 960 }}>
         {LOOKS.map(([src], i) => {
           const d = i - idx;
           const ad = Math.abs(d);
@@ -196,7 +196,7 @@ export const Looks: React.FC = () => {
                 position: "absolute",
                 left: 540,
                 bottom: 0,
-                transform: `translateX(calc(-50% + ${d * 360}px)) translateZ(${-ad * 260}px) rotateY(${-d * 28}deg)`,
+                transform: `translateX(calc(-50% + ${d * 360}px)) perspective(1800px) translateZ(${-ad * 260}px) rotateY(${-d * 28}deg)`,
                 transformOrigin: "50% 100%",
                 opacity: interpolate(ad, [0, 1.3, 2.6], [1, 0.8, 0], clamp),
                 filter: `blur(${interpolate(ad, [0, 1, 2], [0, 4, 9], clamp)}px)`,
@@ -363,7 +363,8 @@ const BonusCard: React.FC<{ i: number }> = ({ i }) => {
         color: c.fg,
         background: c.bg,
         boxShadow: "0 50px 90px -30px rgba(0,0,0,.8), inset 0 0 0 1.5px rgba(255,255,255,.15)",
-        transform: `translate(${final.x * s}px, ${final.y * s + (1 - s) * 1300}px) rotate(${final.r * s + (1 - s) * 30}deg) rotateY(${(1 - s) * 140}deg) translateZ(${i * 30}px)`,
+        transform: `perspective(2400px) rotateX(${8 + Math.sin(f / 30) * 4}deg) rotateY(${Math.sin(f / 26) * 12}deg) translate(${final.x * s}px, ${final.y * s + (1 - s) * 1300}px) rotate(${final.r * s + (1 - s) * 30}deg) rotateY(${(1 - s) * 140}deg)`,
+        zIndex: i,
       }}
     >
       <svg viewBox="0 0 1908 258" style={{ position: "absolute", left: 56, top: 62, width: 360 }}>
@@ -378,7 +379,6 @@ const BonusCard: React.FC<{ i: number }> = ({ i }) => {
   );
 };
 export const Bonus: React.FC = () => {
-  const f = useCurrentFrame();
   return (
     <Scene bg={INK} color="#fff">
       <Leak opacity={0.25} hue="240,200,120" seed={5} />
@@ -390,11 +390,9 @@ export const Bonus: React.FC = () => {
           <div style={{ fontSize: 42, lineHeight: 1.3, color: "rgba(255,255,255,.65)" }}>с каждой покупки — и оплачивай<br />ими до 30% следующей</div>
         </Fade>
       </div>
-      <Tilt rx={8 + Math.sin(f / 30) * 4} ry={Math.sin(f / 26) * 12} persp={2400} style={{ position: "absolute", left: 0, right: 0, top: 790 }}>
-        <div style={{ position: "relative", height: 900, transformStyle: "preserve-3d" }}>
-          {[0, 1, 2].map((i) => <BonusCard key={i} i={i} />)}
-        </div>
-      </Tilt>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 790, height: 900 }}>
+        {[0, 1, 2].map((i) => <BonusCard key={i} i={i} />)}
+      </div>
       <Grain />
     </Scene>
   );
