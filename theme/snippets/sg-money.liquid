@@ -1,0 +1,1 @@
+{% assign sg_r = amount | ceil %}{% if sg_r >= 1000 %}{% assign sg_th = sg_r | divided_by: 1000 %}{% assign sg_rest = sg_r | modulo: 1000 %}{{ sg_th }}&nbsp;{% if sg_rest < 10 %}00{% elsif sg_rest < 100 %}0{% endif %}{{ sg_rest }}{% else %}{{ sg_r }}{% endif %}&nbsp;₽

@@ -7,3 +7,4 @@ prototype/pub/
 *.zip
 *.mp4
 .env
+dist/

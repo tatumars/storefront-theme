@@ -15,14 +15,14 @@
     <h1>{{ product.title }}</h1>
     {% include 'sg-price' %}
     {% assign part = product.price | divided_by: 4 | ceil %}
-    <div class="pay4"><span>4 × <b>{{ part | money }}</b> с Долями</span><span class="segs"><i></i><i></i><i></i><i></i></span></div>
+    <div class="pay4"><span>4 × <b>{% include 'sg-money', amount: part %}</b> с Долями</span><span class="segs"><i></i><i></i><i></i><i></i></span></div>
     <div class="ya-split"></div>
 
     <form action="/cart_items" method="post" id="buyForm">
       {% if product.available %}
         <div class="opt"><span class="u">Размер</span></div>
         <div class="sizes" id="sizes">
-          {% for v in product.variants %}<button type="button" class="chip{% if one %} is-on{% endif %}" data-v="{{ v.id }}" data-price="{{ v.price | money }}" {% unless v.available %}disabled{% endunless %}>{{ v.title }}</button>{% endfor %}
+          {% for v in product.variants %}<button type="button" class="chip{% if one %} is-on{% endif %}" data-v="{{ v.id }}" {% unless v.available %}disabled{% endunless %}>{{ v.title }}</button>{% endfor %}
         </div>
         <input type="hidden" name="variant_id" id="vid" value="{% if one %}{{ product.variants.first.id }}{% endif %}">
         <div class="buy"><button class="btn btn--dark" id="add" type="submit">{% if one %}Добавить в корзину{% else %}Выберите размер{% endif %}</button></div>

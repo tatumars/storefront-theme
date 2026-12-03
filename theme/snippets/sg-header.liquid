@@ -3,13 +3,8 @@
   <div class="hdr__l">
     <button class="ico" id="openMenu" aria-label="Меню"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
     <nav class="hdr__nav">
-      {% if linklists[settings.header_menu_permalink].links.size > 0 %}
-        {% for link in linklists[settings.header_menu_permalink].links limit: 5 %}
-          <a href="{{ link.url }}">{{ link.title }}</a>
-        {% endfor %}
-      {% else %}
-        <a href="/collection/new-collection">New</a><a href="/collection/show-all">Каталог</a><a href="/collection/sale-1">Sale</a>
-      {% endif %}
+      {% assign sg_top = 'new-collection,outerwear,hoodies-and-sweatshirts,sport-pants,sale-1' | split: ',' %}
+      {% for h in sg_top %}{% assign c = collections[h] %}{% if c.url %}<a href="{{ c.url }}">{% if h == 'new-collection' %}New{% elsif h == 'sale-1' %}Sale{% elsif h == 'hoodies-and-sweatshirts' %}Худи{% else %}{{ c.title }}{% endif %}</a>{% endif %}{% endfor %}
     </nav>
   </div>
   <a href="/" class="logo" aria-label="{{ account.title | escape }}"></a>

@@ -2,7 +2,7 @@
 {% assign im1 = product.images[0] %}{% assign im2 = product.images[1] %}
 <a class="card" href="{{ product.url }}" data-id="{{ product.id }}"{% if product.variants.size == 1 %} data-single="{{ product.variants.first.id }}"{% endif %}>
   <div class="card__img">
-    {% if product.old_price > product.price %}{% assign pct = product.price | times: 100 | divided_by: product.old_price | round %}<span class="card__tag sale">−{{ 100 | minus: pct }}%</span>{% elsif sg_new %}<span class="card__tag">New</span>{% endif %}
+    {% if product.old_price > product.price %}{% assign pct = product.price | times: 100 | divided_by: product.old_price | ceil %}<span class="card__tag sale">−{{ 100 | minus: pct }}%</span>{% elsif sg_new %}<span class="card__tag">New</span>{% endif %}
     {% if im1 %}<img src="{{ im1.original_url | image_url: 600 }}" srcset="{{ im1.original_url | image_url: 400 }} 400w, {{ im1.original_url | image_url: 600 }} 600w, {{ im1.original_url | image_url: 900 }} 900w" sizes="(min-width:900px) 25vw, 50vw" loading="lazy" decoding="async" alt="{{ product.title | escape }}">{% endif %}
     {% if im2 %}<img src="{{ im2.original_url | image_url: 600 }}" srcset="{{ im2.original_url | image_url: 400 }} 400w, {{ im2.original_url | image_url: 600 }} 600w, {{ im2.original_url | image_url: 900 }} 900w" sizes="(min-width:900px) 25vw, 50vw" loading="lazy" decoding="async" alt="">{% endif %}
     {% if product.available %}

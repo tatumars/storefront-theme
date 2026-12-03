@@ -39,8 +39,8 @@ async function addToCart(vid,src,btn){
   if(!vid)return false;
   if(btn){btn.classList.add('is-loading');btn.disabled=true}
   try{
-    const c=await api('POST',{variant_id:vid,quantity:1});
-    flyTo(src); setCart(c);
+    await api('POST',{variant_id:vid,quantity:1});
+    flyTo(src); setCart(await api('GET'));
     const l=(cart.order_lines||[]).find(x=>String(x.variant_id)===String(vid));
     toast(`${l&&l.image_url?`<img src="${esc(l.image_url)}" alt="">`:''}<div><div class="u" style="font-size:10px;opacity:.7">Добавлено в корзину</div>${esc(l?l.title:'Товар')}</div><button class="u" style="color:#fff;border-bottom:1px solid #fff" data-open-cart>Открыть</button>`,3200);
     const cn=$('#cnt'); cn&&cn.animate&&cn.animate([{transform:'scale(1.6)'},{transform:'scale(1)'}],{duration:400,easing:'cubic-bezier(.2,.7,.1,1)'});

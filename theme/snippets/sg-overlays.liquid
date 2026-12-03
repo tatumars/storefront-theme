@@ -20,7 +20,7 @@
     <input id="q" name="q" placeholder="Поиск: худи, брюки, chocolate…" autocomplete="off">
     <button type="button" class="ico" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </form>
-  <div class="search__hint">{% for w in 'Худи,Брюки,Куртка,Юбка,Топ,Chocolate' | split: ',' %}<a class="chip" style="display:inline-flex;align-items:center" href="/search?q={{ w }}">{{ w }}</a>{% endfor %}</div>
+  <div class="search__hint">{% assign sg_hints = 'Худи,Брюки,Куртка,Юбка,Топ,Chocolate' | split: ',' %}{% for w in sg_hints %}<a class="chip" style="display:inline-flex;align-items:center" href="/search?q={{ w }}">{{ w }}</a>{% endfor %}</div>
 </div>
 <div class="sticky-buy" id="sbuy"></div>
 <div class="toast" id="toast"></div>

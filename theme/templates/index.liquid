@@ -1,6 +1,7 @@
 {% assign newc = collections['new-collection'] %}
 {% assign hero = nil %}
-{% for p in newc.products %}{% if p.url contains '/kurtka-short-graphite' %}{% assign hero = p %}{% endif %}{% endfor %}
+{% for p in collections['outerwear'].products %}{% if p.url contains '/kurtka-short-graphite' %}{% assign hero = p %}{% endif %}{% endfor %}
+{% unless hero %}{% for p in newc.products %}{% if p.url contains '/kurtka-short-graphite' %}{% assign hero = p %}{% endif %}{% endfor %}{% endunless %}
 {% unless hero %}{% assign hero = newc.products.first %}{% endunless %}
 
 <section class="hero">
@@ -11,7 +12,7 @@
   {% if hero %}
   <a class="hero__b" href="{{ hero.url }}">
     <img src="{{ hero.first_image.original_url | image_url: 1000 }}" srcset="{{ hero.first_image.original_url | image_url: 700 }} 700w, {{ hero.first_image.original_url | image_url: 1000 }} 1000w, {{ hero.first_image.original_url | image_url: 1400 }} 1400w" sizes="50vw" alt="{{ hero.title | escape }}">
-    <div class="hero__lbl"><p class="u reveal" style="color:var(--muted)">Winter 26 · Новая коллекция</p><p class="reveal">{{ hero.title }} — {{ hero.price | money }}</p><span class="hero__ctas reveal"><span class="btn btn--dark">Купить</span><span class="btn" data-href="{{ newc.url }}">Вся коллекция</span></span></div>
+    <div class="hero__lbl"><p class="u reveal" style="color:var(--muted)">Winter 26 · Новая коллекция</p><p class="reveal">{{ hero.title }} — {% include 'sg-money', amount: hero.price %}</p><span class="hero__ctas reveal"><span class="btn btn--dark">Купить</span><span class="btn" data-href="{{ newc.url }}">Вся коллекция</span></span></div>
   </a>
   {% endif %}
 </section>
