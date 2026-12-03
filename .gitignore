@@ -8,3 +8,8 @@ prototype/pub/
 *.mp4
 .env
 dist/
+promo/out/
+promo/assets/shots/
+promo/assets/extra/
+promo/stories/public/
+promo/telegram/slides.html

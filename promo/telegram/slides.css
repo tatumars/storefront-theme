@@ -1,0 +1,56 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777;font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.s{position:relative;width:1080px;height:1350px;overflow:hidden;margin:0 0 20px;--fg:#0b0b0b;--mut:#6d6d6d;background:#fff;color:var(--fg)}
+.s.soft{background:#f4f3f1}
+.s.dark{background:#0b0b0b;--fg:#fff;--mut:rgba(255,255,255,.62)}
+.eye{font-size:22px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{font-weight:400;font-size:150px;line-height:.9;letter-spacing:-.04em;text-transform:uppercase;margin:26px 0 30px}
+h2{font-weight:400;font-size:84px;line-height:.98;letter-spacing:-.03em;text-transform:uppercase;margin:18px 0 22px}
+.bd{font-size:31px;line-height:1.42;color:var(--mut);max-width:880px}
+.tx{position:absolute;left:84px;right:84px;top:86px;z-index:2}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.chip{height:54px;padding:0 24px;display:inline-flex;align-items:center;border:1.5px solid var(--fg);border-radius:999px;font-size:23px}
+.foot{position:absolute;left:84px;right:84px;bottom:52px;display:flex;justify-content:space-between;align-items:center;font-size:20px;letter-spacing:.14em;color:var(--mut);z-index:3}
+.lg{display:block;width:190px;aspect-ratio:1908/258;background:var(--fg);-webkit-mask:var(--logo) no-repeat left center/contain;mask:var(--logo) no-repeat left center/contain}
+/* телефон */
+.ph{position:relative;aspect-ratio:390/664;border-radius:46px;padding:12px;background:#111;box-shadow:0 50px 90px -30px rgba(0,0,0,.45),inset 0 0 0 2px #2a2a2a;flex:none}
+.dark .ph{box-shadow:0 50px 100px -30px rgba(0,0,0,.9),inset 0 0 0 2px #3a3a3a}
+.ph__scr{width:100%;height:100%;border-radius:35px;overflow:hidden;background:#fff}
+.ph__scr img{width:100%;height:100%;object-fit:cover;display:block}
+.pair{position:absolute;left:0;right:0;bottom:100px;display:flex;justify-content:center;align-items:flex-start;gap:44px}
+/* обложка */
+.cov-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;filter:saturate(.8)}
+.cover::after,.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0b0b 8%,rgba(11,11,11,.55) 55%,rgba(11,11,11,.1))}
+.cov-tx{position:absolute;left:84px;top:150px;z-index:2;width:560px}
+.cover .ph{z-index:2}
+.swipe{margin-top:50px;font-size:26px;letter-spacing:.06em;color:#fff;border-bottom:1.5px solid #fff;display:inline-block;padding-bottom:6px}
+/* видео-слайд */
+.vid{position:relative;width:420px;aspect-ratio:2/3;margin-top:60px;overflow:hidden;border-radius:6px;box-shadow:0 0 120px 30px rgba(120,110,100,.25)}
+.vid img{width:100%;height:100%;object-fit:cover}
+.play{position:absolute;left:22px;bottom:22px;height:58px;padding:0 24px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(12px);display:flex;align-items:center;font-size:21px;color:#fff;letter-spacing:.08em;text-transform:uppercase}
+/* собери образ */
+.cuts{position:absolute;left:0;right:0;bottom:110px;height:880px}
+.cuts img{position:absolute;bottom:0;height:820px;filter:drop-shadow(0 30px 30px rgba(0,0,0,.12))}
+.cuts .c0{left:-40px;height:640px;opacity:.55;filter:blur(2px)}
+.cuts .c1{left:150px;height:730px;opacity:.85}
+.cuts .c2{left:50%;translate:-50% 0;height:860px;z-index:2}
+.cuts .c3{right:150px;height:730px;opacity:.85}
+.cuts .c4{right:-40px;height:640px;opacity:.55;filter:blur(2px)}
+/* оплата */
+.pay{position:absolute;left:84px;right:84px;bottom:120px;height:620px}
+.pay .ph{position:absolute;left:0;bottom:-20px;width:380px}
+.pay .pay4{position:absolute;right:0;bottom:90px;width:600px;border-radius:24px;box-shadow:0 40px 80px -20px rgba(0,0,0,.25);background:#fff}
+/* бонусы */
+.lcs3{position:absolute;left:0;right:0;bottom:150px;height:640px;perspective:1600px}
+.lcs3 .lc{position:absolute;left:50%;width:600px;margin:0}
+.lcs3 .lc__card{border-radius:26px}
+.lcs3 .lc__pct{font-size:66px}.lcs3 .lc__num{font-size:19px}.lcs3 .lc__lvl{font-size:17px}
+.lcs3 .lc--gray{top:0;translate:-72% 0;rotate:-8deg}
+.lcs3 .lc--gold{top:120px;translate:-50% 0;rotate:0deg;z-index:2}
+.lcs3 .lc--plat{top:250px;translate:-22% 0;rotate:7deg;z-index:3}
+/* финал */
+.cta-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 84px}
+.lg.big{width:720px}
+.url{font-size:64px;margin:46px 0 22px;letter-spacing:-.01em}
+.cta .cov-bg{opacity:.55;object-position:center 20%}
+.cta .foot .lg{opacity:0}
