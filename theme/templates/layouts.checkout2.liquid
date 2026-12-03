@@ -10,7 +10,7 @@
 </head>
 <body class="adaptive is-page is-checkout template-is-checkout2">
   <header class="co-hdr">
-    <a class="co-hdr__back" href="/cart_items"><span aria-hidden="true">←</span><span class="hide-m"> Корзина</span></a>
+    <a class="co-hdr__back" href="/cart_items" aria-label="Вернуться в корзину"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="hide-m">Корзина</span></a>
     <a href="/" class="logo" aria-label="{{ account.title | escape }}"></a>
     <span class="co-hdr__safe"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span class="hide-m">Безопасная оплата</span></span>
   </header>
@@ -56,6 +56,30 @@
     }
     document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(function(ms){ms.forEach(function(m){if(m.target&&m.target.nodeType===1)fix(m.target);else if(m.target&&m.target.parentNode)fix(m.target.parentNode)})}).observe(document.body,{subtree:true,childList:true,characterData:true})});
   })();
+  </script>
+  <script>
+  /* Яндекс Сплит: график платежей под способом оплаты «Яндекс Пэй и Сплит» (как у «Долями») */
+  (function(){
+    var M='2babee71-4930-4ede-8614-2c4d951b74f7', box=null, shown=0, loading=false;
+    function lbl(){var t=[].slice.call(document.querySelectorAll('.co-payment_method'));for(var i=0;i<t.length;i++){if(/сплит/i.test(t[i].textContent))return t[i]}return null}
+    function total(){var e=document.getElementById('total_price');if(!e)return 0;var v=e.textContent.replace(/[^\d,.]/g,'').replace(',','.');return Math.round(parseFloat(v)||0)}
+    function mount(){var l=lbl();if(!l)return;var r=l.querySelector('input[type=radio]');var on=r&&r.checked;
+      if(!box){box=document.createElement('div');box.className='sg-co-split';(l.querySelector('.co-toggable_field-information')||l).appendChild(box)}
+      if(!on){box.innerHTML='';shown=0;return}
+      var a=total();if(!a||a===shown)return;
+      if(!window.YaPay){if(!loading){loading=true;var s=document.createElement('script');s.src='https://pay.yandex.ru/sdk/v1/pay.js';s.async=true;s.onload=mount;document.head.appendChild(s)}return}
+      shown=a;box.innerHTML='';var Y=window.YaPay;
+      Y.createSession({version:4,currencyCode:Y.CurrencyCode.Rub,merchantId:M,totalAmount:a.toFixed(2),availablePaymentMethods:['SPLIT']},{onPayButtonClick:function(){},onFormOpenError:function(){}})
+       .then(function(ss){ss.mountWidget(box,{widgetType:Y.WidgetType.Ultimate,widgetTheme:Y.WidgetTheme.Light,borderRadius:0,padding:Y.WidgetPaddingType.Default,withOutline:false,widgetBackground:Y.WidgetBackgroundType.Transparent,hideWidgetHeader:true,widgetSize:Y.WidgetSize.Medium})})
+       .catch(function(){shown=0});
+    }
+    document.addEventListener('change',function(e){if(e.target&&e.target.name==='order[payment_gateway_id]')setTimeout(mount,50)});
+    document.addEventListener('DOMContentLoaded',function(){mount();var t=document.getElementById('total_price');t&&new MutationObserver(function(){setTimeout(mount,100)}).observe(t,{childList:true,characterData:true,subtree:true})});
+  })();
+  </script>
+  <script>
+  /* чёткие миниатюры в корзине оформления */
+  document.addEventListener('DOMContentLoaded',function(){[].forEach.call(document.querySelectorAll('.co-basket_item-image img'),function(i){if(/\/thumb_/.test(i.src))i.src=i.src.replace('/thumb_','/medium_')})});
   </script>
 </body>
 </html>

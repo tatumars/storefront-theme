@@ -25,7 +25,29 @@
 </fieldset>
 
 <fieldset>
-  <legend>Главная — «Собери образ» и Lookbook</legend>
+  <legend>Главная — Lookbook (зум при прокрутке)</legend>
+  <p style="color:#666;margin:6px 0 10px">Пустое поле — берётся фото из новой коллекции. Чтобы вернуть автоматическое фото, удалите файл.</p>
+  <table>
+    <tr><td><label for="sg_lookbook_1_jpg">Фото 1 — центральное, раскрывается на весь экран</label><br><small style="color:#888">Вертикальное 2:3, от 1400 px по высоте</small></td><td><input type="file" id="sg_lookbook_1_jpg" name="sg_lookbook_1.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_lookbook_2_jpg">Фото 2</label><br><small style="color:#888">Любое, от 900 px</small></td><td><input type="file" id="sg_lookbook_2_jpg" name="sg_lookbook_2.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_lookbook_3_jpg">Фото 3</label><br><small style="color:#888">Любое, от 900 px</small></td><td><input type="file" id="sg_lookbook_3_jpg" name="sg_lookbook_3.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_lookbook_4_jpg">Фото 4</label><br><small style="color:#888">Любое, от 900 px</small></td><td><input type="file" id="sg_lookbook_4_jpg" name="sg_lookbook_4.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_lookbook_5_jpg">Фото 5</label><br><small style="color:#888">Любое, от 900 px</small></td><td><input type="file" id="sg_lookbook_5_jpg" name="sg_lookbook_5.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_lookbook_6_jpg">Фото 6</label><br><small style="color:#888">Любое, от 900 px</small></td><td><input type="file" id="sg_lookbook_6_jpg" name="sg_lookbook_6.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_lookbook_7_jpg">Фото 7</label><br><small style="color:#888">Любое, от 900 px</small></td><td><input type="file" id="sg_lookbook_7_jpg" name="sg_lookbook_7.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+    <tr><td><label for="sg_zp_text">Текст под словом LOOKBOOK</label><br><small style="color:#888">По умолчанию: Тёплые фактуры, спокойные оттенки…</small></td><td><input type="text" id="sg_zp_text" name="sg_zp_text" value="" style="width:100%" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Страница «О компании»</legend>
+  <table>
+    <tr><td><label for="sg_about_jpg">Фото бренда</label><br><small style="color:#888">Горизонтальное. Пусто — два фото из новой коллекции</small></td><td><input type="file" id="sg_about_jpg" name="sg_about.jpg" data-max-width="4000" data-max-height="4000" /></td></tr>
+  </table>
+</fieldset>
+
+<fieldset>
+  <legend>Главная — «Собери образ»</legend>
   <p style="color:#666;margin:6px 0 10px">Если поле пустое — остаётся текущий образ. Фото без фона я могу подготовить сам из обычного фото товара.</p>
   <table>
     <tr><td><label for="sg_look_1_png">Образ 1: фото без фона (PNG)</label><br><small style="color:#888">Модель в полный рост на прозрачном фоне</small></td><td><input type="file" id="sg_look_1_png" name="sg_look_1.png" data-max-width="4000" data-max-height="4000" /></td></tr>

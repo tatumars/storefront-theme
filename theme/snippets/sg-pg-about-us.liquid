@@ -1,6 +1,6 @@
 <p class="pg-lead">SOHOGIRLS — минималистичный бренд одежды из Сибири. Там, где минимализм встречается с индивидуальностью.</p>
 
-<figure class="pg-fig"><img src="https://cdn.insales-shop.ru/files/1/7808/39648896/original/photo-output_1744709401742-1744709402985.jpg" alt="Модели в одежде SOHOGIRLS: красный худи на молнии и чёрный свитшот с принтом-вишнями" loading="lazy"></figure>
+{% assign sg_ab = 'sg_about.jpg' | asset_url_if_exists %}{% if sg_ab != blank %}<figure class="pg-fig"><img src="{{ sg_ab | image_url: 1400 }}" alt="SOHOGIRLS" loading="lazy"></figure>{% else %}{% assign sg_abc = collections['new-collection'] %}<div class="pg-duo">{% assign k = 0 %}{% for p in sg_abc.products %}{% if p.first_image and k < 2 %}{% assign k = k | plus: 1 %}<a href="{{ p.url }}"><img src="{{ p.first_image.original_url | image_url: 900 }}" data-fb="{{ p.first_image.large_url }}" alt="{{ p.title | escape }}" loading="lazy"></a>{% endif %}{% endfor %}</div>{% endif %}
 
 <section class="pg-sec">
 <h2>О бренде</h2>

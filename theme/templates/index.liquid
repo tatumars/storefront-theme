@@ -58,7 +58,7 @@
   <div class="zp__fin">
     <p class="u">Winter 26</p>
     <h2><span>Look</span><span>book</span></h2>
-    <p class="zp__d">Тёплые фактуры, спокойные оттенки и вещи, которые сочетаются между собой.</p>
+    {% assign sg_zt = settings.sg_zp_text | strip %}{% if sg_zt == blank %}{% assign sg_zt = 'Тёплые фактуры, спокойные оттенки и вещи, которые сочетаются между собой.' %}{% endif %}<p class="zp__d">{{ sg_zt }}</p>
     <a class="btn btn--dark" href="{{ newc.url }}">Смотреть коллекцию</a>
   </div>
 </div></section>

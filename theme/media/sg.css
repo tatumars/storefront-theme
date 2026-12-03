@@ -752,3 +752,52 @@ ol.pg-list li::before{content:counter(pl)".";position:absolute;left:0;font-weigh
 .zp__l--1 .zp__im{width:100vw;height:100vh}
 @media (min-width:900px){.zp__l--1 .zp__im{width:66.67vh;height:100vh}}
 .zp--static .zp__l{transform:none!important}.zp--static .zp__l--1{transform:scale(.25)!important}
+/* ===== R3: Покупателям ===== */
+body .soho-return__head p,body .soho-return__head .soho-eyebrow{margin-left:0!important;margin-right:0!important;max-width:640px;text-align:left!important;padding:0!important}
+/* без двойных линий: заголовок раздела уже подчёркнут */
+.pg-sec>h2+.pg-dl,.pg-sec>h2+.pg-steps,.pg-sec>h2+.pg-table,.pg-sec>h2+.pg-faq{border-top:0!important;margin-top:0!important}
+.pg-sec>h2+.pg-steps>li:first-child{border-top:0;padding-top:4px}
+.pg-sec>h2+.pg-steps>li:first-child::before{top:4px}
+.pg-sec>h2+.pg-dl>div:first-child{padding-top:2px}
+/* карта → карточка с кнопками */
+.pg-map{display:flex;justify-content:space-between;align-items:center;gap:18px 28px;flex-wrap:wrap;background:var(--soft);padding:22px 24px}
+.pg-map h3{margin:4px 0 4px!important;font-size:17px}
+.pg-map p{color:#555;font-size:14px}
+.pg-map__a{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){.pg-map__a{width:100%}.pg-map__a .btn{flex:1}}
+/* О компании: два кадра */
+.pg-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pg-duo a{display:block;aspect-ratio:2/3;overflow:hidden;background:var(--soft)}
+.pg-duo img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.pg-duo a:hover img{transform:scale(1.03)}
+/* подарочные карты как в каталоге */
+.pg-gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px}
+.pg-gifts--one{grid-template-columns:minmax(0,340px)}
+.pg-gift{position:relative;display:block;aspect-ratio:4/3;overflow:hidden}
+.pg-gift .gift__card{width:84%;transition:transform .6s var(--ease)}
+.pg-gift:hover .gift__card{transform:scale(1.04)}
+.pg-gift .gift__top{display:flex;justify-content:space-between;align-items:start}
+.pg-gift .gift__sum{font-size:clamp(16px,1.6vw,22px)}
+.pg-gifts--one .gift__sum{font-size:clamp(20px,2.4vw,28px)}
+.pg-gift.is-light .gift__card{background:linear-gradient(135deg,#f4f2ee 0%,#e4e0d8 100%);color:var(--ink)}
+.pg-gift.is-light .gift__card .logo{color:var(--ink)}
+/* юридические документы */
+.pg-meta{font-size:12.5px;color:var(--muted)}
+.pg-toc{background:var(--soft);padding:20px 24px}
+.pg-toc .u{color:var(--muted);margin-bottom:10px}
+.pg-toc ol{margin:0;padding:0;list-style:none;counter-reset:toc;columns:2 260px;column-gap:32px}
+.pg-toc li{counter-increment:toc;break-inside:avoid;padding:5px 0;font-size:14px}
+.pg-toc li::before{content:counter(toc)". ";color:var(--muted);font-variant-numeric:tabular-nums}
+.pg-toc a{border:0!important}
+.pg-toc a:hover{text-decoration:underline;text-underline-offset:3px}
+.pg-x .pg-sec p b:first-child{font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
+.pg-x .pg-sec[id]{scroll-margin-top:calc(var(--hdr) + 20px)}
+.pg-x .pg-sec p+p{margin-top:.65em}
+.pg-gifts{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.pg-gift{aspect-ratio:5/4}
+.pg-gift .gift__card{width:82%;padding:7% 8%}
+.pg-gift .gift__card small{font-size:8.5px}
+.pg-gift .gift__card .logo{width:52%}
+.pg-gift .gift__sum{font-size:20px;align-items:baseline}
+.pg-gift .gift__sum{flex-direction:column-reverse;align-items:flex-start;gap:4px}
+.pg-gift .gift__sum span{white-space:nowrap}

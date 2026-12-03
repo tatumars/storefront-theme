@@ -32,6 +32,7 @@
     {% endif %}
   {% endif %}
   <link rel="stylesheet" href="{{ 'sg.css' | asset_url }}">
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/cart_items*"}},{"not":{"href_matches":"/new_order*"}},{"not":{"href_matches":"/client_account/exit*"}},{"not":{"selector_matches":"[target=_blank], [data-no-prefetch]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 
 {% assign body_class = 'is-page' %}
@@ -64,6 +65,5 @@
     };
   </script>
   <script src="{{ 'sg.js' | asset_url }}" defer></script>
-  {% include 'sg-split' %}
 </body>
 </html>
