@@ -1,5 +1,8 @@
-"""Оригинальный трек для stories SOHOGIRLS (120 BPM, A-минор) + звуковой дизайн под монтаж.
-Все события заданы в кадрах (30 fps) и совпадают с src/fx.tsx / src/scenes.tsx.
+"""Оригинальный трек для ролика SOHOGIRLS «Новый сайт» — тёмный минималистичный бас
+в духе fashion-рилсов (808 с глайдом, сухой клэп, холодные «пинги», тёмный пэд).
+112.5 BPM, ми-минор: доля = 16 кадров при 30 fps, такт = 64 кадра.
+Все точки заданы в кадрах и совпадают с src/fx.tsx (TL). Финал: музыка обрывается,
+пауза, глубокий «бум» на логотипе — как в референсах.
 Запуск: python3 music.py  →  public/music.wav
 """
 import numpy as np
@@ -8,17 +11,14 @@ import wave
 
 SR = 48000
 FPS = 30
-TOTAL = 1560
-N = int(TOTAL / FPS * SR) + SR // 2
-rng = np.random.default_rng(26)
-
-STARTS = [0, 300, 540, 780, 960, 1140, 1320]
-CUTS = STARTS[1:]
-DROP, DRUMS_END = 180, 1440
-BEAT = 15  # кадров на долю
+BEAT, BAR, STEP = 16, 64, 4          # кадров: доля, такт, 1/16
+DROP, FEAT, CLIMAX, STOP, BOOM, END = 64, 320, 576, 704, 720, 840
+FEATS = [320, 384, 448, 512]
+N = int(END / FPS * SR) + SR
+rng = np.random.default_rng(27)
 
 
-def fr(x):  # кадр → сэмпл
+def fr(x):
     return int(round(x / FPS * SR))
 
 
@@ -35,7 +35,6 @@ def bus():
 
 
 def put(b, sig, at, gain=1.0, pan=0.0):
-    """Положить моно/стерео сигнал в шину b с сэмпла at."""
     if sig.ndim == 1:
         l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
         sig = np.stack([sig * l * 1.414, sig * r * 1.414], 1)
@@ -45,307 +44,252 @@ def put(b, sig, at, gain=1.0, pan=0.0):
         b[at:at + n] += sig[:n] * gain
 
 
-def sos_f(kind, f, order=2):
-    return ss.butter(order, f, btype=kind, fs=SR, output="sos")
-
-
 def filt(x, kind, f, order=2):
-    return ss.sosfilt(sos_f(kind, f, order), x, axis=0)
+    return ss.sosfilt(ss.butter(order, f, btype=kind, fs=SR, output="sos"), x, axis=0)
 
 
-def sweep_bp(noise, f0, f1, q=0.6, block=512):
-    """Шум через полосовой фильтр, центр которого плывёт f0→f1 (экспоненциально)."""
-    out = np.zeros_like(noise)
-    nb = int(np.ceil(len(noise) / block))
-    zi = None
-    for i in range(nb):
-        c = f0 * (f1 / f0) ** (i / max(1, nb - 1))
-        lo, hi = max(30, c * (1 - q / 2)), min(SR / 2 - 100, c * (1 + q / 2))
-        sos = ss.butter(2, [lo, hi], btype="band", fs=SR, output="sos")
-        if zi is None:
-            zi = np.zeros((sos.shape[0], 2))
-        seg = noise[i * block:(i + 1) * block]
-        out[i * block:i * block + len(seg)], zi = ss.sosfilt(sos, seg, zi=zi)
-    return out
+def env(n, a=0.002, d=0.2):
+    t = np.arange(n) / SR
+    return np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / d)
 
 
-# ───────────────────────── инструменты ─────────────────────────
-def kick():
-    t = t_(0.55)
-    f = 48 + 120 * np.exp(-t / 0.032)
+# ───────────── инструменты ─────────────
+def b808(m, dur, glide_from=None, drive=2.6, decay=0.32):
+    """808: синус с коротким «щелчком» высоты в начале и необязательным глайдом с прошлой ноты."""
+    t = t_(dur)
+    f_end = mid(m)
+    f = f_end * (1 + 1.6 * np.exp(-t / 0.018))
+    if glide_from is not None:
+        g = np.exp(-t / 0.06)
+        f = f_end * (mid(glide_from) / f_end) ** g
     ph = 2 * np.pi * np.cumsum(f) / SR
-    body = np.sin(ph) * np.exp(-t / 0.3)
-    click = filt(rng.standard_normal(len(t)), "high", 3000) * np.exp(-t / 0.003) * 0.35
-    return np.tanh(1.6 * (body + click)) * 0.95
+    e = np.minimum(1, t / 0.003) * np.exp(-t / decay)
+    k = min(len(e), int(0.02 * SR))
+    e[-k:] *= np.linspace(1, 0, k)
+    x = np.sin(ph) * e
+    return np.tanh(drive * x) / np.tanh(drive)
+
+
+def kick_top():
+    """тяжёлый кик с длинным падением высоты — как в референсах"""
+    t = t_(0.42)
+    f = 44 + 280 * np.exp(-t / 0.045)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.22)
+    clk = filt(rng.standard_normal(len(t)), "band", [1500, 6000]) * np.exp(-t / 0.002)
+    return np.tanh(2.4 * (body + 0.35 * clk)) / np.tanh(2.4)
 
 
 def clap():
     t = t_(0.45)
-    n = filt(rng.standard_normal(len(t)), "band", [900, 4200])
-    env = np.zeros(len(t))
-    for d in (0, 0.011, 0.022):
-        m = t >= d
-        env[m] += np.exp(-(t[m] - d) / 0.007)
-    m = t >= 0.03
-    env[m] += 0.9 * np.exp(-(t[m] - 0.03) / 0.11)
-    return n * env * 0.5
+    n = rng.standard_normal(len(t))
+    e = np.zeros(len(t))
+    for k, d in enumerate((0, 0.009, 0.018, 0.026)):
+        i = int(d * SR)
+        e[i:] += np.exp(-(t[: len(t) - i]) / (0.012 if k < 3 else 0.16))
+    x = filt(n * e, "band", [900, 5200])
+    tone = np.sin(2 * np.pi * 185 * t) * np.exp(-t / 0.05) * 0.5
+    return np.tanh(1.4 * (x * 0.8 + tone))
 
 
 def hat(open_=False):
-    t = t_(0.35 if open_ else 0.08)
-    n = filt(rng.standard_normal(len(t)), "high", 7500)
-    return n * np.exp(-t / (0.09 if open_ else 0.018)) * 0.35
+    t = t_(0.32 if open_ else 0.05)
+    x = filt(rng.standard_normal(len(t)), "high", 7500, 4)
+    return x * np.exp(-t / (0.11 if open_ else 0.012))
 
 
-def bass_note(m, dur=0.21):
+def ping(m, dur=1.6):
+    """холодный «пинг» (FM-колокольчик) — дорогой fashion-акцент"""
     t = t_(dur)
     f = mid(m)
-    x = np.tanh(2.2 * np.sin(2 * np.pi * f * t)) + 0.25 * np.sin(4 * np.pi * f * t)
-    env = np.minimum(1, t / 0.004) * np.exp(-t / 0.13)
-    return filt(x * env, "low", 900) * 0.55
+    mod = np.sin(2 * np.pi * f * 2.0 * t) * 1.8 * np.exp(-t / 0.25)
+    return np.sin(2 * np.pi * f * t + mod) * env(len(t), 0.002, 0.55)
 
 
-def pluck(m, dur=0.32):
+def stab(notes, dur=0.5, cut=1300):
     t = t_(dur)
-    f = mid(m)
-    x = sum((1 / k) * np.sin(2 * np.pi * k * f * t) * np.exp(-t * (5 + 4.5 * k)) for k in range(1, 11))
-    return x * np.minimum(1, t / 0.002) * 0.3
-
-
-def pad_chord(notes, dur, bright=2400):
-    t = t_(dur)
-    L, R = np.zeros(len(t)), np.zeros(len(t))
-    for m in notes:
-        for det, pan in ((-9, -0.7), (0, 0), (8, 0.7)):
-            f = mid(m) * 2 ** (det / 1200)
-            saw = 2 * ((f * t + rng.random()) % 1) - 1
-            L += saw * (1 - pan) / 2
-            R += saw * (1 + pan) / 2
-    env = np.minimum(1, t / 0.35) * np.minimum(1, (dur - t) / 0.45)
-    st = np.stack([L, R], 1) * env[:, None] / len(notes) / 3
-    return filt(st, "low", bright, 2) * 0.9
-
-
-# ───────────────────────── эффекты ─────────────────────────
-def riser(sec, f0=300, f1=9000):
-    n = rng.standard_normal(int(sec * SR))
-    x = sweep_bp(n, f0, f1, q=0.9)
-    t = t_(sec)
-    tone = np.sin(2 * np.pi * np.cumsum(200 * (4 ** (t / sec))) / SR) * 0.25
-    env = (t / sec) ** 2.2
-    return (x * 1.6 + tone) * env * 0.5
-
-
-def whoosh(sec=0.5, f0=5000, f1=350):
-    n = rng.standard_normal(int(sec * SR))
-    x = sweep_bp(n, f0, f1, q=1.1)
-    t = t_(sec)
-    env = np.sin(np.pi * t / sec) ** 2
-    pan = np.linspace(-0.8, 0.8, len(t))
-    l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
-    return np.stack([x * env * l, x * env * r], 1) * 1.1
-
-
-def impact(big=True):
-    sec = 2.2 if big else 0.9
-    t = t_(sec)
-    f = 34 + (70 if big else 50) * np.exp(-t / 0.08)
-    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / (0.6 if big else 0.25))
-    nz = filt(rng.standard_normal(len(t)), "low", 2500) * np.exp(-t / (0.12 if big else 0.05)) * 0.6
-    return np.tanh(1.4 * (sub + nz)) * (0.9 if big else 0.55)
-
-
-def pop(f0=700, f1=1300):
-    t = t_(0.09)
-    f = f1 + (f0 - f1) * np.exp(-t / 0.012)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.03) * 0.35
-
-
-def click():
-    t = t_(0.012)
-    return filt(rng.standard_normal(len(t)), "high", 2500) * np.exp(-t / 0.002) * 0.5
-
-
-def tick(f=2600):
-    t = t_(0.025)
-    return np.sin(2 * np.pi * f * t) * np.exp(-t / 0.005) * 0.25
-
-
-def ding():
-    t = t_(0.7)
-    x = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((1318.5, 1), (2637, 0.3)))
-    y = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((1760, 1), (3520, 0.3)))
-    y = np.concatenate([np.zeros(int(0.07 * SR)), y])[: len(t)]
-    return (x * np.exp(-t / 0.18) + y * np.exp(-np.maximum(0, t - 0.07) / 0.25)) * 0.16
-
-
-def thud():
-    t = t_(0.25)
-    return np.tanh(2 * np.sin(2 * np.pi * (70 + 60 * np.exp(-t / 0.02)) * t)) * np.exp(-t / 0.07) * 0.6
-
-
-def shimmer(sec=0.9, base=2000):
-    t = t_(sec)
     x = np.zeros(len(t))
-    for i in range(14):
-        f = base * (1 + rng.random() * 2.5)
-        x += np.sin(2 * np.pi * f * t + rng.random() * 6) * (0.5 + 0.5 * np.sin(2 * np.pi * (6 + i) * t))
-    return x / 14 * np.sin(np.pi * t / sec) ** 2 * 0.35
+    for m in notes:
+        for det in (-0.08, 0.08):
+            x += ss.sawtooth(2 * np.pi * mid(m + det) * t)
+    x = filt(x, "low", cut, 2) * env(len(t), 0.004, 0.16)
+    return x / len(notes) / 2
 
 
-def tape_rev(sig):
-    return sig[::-1].copy()
+def pad(notes, dur, cut=900):
+    t = t_(dur)
+    x = np.zeros((len(t), 2))
+    for m in notes:
+        for c, det in enumerate((-0.11, 0.11)):
+            x[:, c] += ss.sawtooth(2 * np.pi * mid(m + det) * t + rng.random() * 6)
+    a = int(0.35 * SR)
+    e = np.ones(len(t))
+    e[:a] = np.linspace(0, 1, a)
+    e[-a:] = np.linspace(1, 0, a)
+    return filt(x, "low", cut, 2) * e[:, None] / len(notes)
 
 
-# ───────────────────────── аранжировка ─────────────────────────
-drums, music, fx, send = bus(), bus(), bus(), bus()
-# A-минор: Am9 → Fmaj9 → C(add9) → G6
-PROG = [
-    (45, [57, 60, 64, 67, 71]),
-    (41, [53, 57, 60, 64, 67]),
-    (48, [55, 60, 62, 64, 67]),
-    (43, [55, 59, 62, 64, 69]),
-]
-BARS = TOTAL // 60
+def noise_swell(sec, f0=400, f1=6000):
+    t = t_(sec)
+    x = rng.standard_normal(len(t))
+    out = np.zeros(len(t))
+    blk = 1024
+    for i in range(0, len(t), blk):
+        c = f0 * (f1 / f0) ** (i / len(t))
+        out[i:i + blk] = filt(x[i:i + blk], "band", [c * 0.6, min(SR / 2 - 100, c * 1.6)], 1)
+    return out * (t / sec) ** 2.2
 
-kicks = []
-for b in range(BARS):
-    root, chord = PROG[b % 4]
-    b0 = b * 60
-    # пэд: всё время, в интро — приглушённый и тёмный
-    if b0 < DRUMS_END:
-        pc = pad_chord(chord, 2.4, 900 if b0 < DROP else 2600)
-        put(music, pc, fr(b0), 0.55 if b0 < 60 else 0.42)
-        put(send, pc, fr(b0), 0.3)
-    for beat in range(4):
-        fb = b0 + beat * BEAT
-        # бочка: монтаж (60–180) и основной грув, «дырка» перед склейками
-        if 60 <= fb < DRUMS_END and fb + BEAT not in CUTS + [DROP]:
-            put(drums, kick(), fr(fb), 0.5 if fb >= DROP else 0.42)
-            kicks.append(fr(fb))
-        if fb >= DROP and fb < DRUMS_END:
-            if beat in (1, 3):
-                c = clap()
-                put(drums, c, fr(fb), 0.8)
-                put(send, c, fr(fb), 0.35)
-            # бас на офбитах восьмыми
-            if fb + BEAT not in CUTS:
-                put(music, bass_note(root + 12), fr(fb + 7.5), 0.9)
-            # открытый хэт на офбите
-            put(drums, hat(True), fr(fb + 7.5), 0.55, 0.25)
-        # хэты шестнадцатыми
-        if (fb >= 120 and fb < DRUMS_END):
-            for s16, v in enumerate((0.35, 0.18, 0.55, 0.22)):
-                put(drums, hat(), fr(fb + s16 * 3.75), v * (0.6 if fb < DROP else 1), -0.3 + 0.2 * s16)
-        # арпеджио-плак шестнадцатыми с 300 кадра
-        if 300 <= fb < DRUMS_END:
-            seq = [chord[0] + 12, chord[2] + 12, chord[4] + 12, chord[1] + 24]
-            for s16 in range(4):
-                n = seq[(beat * 4 + s16) % 4] if beat % 2 == 0 else seq[(beat * 4 + s16 + 2) % 4]
-                p = pluck(n)
-                put(music, p, fr(fb + s16 * 3.75), 0.5, -0.4 if s16 % 2 else 0.4)
-                put(send, p, fr(fb + s16 * 3.75), 0.25)
 
-# дробь малого перед дропом (150–180), ускоряется
-for i, x in enumerate(np.concatenate([np.arange(150, 165, 3.75), np.arange(165, 180, 1.875)])):
-    c = clap()
-    put(drums, c, fr(x), 0.25 + 0.5 * i / 12)
-put(fx, riser(4.0), fr(DROP) - int(4.0 * SR), 0.9)                 # большой подъём к дропу
-put(fx, riser(2.0, 200, 4000), 0, 0.5)                              # вступление
-put(fx, impact(True), fr(DROP), 1.0)
-put(send, impact(True), fr(DROP), 0.5)
-put(fx, impact(False), fr(60), 0.6)
-# монтаж: щелчок «затвора» на каждом кадре
-for k in range(8):
-    put(fx, click(), fr(60 + k * BEAT), 0.9, -0.5 + k / 7)
-    put(fx, whoosh(0.18, 6000, 1500), fr(60 + k * BEAT) - int(0.09 * SR), 0.35)
-# пролёт сквозь логотип
-put(fx, whoosh(1.0, 300, 7000), fr(222), 1.1)
-put(fx, impact(False), fr(252), 0.8)
-# склейки сцен
-for c in CUTS:
-    put(fx, whoosh(0.5), fr(c) - int(0.38 * SR), 1.0)
-    put(fx, impact(False), fr(c), 0.75)
-    put(send, impact(False), fr(c), 0.3)
-# финал
-put(fx, impact(True), fr(DRUMS_END), 1.0)
-put(send, impact(True), fr(DRUMS_END), 0.6)
-pc = pad_chord(PROG[0][1] + [76], 4.2, 2200)
-put(music, pc, fr(DRUMS_END), 0.5)
-put(send, pc, fr(DRUMS_END), 0.6)
+# ───────────── партитура ─────────────
+drums, bass, music, fx, send = bus(), bus(), bus(), bus(), bus()
 
-# ── UI-звуки, по кадрам сцен ──
-M, Lk, P, F, B, O = STARTS[1:]
-for x in (60, 120, 180):
-    put(fx, pop(), fr(M + x), 0.8, 0.3)
-for a, b_ in ((42, 62), (102, 122), (162, 182)):
-    put(fx, whoosh((b_ - a) / FPS, 2500, 800), fr(M + a), 0.35)
-for a in (52, 112, 172):
-    put(fx, click(), fr(Lk + a), 1.0)
-    put(fx, ding(), fr(Lk + a + 12), 0.9, 0.4)
-    put(send, ding(), fr(Lk + a + 12), 0.3)
-for a in (60, 120, 180):
-    put(fx, whoosh(0.35, 3000, 900), fr(Lk + a) - int(0.1 * SR), 0.45)
-put(fx, whoosh(0.4, 1500, 4500), fr(P + 14), 0.6)
-for x in np.arange(52, 84, 2):
-    put(fx, tick(2200 + (x - 52) * 25), fr(P + x), 0.6)
-put(fx, pop(500, 900), fr(P + 84), 0.9)
-put(fx, thud(), fr(P + 96), 1.0)
-for i in range(4):
-    put(fx, tick(1600 * 2 ** (i * 4 / 12)), fr(P + 105 + i * BEAT), 1.0, -0.4 + i * 0.27)
-for i in range(3):
-    put(fx, whoosh(0.3, 6000, 1200), fr(F + 30 + i * BEAT) - int(0.05 * SR), 0.5, 0.6)
-    put(fx, click(), fr(F + 36 + i * BEAT), 0.5)
-put(fx, pop(400, 800), fr(F + 84), 0.7)
-put(fx, pop(900, 1700), fr(F + 100), 1.0)
-put(fx, shimmer(0.7, 3000), fr(F + 100), 0.7)
-put(fx, pop(600, 1000), fr(F + 112), 0.5)
-for i in range(3):
-    put(fx, whoosh(0.45, 1200, 5000), fr(B + 28 + i * BEAT) - int(0.3 * SR), 0.6, -0.5 + i * 0.5)
-    put(fx, thud(), fr(B + 36 + i * BEAT), 0.5)
-    put(fx, shimmer(0.8, 2400), fr(B + 90 + i * BEAT), 0.5, -0.5 + i * 0.5)
-put(fx, shimmer(1.8, 1800), fr(O + 8), 0.8)
-put(fx, pop(500, 1000), fr(O + 104), 0.6)
+# гармония по тактам (ми-минор): Em – C – Am – B
+PROG = [(28, [52, 55, 59]), (36, [48, 52, 55]), (33, [45, 48, 52]), (35, [47, 51, 54])]
+PAT808 = [(0, False), (6, True), (10, False), (14, True)]   # шаг 1/16, глайд
 
-# ───────────────────────── сведение ─────────────────────────
-# сайдчейн от бочки на музыку
+bar_starts = list(range(DROP, STOP, BAR))
+hits808 = []
+for bi, b0 in enumerate(bar_starts):
+    root, chord = PROG[bi % 4]
+    for stp, gl in PAT808:
+        if stp == 14 and bi % 2 == 0:
+            continue
+        note = root + (7 if stp == 14 else 0) + (12 if stp == 10 and bi % 4 == 3 else 0)
+        hits808.append((b0 + stp * STEP, note, gl))
+for i, (at, note, gl) in enumerate(hits808):
+    nxt = hits808[i + 1][0] if i + 1 < len(hits808) else STOP
+    dur = (min(nxt, STOP) - at) / FPS
+    put(bass, b808(note, dur, glide_from=(hits808[i - 1][1] if gl and i else None)), fr(at), 0.5)
+KICKS = [b0 + s_ * STEP for b0 in bar_starts for s_ in (0, 4, 8, 12)]
+KICKS += [b0 + 14 * STEP for bi, b0 in enumerate(bar_starts) if bi % 2 == 1]
+for k in KICKS:
+    put(drums, kick_top(), fr(k), 0.85)
+
+for b0 in bar_starts:
+    for stp in (4, 12):
+        put(drums, clap(), fr(b0 + stp * STEP), 0.55)
+        put(send, clap(), fr(b0 + stp * STEP), 0.08)
+    climax = b0 >= CLIMAX
+    for stp in range(16):
+        if stp % 2 == 1 or (climax and stp not in (4, 12)):
+            g = 0.16 if stp % 4 == 2 else 0.1
+            sw = 1 if stp % 2 else 0  # лёгкий свинг
+            put(drums, hat(), fr(b0 + stp * STEP) + sw * int(0.012 * SR), g, pan=0.25)
+    if (b0 - DROP) // BAR % 2 == 1:
+        put(drums, hat(True), fr(b0 + 14 * STEP), 0.12, pan=-0.2)
+
+# пэд — с самого начала, тёмный, приоткрывается к фичам и кульминации
+for bi in range(-1, len(bar_starts)):
+    b0 = DROP + bi * BAR
+    root, chord = PROG[bi % 4]
+    cut = 600 if b0 < DROP else (900 if b0 < FEAT else (1300 if b0 < CLIMAX else 1700))
+    p = pad([m - 12 for m in chord] + [chord[0]], (BAR + 8) / FPS, cut)
+    put(music, p, fr(max(0, b0)), 0.55 if b0 >= DROP else 0.42)
+    put(send, p, fr(max(0, b0)), 0.12)
+
+# тёмная «рябь» 1/16 в середине спектра (как фактура в референсах)
+ACC = [1, .35, .6, .35, .8, .35, .6, .45, 1, .35, .6, .35, .8, .5, .6, .35]
+def blip(m, cut):
+    t = t_(0.11)
+    x = ss.square(2 * np.pi * mid(m) * t, 0.3) + ss.square(2 * np.pi * mid(m + 0.1) * t, 0.3)
+    return filt(x, "low", cut) * env(len(t), 0.002, 0.035) * 0.5
+ARP = [0, 12, 7, 12, 3, 12, 7, 15]
+for bi, b0 in enumerate(bar_starts):
+    root, chord = PROG[bi % 4]
+    cut = 1100 if b0 < FEAT else (1500 if b0 < CLIMAX else 2200)
+    for stp in range(16):
+        m = chord[0] - 12 + ARP[stp % 8] + (0 if chord[1] - chord[0] == 3 else 1 if ARP[stp % 8] == 3 else 0)
+        put(music, blip(m, cut), fr(b0 + stp * STEP), 0.22 * ACC[stp], pan=(0.3 if stp % 2 else -0.3))
+
+# стабы через такт — сухо, глухо
+for bi, b0 in enumerate(bar_starts):
+    root, chord = PROG[bi % 4]
+    if bi % 2 == 0:
+        s = stab(chord, 0.45, 1400 if b0 < CLIMAX else 2000)
+        put(music, s, fr(b0 + 6 * STEP), 0.5, pan=-0.15)
+        put(send, s, fr(b0 + 6 * STEP), 0.25)
+
+# «пинги»: короткий мотив раз в два такта, широко по панораме
+MOTIF = [(0, 76), (3, 71), (6, 67), (11, 74)]
+for bi, b0 in enumerate(bar_starts):
+    if bi % 2 == 1 or b0 >= CLIMAX:
+        for k, (stp, m) in enumerate(MOTIF):
+            p = ping(m - (0 if bi % 4 < 2 else 2))
+            put(music, p, fr(b0 + stp * STEP), 0.11, pan=(-0.5 if k % 2 else 0.5))
+            put(send, p, fr(b0 + stp * STEP), 0.2)
+
+# вступление: «сердцебиение» и всасывающий свелл в дроп
+for at in (0, 32):
+    put(bass, b808(28, 0.7, drive=1.2), fr(at), 0.35)
+sw = noise_swell(1.6, 300, 7000)
+put(fx, sw, fr(DROP) - len(sw) - int(0.05 * SR), 0.22)
+put(send, sw, fr(DROP) - len(sw) - int(0.05 * SR), 0.15)
+put(music, ping(64, 2.2), fr(DROP), 0.16)
+put(send, ping(64, 2.2), fr(DROP), 0.35)
+
+# короткие тихие свеллы перед каждой фичей
+for a in FEATS:
+    s = noise_swell(0.5, 800, 9000)
+    put(fx, s, fr(a) - len(s), 0.08, pan=0.3)
+
+# финальный «бум» на логотипе
+t = t_(3.0)
+sub = b808(28, 3.0, drive=1.8, decay=1.4) * np.exp(-t / 1.1)
+ring = (np.sin(2 * np.pi * mid(76) * t) + 0.35 * np.sin(2 * np.pi * mid(88) * t)) * env(len(t), 0.002, 0.9)
+crash = filt(rng.standard_normal(len(t)), "band", [300, 4000]) * np.exp(-t / 0.35)
+put(bass, sub, fr(BOOM), 1.0)
+put(drums, kick_top(), fr(BOOM), 0.7)
+put(music, ring, fr(BOOM), 0.1)
+put(send, ring, fr(BOOM), 0.4)
+put(fx, crash, fr(BOOM), 0.12)
+put(send, crash, fr(BOOM), 0.4)
+
+# ───────────── сведение ─────────────
 sc = np.ones(N)
-for k in kicks:
+for at in KICKS:
+    k = fr(at)
     n = min(int(0.3 * SR), N - k)
     tt = np.arange(n) / SR
-    sc[k:k + n] = np.minimum(sc[k:k + n], 1 - 0.55 * np.exp(-tt / 0.09))
+    sc[k:k + n] = np.minimum(sc[k:k + n], 1 - 0.6 * np.exp(-tt / 0.1))
 music *= sc[:, None]
+bass *= (sc ** 1.5)[:, None]
 
-# вступление: «закрытый» фильтр, открывается к дропу
 pre = fr(DROP)
-music[:pre] = np.stack([sweep_bp(music[:pre, c], 400, 3000, q=1.6) for c in range(2)], 1) * 0.7 + music[:pre] * 0.45
+music[:pre] = filt(music[:pre], "low", 700, 2)   # вступление «через стену»
 
-# реверберация
-ir_t = t_(2.6)
-ir = np.stack([rng.standard_normal(len(ir_t)), rng.standard_normal(len(ir_t))], 1) * np.exp(-ir_t / 0.55)[:, None]
-ir = filt(ir, "low", 5500)
+ir_t = t_(3.2)
+ir = np.stack([rng.standard_normal(len(ir_t)), rng.standard_normal(len(ir_t))], 1) * np.exp(-ir_t / 0.8)[:, None]
+ir = filt(ir, "low", 4200)
 ir /= np.sqrt((ir ** 2).sum(0))
 rev = np.stack([ss.fftconvolve(send[:, c], ir[:, c])[:N] for c in range(2)], 1)
 
-def bands(x, name):
-    m = x.mean(1)
-    F = np.abs(np.fft.rfft(m[: SR * 40])) ** 2
-    fq = np.fft.rfftfreq(SR * 40, 1 / SR)
-    tot = F.sum() + 1e-12
-    out = [f"{lo}-{hi}:{10*np.log10(F[(fq>=lo)&(fq<hi)].sum()/tot+1e-12):5.1f}" for lo, hi in ((20,80),(80,250),(250,2000),(2000,6000),(6000,20000))]
-    print(f"{name:6s} rms={20*np.log10(np.sqrt((m**2).mean())+1e-12):6.1f}dB", *out)
-for nm, b_ in (("drums", drums), ("music", music), ("fx", fx), ("rev", rev)):
-    bands(b_, nm)
-mix = drums * 0.9 + music * 1.9 + fx * 0.8 + rev * 0.8
-mix = filt(mix, "high", 28)
+# обрыв перед логотипом: всё, кроме хвоста реверба, глушим на STOP
+cut, bm, fade = fr(STOP), fr(BOOM), int(0.012 * SR)
+for b_ in (drums, bass, music, fx):
+    b_[cut:cut + fade] *= np.linspace(1, 0, fade)[:, None]
+    b_[cut + fade:bm] = 0
+rev[cut:bm] *= np.linspace(1, 0.25, bm - cut)[:, None]
+
+bass = filt(bass, "low", 3000)
+mix = drums * 0.9 + bass * 0.8 + music * 0.9 + fx * 0.9 + rev * 0.5
+mix = filt(mix, "high", 25)
 mix /= np.abs(mix).max()
-mix = np.tanh(1.3 * mix) / np.tanh(1.3)          # «склейка» и громкость
-end = int(TOTAL / FPS * SR)
+mix = np.tanh(1.15 * mix) / np.tanh(1.15)
+end = int(END / FPS * SR)
 mix = mix[:end]
 mix[: int(0.01 * SR)] *= np.linspace(0, 1, int(0.01 * SR))[:, None]
-fo = int(0.6 * SR)
-mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
-mix = mix / np.abs(mix).max() * 0.89
+fo = int(0.8 * SR)
+mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 2
+# громкость: −14 LUFS (норма Instagram), пик не выше −1 dBFS
+try:
+    import pyloudnorm as pyln
+    lufs = pyln.Meter(SR).integrated_loudness(mix)
+    mix *= 10 ** ((-14 - lufs) / 20)
+    print("LUFS", round(lufs, 1), "-> -14")
+except ImportError:
+    pass
+pk = np.abs(mix).max()
+if pk > 0.89:  # страховка от клиппинга
+    mix *= 0.89 / pk
 
 out = (mix * 32767).astype("<i2")
 with wave.open("public/music.wav", "wb") as w:
@@ -353,5 +297,4 @@ with wave.open("public/music.wav", "wb") as w:
     w.setsampwidth(2)
     w.setframerate(SR)
     w.writeframes(out.tobytes())
-bands(mix, "MIX")
-print("ok", len(out) / SR, "s", "rms", float(np.sqrt((mix ** 2).mean())))
+print("ok", len(out) / SR, "s")
