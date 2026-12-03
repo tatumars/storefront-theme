@@ -2,7 +2,8 @@
 """Загрузка файлов темы в НЕОПУБЛИКОВАННУЮ тему InSales.
 Использование: python3 tools/upload.py <theme_id> [файлы...]  (без файлов — вся папка theme/)
 Ключ API подставляет прокси окружения; в репозитории ключей нет.
-Скрипт откажется работать с опубликованной (живой) темой."""
+Скрипт откажется работать с опубликованной (живой) темой,
+если не передан флаг --live (только с явного согласия владельца магазина)."""
 import sys, os, json, base64, urllib.request, urllib.error
 BASE = 'https://myshop-yn570.myinsales.ru/admin'
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'theme')
@@ -17,11 +18,13 @@ def req(method, path, data=None):
     except urllib.error.HTTPError as e: return e.code, e.read().decode('utf-8', 'replace')[:300]
 
 def main():
+    live = '--live' in sys.argv
+    if live: sys.argv.remove('--live')
     tid = int(sys.argv[1])
     st, themes = req('GET', '/themes.json')
     t = next((x for x in themes if x['id'] == tid), None)
     if not t: sys.exit('theme not found')
-    if t['is_published']: sys.exit('STOP: тема %s опубликована — не трогаю живой сайт' % tid)
+    if t['is_published'] and not live: sys.exit('STOP: тема %s опубликована — не трогаю живой сайт' % tid)
     st, assets = req('GET', f'/themes/{tid}/assets.json')
     have = {(a['type'], a['inner_file_name']): a['id'] for a in assets}
     files = sys.argv[2:] or [os.path.join(d, f) for d in TYPES for f in sorted(os.listdir(os.path.join(ROOT, d))) if os.path.isdir(os.path.join(ROOT, d))]
