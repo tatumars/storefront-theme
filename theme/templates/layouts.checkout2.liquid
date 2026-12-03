@@ -97,6 +97,22 @@
     document.addEventListener('DOMContentLoaded',function(){draw();var t=document.getElementById('total_price');t&&new MutationObserver(function(){setTimeout(draw,60)}).observe(t,{childList:true,characterData:true,subtree:true});setInterval(draw,1500)});
   })();
   </script>
+  {% if client %}<template id="sg-cl" data-n="{{ client.name | escape }}" data-p="{{ client.phone | escape }}" data-e="{{ client.email | escape }}"></template>{% endif %}
+  <script>
+  /* «Вы авторизовались как …» — добавляем телефон и email */
+  (function(){
+    function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+    function run(){var d=document.getElementById('sg-cl');if(!d||document.querySelector('.sg-cl'))return;
+      var el=document.querySelector('.co-client-logged');
+      if(!el){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){if(/авторизовались как/i.test(n.nodeValue)){el=n.parentElement;break}}}
+      if(!el)return;var box=el.closest('.co-client-info')||el.parentElement,txt=box.textContent.replace(/\s+/g,'');
+      var p=d.getAttribute('data-p')||'',e=d.getAttribute('data-e')||'',h='';
+      if(p&&txt.indexOf(p.replace(/\s+/g,''))<0)h+='<span><i>Телефон</i>'+esc(p)+'</span>';
+      if(e&&txt.indexOf(e)<0)h+='<span><i>Email</i>'+esc(e)+'</span>';
+      if(!h)return;el.classList.add('sg-cl-who');el.insertAdjacentHTML('afterend','<div class="sg-cl">'+h+'</div>')}
+    document.addEventListener('DOMContentLoaded',function(){run();setInterval(run,1500)});
+  })();
+  </script>
   <script>
   /* чёткие миниатюры в корзине оформления */
   document.addEventListener('DOMContentLoaded',function(){[].forEach.call(document.querySelectorAll('.co-basket_item-image img'),function(i){if(/\/thumb_/.test(i.src))i.src=i.src.replace('/thumb_','/medium_')})});

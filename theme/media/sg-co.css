@@ -380,3 +380,9 @@ a:not([class]):focus,.picker-input--active:not([class]),a:not([class]):hover,.li
 .sg-dol__steps li.is-now span{color:var(--ink)}
 .sg-dol__steps li b{font-weight:500;color:var(--ink);font-size:13px;white-space:nowrap}
 .sg-dol__note{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* R7: кто оформляет заказ — имя, телефон, email */
+.sg-co .sg-cl{display:grid;gap:6px;margin:10px 0 18px;padding:14px 16px;background:var(--soft)}
+.sg-co .sg-cl span{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.sg-co .sg-cl i{font-style:normal;color:var(--muted);font-size:12.5px}
+.sg-co .sg-cl-who{margin-bottom:0!important}
