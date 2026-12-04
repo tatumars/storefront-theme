@@ -17,8 +17,9 @@
       {% if settings.telegram != blank %}<a href="{{ settings.telegram }}" target="_blank" rel="noopener">Telegram</a>{% endif %}
       {% if settings.vk != blank %}<a href="{{ settings.vk }}" target="_blank" rel="noopener">VK</a>{% endif %}
       {% if settings.tiktok != blank %}<a href="{{ settings.tiktok }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
-      {% if settings.instagram != blank %}<a href="{{ settings.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+      {% if settings.instagram != blank %}<a href="{{ settings.instagram }}" target="_blank" rel="noopener">Instagram*</a>{% endif %}
     </div>
   </div>
   <div class="ft-b"><span class="logo"></span><small>© {{ 'now' | date: '%Y' }} {{ account.title }}</small></div>
+  {% if settings.instagram != blank %}<p class="ft-note">* Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой в России.</p>{% endif %}
 </footer>

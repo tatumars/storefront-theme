@@ -1089,3 +1089,10 @@ html.no-scroll{overflow:hidden}
 /* горизонтальные ряды-«таблетки»: запас по высоте, чтобы прокручиваемый контейнер не срезал рамку при дробном пиксельном положении */
 .chips{padding-block:2px}
 @media (max-width:899px){.pg-nav{padding-block:2px}}
+/* R8: браузеры с прозрачной верхней панелью (Instagram, Safari 26) — страница не просвечивает над шапкой и открытым меню */
+.hdr::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:240px;background:inherit;pointer-events:none}
+.drawer::before,.search::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:240px;background:#fff;pointer-events:none}
+.scrim{top:-240px}
+/* R8: карточка товара — фото выше, голова не обрезается */
+@media (max-width:899px){.gal__track figure{height:min(80svh,150vw)}.gal__track figure img{object-position:50% 22%}}
+.ft-note{font-size:11px;line-height:1.4;opacity:.55;margin-top:14px;max-width:520px}
