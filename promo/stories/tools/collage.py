@@ -1,95 +1,91 @@
 #!/usr/bin/env python3
-"""Коллаж «Преимущества нового сайта» (v5): HTML → PNG через Playwright.
-Использование: python3 tools/collage.py <папка с кадрами сайта> <папка вывода>
-Кадры сайта — стоп-кадры из public/site/*.mp4 (см. README). Все подписи сверены с живым sohogirls.ru."""
+"""Коллаж «Новый сайт» (v6): три крупных экрана сайта в телефонах + 6 преимуществ крупным текстом.
+Использование: python3 tools/collage.py <папка вывода>
+Скриншоты берутся из public/shots-col (снимаются tools/collage-shots.js). Все подписи сверены с живым sohogirls.ru."""
 import sys, os, subprocess, json
 HERE = os.path.dirname(os.path.abspath(__file__))
-PUB = os.path.join(HERE, '..', 'public')
-SHOTS, OUT = sys.argv[1], sys.argv[2]
-os.makedirs(OUT, exist_ok=True)
-
-TILES = [  # (ключ, кадр, номер, заголовок, подпись, object-position)
-    ('looks', 'lookset', '01', 'Собери образ', '10 готовых образов. Весь образ — в корзину одной кнопкой', '50% 0%'),
-    ('video', 'fe', '02', 'Видео-обзор на главной', 'FLUFF со звуком — на весь экран', '50% 22%'),
-    ('lookbook', 'zp', '03', 'Лукбук', 'Съёмка раскрывается при прокрутке', '50% 35%'),
-    ('filters', 'filt', '04', 'Фильтры', 'Цвет, размер в наличии, цена', '50% 30%'),
-    ('colors', 'pdp', '05', 'Все цвета модели', 'В одно касание. И «живое фото»', '50% 88%'),
-    ('pay', 'pay', '06', 'Оплата частями', 'Долями и Сплитом: 4 платежа без переплат', '50% 18%'),
-    ('catalog', 'cat', '07', 'Удобный каталог', 'Сетка 1, 2 или 3 в ряд, SALE в меню, ♥ избранное', '50% 8%'),
-    ('bonus', 'bonus', '08', 'SOHO BONUS', '3–7% бонусами, ими можно оплатить до 30% покупки', '50% 40%'),
-]
-
-def font(name): return 'file://' + os.path.abspath(os.path.join(PUB, name))
-def shot(n): return 'file://' + os.path.abspath(os.path.join(SHOTS, n + '.jpg'))
+PUB = os.path.abspath(os.path.join(HERE, '..', 'public'))
+OUT = os.path.abspath(sys.argv[1]); os.makedirs(OUT, exist_ok=True)
+U = lambda p: 'file://' + os.path.join(PUB, p)
 LOGO = open(os.path.join(PUB, 'logo.svg')).read().replace('<path ', '<path fill="#fff" ')
 
+FEAT = [  # (заголовок, подпись)
+    ('Готовые образы', 'Весь образ — в корзину'),
+    ('Фильтры', 'Цвет, размер в наличии, цена'),
+    ('Все цвета модели', 'В одно касание'),
+    ('Оплата частями', 'Долями и Сплитом, без переплат'),
+    ('SOHO BONUS', 'До 7% бонусами с покупок'),
+    ('Избранное', '♥ на каждой карточке'),
+]
+
 CSS = '''
-@font-face{font-family:U;src:url(%s) format("woff2");font-weight:200 900;unicode-range:U+0400-045F}
-@font-face{font-family:U;src:url(%s) format("woff2");font-weight:200 900;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2199,U+2212}
-@font-face{font-family:I;src:url(%s) format("woff2");font-weight:300 600;unicode-range:U+0400-045F}
-@font-face{font-family:I;src:url(%s) format("woff2");font-weight:300 600;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2199,U+2212,U+2665}
+@font-face{font-family:U;src:url(%(u1)s) format("woff2");font-weight:200 900;unicode-range:U+0400-045F}
+@font-face{font-family:U;src:url(%(u2)s) format("woff2");font-weight:200 900;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:I;src:url(%(i1)s) format("woff2");font-weight:300 700;unicode-range:U+0400-045F}
+@font-face{font-family:I;src:url(%(i2)s) format("woff2");font-weight:300 700;unicode-range:U+0000-00FF,U+2000-206F,U+2665}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1080px;height:var(--h);background:#070707;color:#fff;font-family:I,sans-serif;overflow:hidden;position:relative}
-.bg{position:absolute;inset:-80px;background:url(%s) 50%% 25%%/cover;filter:blur(40px) grayscale(.4) brightness(.32);transform:scale(1.1)}
-.glow{position:absolute;inset:0;background:radial-gradient(80%% 45%% at 50%% 0%%,rgba(255,255,255,.12),transparent 70%%),radial-gradient(120%% 80%% at 50%% 50%%,transparent 55%%,rgba(0,0,0,.55))}
-.wrap{position:absolute;inset:0;padding:var(--pt) 54px 0}
-.top{display:flex;justify-content:space-between;align-items:center}
-.top svg{width:250px;height:auto;display:block}
-.url{font-family:U;font-size:22px;font-weight:500;letter-spacing:.02em;opacity:.9}
-.eye{font-family:U;font-size:19px;letter-spacing:.42em;text-transform:uppercase;opacity:.6;margin-top:var(--eyem)}
-h1{font-family:U;font-weight:700;font-size:var(--h1);line-height:.98;letter-spacing:-.02em;text-transform:uppercase;margin-top:12px}
-.grid{display:grid;gap:14px;margin-top:var(--gm)}
-.t{position:relative;border-radius:30px;overflow:hidden;background:linear-gradient(160deg,#1b1b1b,#0f0f0f);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.10),0 30px 60px -30px rgba(0,0,0,.8)}
-.t .ph{position:absolute;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 20px 40px -12px rgba(0,0,0,.7),0 0 0 1.5px rgba(255,255,255,.18)}
-.t .ph img{width:100%%;height:100%%;object-fit:cover;display:block}
-.t .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%%,rgba(255,255,255,.22) 45%%,transparent 60%%)}
-.t .tx{position:absolute}
-.n{font-family:U;font-size:15px;letter-spacing:.3em;opacity:.5}
-.tt{font-family:U;font-weight:600;line-height:1.02;letter-spacing:-.01em;text-transform:uppercase;margin-top:8px}
-.st{font-size:var(--st);line-height:1.32;opacity:.72;margin-top:8px}
-.foot{position:absolute;left:54px;right:54px;bottom:var(--fb);display:flex;justify-content:space-between;align-items:center}
-.cta{height:84px;padding:0 44px;border-radius:999px;background:#fff;color:#0b0b0b;display:flex;align-items:center;font-family:U;font-size:22px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
-.small{font-family:U;font-size:17px;letter-spacing:.3em;text-transform:uppercase;opacity:.55}
-.grain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%%25' height='100%%25' filter='url(%%23n)'/></svg>")}
-''' % (font('unbounded-cyrillic-wght-normal.woff2'), font('unbounded-latin-wght-normal.woff2'), font('inter-tight-cyrillic.woff2'), font('inter-tight-latin.woff2'), 'file://' + os.path.abspath(os.path.join(PUB, 'nc', 's109.jpg')))
+html,body{width:%(W)dpx;height:%(H)dpx;overflow:hidden;background:#0b0b0c;color:#fff;font-family:I,sans-serif}
+.bg{position:absolute;inset:0;background:url(%(bg)s) center 20%%/cover;filter:blur(40px) brightness(.38) saturate(.7);transform:scale(1.15)}
+.vg{position:absolute;inset:0;background:radial-gradient(120%% 80%% at 50%% 40%%,transparent 30%%,rgba(0,0,0,.75) 100%%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%%,transparent 60%%,rgba(0,0,0,.85))}
+.top{position:absolute;left:64px;right:64px;top:%(top)dpx;display:flex;justify-content:space-between;align-items:center}
+.top svg{height:36px;width:auto}
+.top span{font-size:28px;letter-spacing:.02em;font-weight:500;opacity:.9}
+h1{position:absolute;left:64px;right:64px;top:%(h1)dpx;font-family:U;font-weight:800;font-size:%(hs)dpx;line-height:.95;letter-spacing:-.01em;text-transform:uppercase}
+h1 small{display:block;font-family:I;font-weight:400;font-size:%(ss)dpx;letter-spacing:.01em;text-transform:none;color:rgba(255,255,255,.72);margin-top:18px;line-height:1.2}
+.ph{position:absolute;border-radius:%(r)dpx;padding:%(bz)dpx;background:linear-gradient(145deg,#2a2a2d,#0c0c0d);box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 50px 90px -20px rgba(0,0,0,.85),0 20px 40px rgba(0,0,0,.4)}
+.ph img{display:block;width:100%%;border-radius:%(ri)dpx}
+.ph.c{z-index:3}
+.ph.l,.ph.r{z-index:2;filter:brightness(.92)}
+.ftr{position:absolute;left:64px;right:64px;top:%(ft)dpx;display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+.f{display:grid;grid-template-columns:54px 1fr;align-items:baseline;padding:%(fp)dpx 0;border-top:1px solid rgba(255,255,255,.18)}
+.f i{font-style:normal;font-family:U;font-size:22px;font-weight:600;color:rgba(255,255,255,.5)}
+.f b{display:block;font-size:%(fb)dpx;font-weight:600;line-height:1.15;letter-spacing:-.005em}
+.f span{display:block;font-size:%(fs)dpx;color:rgba(255,255,255,.66);margin-top:6px;line-height:1.25}
+.cta{position:absolute;left:50%%;transform:translateX(-50%%);top:%(cta)dpx;background:#fff;color:#0b0b0c;font-weight:600;font-size:30px;letter-spacing:.02em;padding:26px 52px;border-radius:999px;white-space:nowrap}
+'''
 
-def tile_feed(t, big=False):
-    k, img, n, title, sub, pos = t
-    if big:  # высокая плитка: экран крупно, текст снизу
-        ph = f'<div class="ph" style="left:26px;right:26px;top:26px;bottom:196px"><img src="{shot(img)}" style="object-position:{pos}"></div>'
-        tx = f'<div class="tx" style="left:28px;right:24px;bottom:26px"><div class="n">{n}</div><div class="tt" style="font-size:30px">{title}</div><div class="st">{sub}</div></div>'
-    else:
-        ph = f'<div class="ph" style="left:20px;right:20px;top:20px;height:150px"><img src="{shot(img)}" style="object-position:{pos}"></div>'
-        tx = f'<div class="tx" style="left:22px;right:18px;top:186px"><div class="n">{n}</div><div class="tt" style="font-size:21px">{title}</div><div class="st">{sub}</div></div>'
-    return f'<div class="t" style="grid-area:{k}">{ph}{tx}</div>'
+def phone(cls, img, x, y, w, rot):
+    return f'<div class="ph {cls}" style="left:{x}px;top:{y}px;width:{w}px;transform:rotate({rot}deg)"><img src="{U("shots-col/" + img + ".png")}"></div>'
 
-def tile_story(t):
-    k, img, n, title, sub, pos = t
-    ph = f'<div class="ph" style="right:22px;top:22px;bottom:22px;width:190px;transform:rotate(3deg)"><img src="{shot(img)}" style="object-position:{pos}"></div>'
-    tx = f'<div class="tx" style="left:26px;right:226px;top:28px"><div class="n">{n}</div><div class="tt" style="font-size:25px">{title}</div><div class="st">{sub}</div></div>'
-    return f'<div class="t" style="grid-area:{k}">{ph}{tx}</div>'
+def page(W, H, L):
+    css = CSS % dict(u1=U('unbounded-cyrillic-wght-normal.woff2'), u2=U('unbounded-latin-wght-normal.woff2'),
+                     i1=U('inter-tight-cyrillic.woff2'), i2=U('inter-tight-latin.woff2'), bg=U('nc/s12.jpg'),
+                     W=W, H=H, **dict({'cta': 0}, **L))
+    cw, sw = L['cw'], L['sw']
+    cx = (W - cw) // 2
+    phones = (phone('l', 'looks', cx - sw + L['ov'], L['py'] + L['sy'], sw, -7) +
+              phone('r', 'pdp2', cx + cw - L['ov'], L['py'] + L['sy'], sw, 7) +
+              phone('c', 'home', cx, L['py'], cw, 0))
+    feats = ''.join(f'<div class="f"><i>{i+1:02d}</i><div><b>{t}</b><span>{s}</span></div></div>' for i, (t, s) in enumerate(FEAT))
+    cta = '<div class="cta">Ссылка в шапке профиля</div>' if L.get('cta') else ''
+    return f'''<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body>
+<div class="bg"></div><div class="vg"></div>
+<div class="top">{LOGO}<span>sohogirls.ru</span></div>
+<h1>Новый сайт<small>{L['sub']}</small></h1>
+{phones}
+<div class="ftr">{feats}</div>{cta}
+</body></html>'''
 
-def page(h, vars_, grid_css, tiles_html, foot):
-    return f'''<!doctype html><html><head><meta charset="utf-8"><style>{CSS}
-body{{--h:{h}px;{vars_}}}.grid{{{grid_css}}}</style></head><body><div class="bg"></div><div class="glow"></div>
-<div class="wrap"><div class="top">{LOGO}<div class="url">sohogirls.ru</div></div>
-<div class="eye">Что умеет</div><h1>Новый сайт</h1>
-<div class="grid">{tiles_html}</div></div>{foot}<div class="grain"></div></body></html>'''
+# телефон: экран 390×844 → высота = ширина·844/390 + рамка
+LAYOUTS = {
+    'collage-feed-1080x1350': (1080, 1350, dict(top=56, h1=124, hs=88, ss=30, sub='Всё, что стало удобнее', py=286, cw=396, sw=330, sy=40, ov=66,
+                                                r=50, bz=10, ri=40, ft=990, fp=15, fb=30, fs=23)),
+    'collage-story-1080x1920': (1080, 1920, dict(top=110, h1=210, hs=100, ss=36, sub='Всё, что стало удобнее', py=440, cw=484, sw=350, sy=60, ov=112,
+                                                 r=58, bz=11, ri=47, ft=1300, fp=24, fb=36, fs=25, cta=1738)),
+}
 
-feed_grid = 'grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,322px);grid-template-areas:"looks video lookbook" "looks filters colors" "pay catalog bonus"'
-feed = page(1350, '--pt:54px;--eyem:44px;--h1:76px;--gm:36px;--st:15px;--fb:40px', feed_grid,
-            ''.join(tile_feed(t, big=(t[0] == 'looks')) for t in TILES),
-            '')
-story_grid = 'grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,296px);grid-template-areas:"looks video" "lookbook filters" "colors pay" "catalog bonus"'
-story = page(1920, '--pt:150px;--eyem:70px;--h1:104px;--gm:48px;--st:16px;--fb:110px', story_grid,
-             ''.join(tile_story(t) for t in TILES),
-             '<div class="foot"><div class="small">Новый сайт уже открыт</div><div class="cta">Ссылка в шапке профиля</div></div>')
-for name, html, h in (('collage-feed-1080x1350', feed, 1350), ('collage-story-1080x1920', story, 1920)):
-    hp = os.path.join(OUT, name + '.html'); open(hp, 'w').write(html)
-    js = f'''const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:1080,height:{h}}},deviceScaleFactor:2}});
-await p.goto('file://{os.path.abspath(hp)}');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(600);
-await p.screenshot({{path:'{os.path.join(OUT, name + '@2x.png')}'}});await b.close()}})()'''
-    subprocess.run(['node', '-e', js], check=True)
-    subprocess.run(['python3', '-c', f"from PIL import Image;im=Image.open('{os.path.join(OUT, name + '@2x.png')}');im.resize((1080,{h}),Image.LANCZOS).save('{os.path.join(OUT, name + '.png')}')"], check=True)
-    os.remove(os.path.join(OUT, name + '@2x.png')); os.remove(hp)
-    print('ok', name)
+js = []
+for name, (W, H, L) in LAYOUTS.items():
+    html = os.path.join(OUT, name + '.html')
+    open(html, 'w').write(page(W, H, L))
+    js.append([html, os.path.join(OUT, name + '.png'), W, H])
+runner = os.path.join(OUT, '_render.js')
+open(runner, 'w').write('''const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
+for (const [h, o, w, ht] of %s) { const p = await b.newPage({ viewport: { width: w, height: ht }, deviceScaleFactor: 1 });
+await p.goto('file://' + h); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
+await p.screenshot({ path: o }); await p.close(); console.log(o); }
+await b.close(); })();''' % json.dumps(js))
+subprocess.run(['node', runner], check=True, cwd=os.path.join(HERE, '..'))
+for f in os.listdir(OUT):
+    if f.endswith('.html') or f == '_render.js': os.remove(os.path.join(OUT, f))
