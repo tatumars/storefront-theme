@@ -21,7 +21,7 @@ card = lambda lvl, cls, pct, num: f'''<figure class="lc lc--{cls}"><div class="l
 
 slides = [
  slide(1, 'dark cover', f'''<img class="cov-bg" src="{M}sg_feature.jpg">
-   <div class="cov-tx"><p class="eye">sohogirls.ru · Winter 26</p><h1>Новый<br>сайт</h1><p class="bd">Быстрее, красивее и удобнее —<br>особенно с телефона.</p><p class="swipe">Листай, что нового →</p></div>
+   <div class="cov-tx"><p class="eye">sohogirls.ru · Winter 26/27</p><h1>Новый<br>сайт</h1><p class="bd">Быстрее, красивее и удобнее —<br>особенно с телефона.</p><p class="swipe">Листай, что нового →</p></div>
    {phone(S+'m-home-top.png', 400, "position:absolute;right:40px;top:200px;rotate:5deg")}'''),
  slide(2, 'light', text('01', 'Сделан<br>для телефона', 'Крупные фото, понятное меню и быстрая загрузка. Весь каталог — в одно касание, новинки всегда первыми.', ['Весь каталог', 'NEW · 48 новинок', 'Поиск с подсказками'])
    + f'<div class="pair">{phone(S+"m-home-top.png", 380)}{phone(S+"m-menu.png", 380, "margin-top:90px")}</div>'),
@@ -29,7 +29,7 @@ slides = [
    + f'<div class="pair">{phone(S+"m-v-fe.png", 400)}<div class="vid"><img src="{M}sg_feature.jpg"><span class="play">▶&nbsp; Смотреть обзор</span></div></div>'),
  slide(4, 'soft', text('03', 'Собери образ', '10 готовых образов: модель без фона, все вещи образа — сразу в корзину.')
    + '<div class="cuts">' + ''.join(f'<img src="{M}{c}.webp" class="c{i}">' for i, c in enumerate(cuts)) + '</div>'),
- slide(5, 'light', text('04', 'Lookbook<br>Winter 26', 'Съёмка раскрывается на весь экран прямо во время прокрутки.')
+ slide(5, 'light', text('04', 'Lookbook<br>Winter 26/27', 'Съёмка раскрывается на весь экран прямо во время прокрутки.')
    + f'<div class="pair">{phone(S+"m-v-lookbook2.png", 380)}{phone(S+"m-v-lookbook3.png", 380, "margin-top:90px")}</div>'),
  slide(6, 'soft', text('05', 'Оплата<br>частями', 'Долями и Яндекс Сплит прямо в карточке товара: сразу видно график — 4 платежа без переплат. То же — при оформлении заказа.')
    + f'<div class="pay">{phone(S+"m-pdp-top.png", 380)}<img class="pay4" src="{S}m-pay4.png"></div>'),
