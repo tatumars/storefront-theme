@@ -98,7 +98,7 @@ export const Features: React.FC = () => (
     {/* 03. Готовые образы (лукбук) — на весь экран */}
     <Seg name="Lookbook" a={24} b={30}>
       <AbsoluteFill style={{ transform: `scale(1.04)` }}>
-        <Screen src="zp" parts={[[2.2, 7.0, 1]]} fit={len(24, 30)} />
+        <Screen src="zp" parts={[[1.4, 4.0, 1]]} fit={len(24, 30)} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.6) 17%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 72%, rgba(0,0,0,.35) 100%)" }} />
       <Head eyebrow="03 · Коллекция" lines={["Готовые", "образы"]} d={len(24, 30)} />
