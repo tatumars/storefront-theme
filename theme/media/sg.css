@@ -1145,17 +1145,32 @@ html.no-scroll{overflow:hidden}
 .sg-size .szm__t td:first-child{font-weight:400}
 /* «Дополнить образ» и «Похожие товары» */
 .sec__eye{color:var(--muted);margin:0 0 8px!important}
-.look .sec__h{flex-wrap:wrap}
-.look__sum{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:baseline;gap:10px;margin:0}
-.look__sum b{font-size:15px;letter-spacing:0;color:var(--ink);font-weight:600;text-transform:none}
-.look__in{padding:0 var(--pad)}
-.look__grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.look__hero{position:relative;margin:0;overflow:hidden;background:var(--soft);aspect-ratio:3/4}
-.look__hero img{width:100%;height:100%;object-fit:cover;display:block}
-.look__hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 20px 18px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.45));font-size:13px;letter-spacing:.04em;text-transform:uppercase;display:flex;flex-direction:column;gap:6px}
-.look__hero figcaption .u{color:rgba(255,255,255,.75);margin:0;font-size:10px}
-@media (max-width:899px){.look__hero{display:none}}
-@media (min-width:900px){.look__in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px;align-items:start}.look__hero{position:sticky;top:calc(var(--hdr) + 16px)}.look__grid{grid-template-columns:repeat(3,1fr)}.look__grid:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}}
+.look__in{padding:0 var(--pad);display:grid;gap:28px}
+.look__row{display:grid;grid-template-columns:1fr 1fr;gap:28px 16px}
+.look__it{position:relative;min-width:0}
+.look__it+.look__it::before{content:"+";position:absolute;left:-16px;width:16px;top:calc(50% - 40px);text-align:center;font-size:18px;font-weight:300;color:var(--ink);line-height:1}
+.look__row>.look__it:nth-child(odd)::before{display:none}
+.look__badge{position:absolute;z-index:2;left:10px;top:10px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;background:var(--ink);color:#fff;padding:5px 8px;pointer-events:none}
+.look__it.is-cur .card__tag{display:none}
+.look__total{border-top:1px solid var(--ink);padding-top:16px;align-self:start}
+.look__total .u{color:var(--muted);margin:0 0 12px}
+.look__total ol{list-style:none;margin:0;padding:0}
+.look__total li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.35}
+.look__total li span,.look__total li a{min-width:0}
+.look__total li b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.look__sum{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.look__sum b{font-size:20px;letter-spacing:0;font-weight:600;font-variant-numeric:tabular-nums}
+@media (min-width:900px){
+  .look__in{display:flex;gap:56px;align-items:flex-start}
+  .look__row{grid-template-columns:repeat(var(--n,3),clamp(220px,21vw,330px));gap:28px 40px}
+  .look__it+.look__it::before{left:-40px;width:40px;font-size:24px}
+  .look__row>.look__it:nth-child(odd)::before{display:block}
+  .look__row>.look__it:nth-child(3n+1)::before{display:none}
+  .look__total{width:340px;flex:none}
+  .look__total{position:sticky;top:calc(var(--hdr) + 24px)}
+}
 .look+.sec--sim{padding-top:0}
 .pf-comp__g+.pf-comp__g{margin-top:16px}
 .pf-comp__n{font-size:12px;color:var(--ink);font-weight:600;margin:0 0 10px!important}
+/* плавное раскрытие аккордеона */
+.acc details.is-closing summary::after{transform:none}

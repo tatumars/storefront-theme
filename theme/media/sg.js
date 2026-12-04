@@ -603,3 +603,23 @@ if(fBtn&&CJ){
 }
 
 })();
+/* плавное раскрытие/закрытие аккордеона (Описание, Состав и уход, …) */
+(function(){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click',function(e){
+    var s=e.target.closest&&e.target.closest('.acc summary');if(!s||rm)return;
+    var d=s.parentNode,b=d.querySelector(':scope > .body');if(!b||!b.animate)return;
+    e.preventDefault();if(d._a)return;
+    var E='cubic-bezier(.22,.8,.24,1)';b.style.overflow='hidden';
+    function done(){b.style.overflow='';b.style.height='';d._a=null}
+    if(!d.open){
+      d.open=true;var h=b.scrollHeight;
+      d._a=b.animate([{height:'0px',opacity:0,transform:'translateY(-4px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:Math.min(560,260+h*.4),easing:E});
+      d._a.onfinish=done;d._a.oncancel=done;
+    }else{
+      var h2=b.scrollHeight;d.classList.add('is-closing');
+      d._a=b.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(420,200+h2*.3),easing:E});
+      d._a.onfinish=function(){d.open=false;d.classList.remove('is-closing');done()};d._a.oncancel=function(){d.classList.remove('is-closing');done()};
+    }
+  });
+})();

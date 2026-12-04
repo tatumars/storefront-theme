@@ -69,17 +69,27 @@
 
 {% comment %} «Дополнить образ» — сопутствующие товары из админки; «Похожие товары» — похожие из админки + добор из новинок {% endcomment %}
 {% assign rel = product.related_products %}{% assign sim = product.similar_products %}
-{% assign cur_id = product.id %}{% assign cur_title = product.title %}{% assign look_sum = product.price %}
+{% assign cur_id = product.id %}{% assign cur_title = product.title %}{% assign cur_price = product.price %}{% assign look_sum = product.price %}
 {% if product.images.size > 1 %}{% assign look_im = product.images[1] %}{% else %}{% assign look_im = product.images[0] %}{% endif %}
 {% capture excl %},{{ product.id }},{% endcapture %}
 {% if rel.size > 0 %}
 {% for p in rel limit: 6 %}{% assign look_sum = look_sum | plus: p.price %}{% capture excl %}{{ excl }}{{ p.id }},{% endcapture %}{% endfor %}
 {% assign look_n = rel.size | plus: 1 %}{% if look_n > 7 %}{% assign look_n = 7 %}{% endif %}
 <section class="sec look">
-  <div class="sec__h"><div><p class="u sec__eye">Complete the look</p><h2>Дополнить образ</h2></div><p class="look__sum">Весь образ · {{ look_n }} {% if look_n < 5 %}вещи{% else %}вещей{% endif %}<b>{% include 'sg-money', amount: look_sum %}</b></p></div>
-  <div class="look__in">
-    {% if look_im %}<figure class="look__hero">{% include 'sg-img', im: look_im, w1: 900, w2: 1400, sizes: '(min-width:900px) 40vw, 100vw', alt: cur_title, eager: false %}<figcaption><span class="u">В образе</span>{{ cur_title }}</figcaption></figure>{% endif %}
-    <div class="look__grid">{% for product in rel limit: 6 %}{% include 'sg-card' %}{% endfor %}</div>
+  <div class="sec__h"><div><p class="u sec__eye">Complete the look</p><h2>Дополнить образ</h2></div></div>
+  {% assign look_c = look_n %}{% if look_c > 3 %}{% assign look_c = 3 %}{% endif %}<div class="look__in" style="--n:{{ look_c }}">
+    <div class="look__row">
+      <div class="look__it is-cur"><span class="look__badge">Вы смотрите</span>{% include 'sg-card' %}</div>
+      {% for product in rel limit: 6 %}<div class="look__it">{% include 'sg-card' %}</div>{% endfor %}
+    </div>
+    <aside class="look__total">
+      <p class="u">Весь образ · {{ look_n }} {% if look_n < 5 %}вещи{% else %}вещей{% endif %}</p>
+      <ol>
+        <li><span>{{ cur_title }}</span><b>{% include 'sg-money', amount: cur_price %}</b></li>
+        {% for p in rel limit: 6 %}<li><a href="{{ p.url }}">{{ p.title }}</a><b>{% include 'sg-money', amount: p.price %}</b></li>{% endfor %}
+      </ol>
+      <p class="look__sum"><span>Итого</span><b>{% include 'sg-money', amount: look_sum %}</b></p>
+    </aside>
   </div>
 </section>
 {% endif %}
