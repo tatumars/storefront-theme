@@ -9,7 +9,7 @@
 {% unless hero %}{% assign hero = newc.products.first %}{% endunless %}
 {% assign sg_hl = settings.sg_hero_link | strip %}{% if sg_hl == blank %}{% assign sg_hl = newc.url %}{% endif %}{% if sg_hl == blank %}{% assign sg_hl = '/collection/new-collection' %}{% endif %}
 {% assign sg_hb = settings.sg_hero_button | strip %}{% if sg_hb == blank %}{% assign sg_hb = 'Смотреть коллекцию' %}{% endif %}
-{% assign sg_hlab = settings.sg_hero_label | strip %}{% if sg_hlab == blank %}{% assign sg_hlab = 'Winter 26 · Новая коллекция' %}{% endif %}
+{% assign sg_hlab = settings.sg_hero_label | strip %}{% if sg_hlab == blank %}{% assign sg_hlab = 'Winter 26/27 · Новая коллекция' %}{% endif %}
 {% assign sg_hd = 'sg_hero_desktop.jpg' | asset_url_if_exists %}{% assign sg_hm = 'sg_hero_mobile.jpg' | asset_url_if_exists %}
 {% if sg_hd == blank and sg_hm != blank %}{% assign sg_hd = sg_hm %}{% endif %}{% if sg_hm == blank and sg_hd != blank %}{% assign sg_hm = sg_hd %}{% endif %}
 
@@ -39,7 +39,7 @@
 {% assign fw = feat.title | split: ' ' %}{% assign fkey = feat.title | remove: fw.last | strip | append: ' ' %}{% assign fname = fw[1] | default: feat.title %}
 {% assign sg_fv = 'sg_feature.mp4' | asset_url_if_exists %}{% assign sg_fpo = 'sg_feature.jpg' | asset_url_if_exists %}
 {% assign sg_ft = settings.sg_feat_points | strip %}{% if sg_ft == blank %}{% assign sg_ft = 'Эко-пух — тепло до −30 °C|Съёмный капюшон и пояс|Объёмный силуэт, горизонтальная стёжка' %}{% endif %}
-{% assign sg_fl = settings.sg_feat_label | strip %}{% if sg_fl == blank %}{% assign sg_fl = 'Winter 26 · Пуховик сезона' %}{% endif %}
+{% assign sg_fl = settings.sg_feat_label | strip %}{% if sg_fl == blank %}{% assign sg_fl = 'Winter 26/27 · Пуховик сезона' %}{% endif %}
 {% assign sg_hq = false %}{% if settings.sg_feat_hq != 'off' and feat.title contains 'FLUFF' %}{% assign sg_hq = true %}{% endif %}{% assign sg_fhv = '' %}{% if sg_hq %}{% assign sg_fhv = 'sg_feature_hevc.mp4' | asset_url_if_exists %}{% endif %}{% assign sg_ftone = settings.sg_feat_tone | default: 'dark' %}
 <section class="fe{% if sg_ftone != 'light' and sg_fv != blank %} fe--amb{% endif %}" id="fe">
   <div class="fe__media">
@@ -81,18 +81,18 @@
   <button class="rail-nav next" aria-label="Вперёд">→</button></div>
 </section>
 
-<section class="band" aria-hidden="true"><div id="band">{% for i in (1..6) %}SOHOGIRLS <em>Winter 26</em> {% endfor %}</div></section>
+<section class="band" aria-hidden="true"><div id="band">{% for i in (1..6) %}SOHOGIRLS <em>Winter 26/27</em> {% endfor %}</div></section>
 
 {% comment %} Lookbook: «зум сквозь коллаж» при прокрутке. Свои фото: файлы sg_lookbook_1.jpg … sg_lookbook_7.jpg в «Файлы темы» (1 — центральное), иначе фото из новой коллекции. {% endcomment %}
-<section class="zp" id="zp" aria-label="Lookbook Winter 26"><div class="zp__pin">
+<section class="zp" id="zp" aria-label="Lookbook Winter 26/27"><div class="zp__pin">
   {% assign zi = 0 %}{% for p in newc.products %}{% if zi < 7 and p.first_image and p.id != hero.id %}{% assign zi = zi | plus: 1 %}{% if zi == 1 %}{% assign zp1 = p %}{% endif %}{% capture zf %}sg_lookbook_{{ zi }}.jpg{% endcapture %}{% assign zc = zf | asset_url_if_exists %}
   <div class="zp__l zp__l--{{ zi }}"><a class="zp__im" href="{{ p.url }}" tabindex="-1">{% if zc != blank %}<img src="{% if zi == 1 %}{{ zc | image_url: 1400 }}{% else %}{{ zc | image_url: 900 }}{% endif %}" data-fb="{{ zc }}" alt="" loading="lazy" decoding="async">{% else %}<img src="{% if zi == 1 %}{{ p.first_image.original_url | image_url: 1400 }}{% else %}{{ p.first_image.original_url | image_url: 900 }}{% endif %}" data-fb="{{ p.first_image.large_url }}" alt="{{ p.title | escape }}" loading="lazy" decoding="async">{% endif %}</a></div>
   {% endif %}{% endfor %}
   {% if zp1 %}<a class="zp__side" href="{{ zp1.url }}"><span class="u">На фото</span><b>{{ zp1.title }}</b><span>{% include 'sg-money', amount: zp1.price %}</span><em>Смотреть товар →</em></a>{% endif %}
-  <div class="zp__top"><p class="u">Lookbook</p><p class="u">Winter 26</p></div>
+  <div class="zp__top"><p class="u">Lookbook</p><p class="u">Winter 26/27</p></div>
   <div class="zp__hint" aria-hidden="true">Листайте <i></i></div>
   <div class="zp__fin">
-    <p class="u">Winter 26</p>
+    <p class="u">Winter 26/27</p>
     <h2><span>Look</span><span>book</span></h2>
     {% assign sg_zt = settings.sg_zp_text | strip %}{% if sg_zt == blank %}{% assign sg_zt = 'Тёплые фактуры, спокойные оттенки и вещи, которые сочетаются между собой.' %}{% endif %}<p class="zp__d">{{ sg_zt }}</p>
     <a class="btn btn--dark" href="{{ newc.url }}">Смотреть коллекцию</a>

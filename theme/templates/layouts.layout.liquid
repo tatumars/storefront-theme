@@ -40,7 +40,7 @@
 {% if template contains 'product' %}{% assign body_class = 'is-product' %}{% endif %}
 <body class="{{ body_class }} tpl-{{ template | replace: '.', '_' }}">
 
-  {% assign sg_b1 = settings.sg_bar_1 %}{% if sg_b1 == blank %}{% assign sg_b1 = 'Новая коллекция Winter 26' %}{% endif %}
+  {% assign sg_b1 = settings.sg_bar_1 %}{% if sg_b1 == blank %}{% assign sg_b1 = 'Новая коллекция Winter 26/27' %}{% endif %}
   {% assign sg_b2 = settings.sg_bar_2 %}{% if sg_b2 == blank %}{% assign sg_b2 = 'Оплата частями — Долями и Сплитом' %}{% endif %}
   {% assign sg_b3 = settings.sg_bar_3 %}{% if sg_b3 == blank %}{% assign sg_b3 = 'Доставка по всей России' %}{% endif %}
   <div class="bar" id="bar">{% if sg_b1 != '-' %}<p class="bar__msg is-on">{{ sg_b1 }}</p>{% endif %}{% if sg_b2 != '-' %}<p class="bar__msg">{{ sg_b2 }}</p>{% endif %}{% if sg_b3 != '-' %}<p class="bar__msg">{{ sg_b3 }}</p>{% endif %}</div>
