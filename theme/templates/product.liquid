@@ -1,3 +1,5 @@
+{% comment %} доп. поля товара из админки (Размерная сетка, Состав, Уход) — вёрстка из редактора чистится в CSS (.pf) {% endcomment %}
+{% assign f_size = product.fields['Razmernaya_setka'].value | replace: '&nbsp;', ' ' | replace: '<p> </p>', '' | replace: '<p></p>', '' | strip %}{% assign f_comp = product.fields['Sostav'].value | replace: '&nbsp;', ' ' | replace: '<p> </p>', '' | replace: '<p></p>', '' | strip %}{% assign f_care = product.fields['Uhod'].value | replace: '&nbsp;', ' ' | replace: '<p> </p>', '' | replace: '<p></p>', '' | strip %}
 <script type="application/json" id="pjson">{{ product | json }}</script>
 {% assign one = false %}{% if product.variants.size == 1 %}{% assign one = true %}{% endif %}
 <div class="pdp" id="pdp" data-id="{{ product.id }}" data-p="{{ product.price | ceil }}" data-o="{{ product.old_price | ceil }}">
@@ -53,6 +55,9 @@
 
     <div class="acc">
       {% if product.description != blank %}<details open><summary>Описание</summary><div class="body rte">{{ product.description }}</div></details>{% endif %}
+      {% if f_size != blank %}<details open><summary>Размерная сетка</summary><div class="body rte pf">{{ f_size }}</div></details>{% endif %}
+      {% if f_comp != blank %}<details><summary>Состав</summary><div class="body rte pf">{{ f_comp }}</div></details>{% endif %}
+      {% if f_care != blank %}<details><summary>Уход</summary><div class="body rte pf">{{ f_care }}</div></details>{% endif %}
       {% if product.properties.size > 0 %}
       <details><summary>Характеристики</summary><div class="body">
         {% for property in product.properties %}{% assign vals = '' %}{% for ch in property.characteristics %}{% assign vals = vals | append: ch.title %}{% unless forloop.last %}{% assign vals = vals | append: ', ' %}{% endunless %}{% endfor %}{% if vals != '' and property.title != 'размер' %}<div><span style="color:var(--muted)">{{ property.title }}:</span> {{ vals }}</div>{% endif %}{% endfor %}
@@ -80,6 +85,7 @@
 
 {% assign sg_sp = settings.sg_size_page | strip %}{% assign sg_spc = '' %}{% if sg_sp != blank %}{% assign sg_spc = pages[sg_sp].content %}{% endif %}
 <template id="sizeTpl">
+  {% if f_size != blank %}<div class="sg-size sg-size--own"><h5>Замеры этой модели</h5><div class="pf">{{ f_size }}</div></div>{% endif %}
   {% if sg_spc != blank %}<div class="rte">{{ sg_spc }}</div>{% else %}
   <div class="sg-size">
     <p class="sg-size__lead">Общая таблица соответствия российских размеров. Замеры конкретной вещи указаны в её описании.</p>

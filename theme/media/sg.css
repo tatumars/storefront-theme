@@ -1096,3 +1096,17 @@ html.no-scroll{overflow:hidden}
 /* R8: карточка товара — фото выше, голова не обрезается */
 @media (max-width:899px){.gal__track figure{height:min(80svh,150vw)}.gal__track figure img{object-position:50% 22%}}
 .ft-note{font-size:11px;line-height:1.4;opacity:.55;margin-top:14px;max-width:520px}
+/* R8: доп. поля товара (Размерная сетка / Состав / Уход) — вёрстка из визуального редактора приводится к стилю сайта */
+.pf{overflow-x:auto}
+.pf p{margin:0 0 4px!important;text-align:left!important}
+.pf span{font:inherit!important}
+.pf table{width:100%!important;height:auto!important;border-collapse:collapse!important;border:0!important;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pf td,.pf th{width:auto!important;height:auto!important;border:0!important;border-bottom:1px solid var(--line)!important;padding:11px 8px 11px 0!important;text-align:left!important;vertical-align:top;line-height:1.35}
+.pf tr{height:auto!important}
+.pf table{margin:0 0 4px!important}
+.pf p:empty{display:none}
+.pf td p,.pf th p{margin:0!important}
+.pf tr:first-child td,.pf th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom-color:var(--ink)!important}
+.pf tr:not(:first-child) td:first-child{font-weight:600}
+.sg-size--own{padding-bottom:0}
+.sg-size--own h5{margin-bottom:6px}
