@@ -55,9 +55,7 @@
 
     <div class="acc">
       {% if product.description != blank %}<details open><summary>Описание</summary><div class="body rte">{{ product.description }}</div></details>{% endif %}
-      {% if f_size != blank %}<details open><summary>Размерная сетка</summary><div class="body rte pf">{{ f_size }}</div></details>{% endif %}
-      {% if f_comp != blank %}<details><summary>Состав</summary><div class="body rte pf">{{ f_comp }}</div></details>{% endif %}
-      {% if f_care != blank %}<details><summary>Уход</summary><div class="body rte pf">{{ f_care }}</div></details>{% endif %}
+      {% if f_comp != blank or f_care != blank %}<details><summary>Состав и уход</summary><div class="body rte pf-cc">{% if f_comp != blank %}<div class="pf-comp"><p class="pf-cc__h">Состав</p><div class="pf-comp__raw">{{ f_comp }}</div></div>{% endif %}{% if f_care != blank %}<div class="pf-care"><p class="pf-cc__h">Уход</p><div class="pf-care__raw">{{ f_care }}</div></div>{% endif %}</div></details>{% endif %}
       {% if product.properties.size > 0 %}
       <details><summary>Характеристики</summary><div class="body">
         {% for property in product.properties %}{% assign vals = '' %}{% for ch in property.characteristics %}{% assign vals = vals | append: ch.title %}{% unless forloop.last %}{% assign vals = vals | append: ', ' %}{% endunless %}{% endfor %}{% if vals != '' and property.title != 'размер' %}<div><span style="color:var(--muted)">{{ property.title }}:</span> {{ vals }}</div>{% endif %}{% endfor %}
@@ -69,23 +67,36 @@
   </div>
 </div>
 
-{% assign rel = product.related_products %}
-{% if rel.size == 0 %}{% assign rel = product.similar_products %}{% endif %}
-<section class="sec"><div class="sec__h"><h2>Дополнить образ</h2></div>
+{% comment %} «Дополнить образ» — сопутствующие товары из админки; «Похожие товары» — похожие из админки + добор из новинок {% endcomment %}
+{% assign rel = product.related_products %}{% assign sim = product.similar_products %}
+{% assign cur_id = product.id %}{% assign cur_title = product.title %}{% assign look_sum = product.price %}
+{% if product.images.size > 1 %}{% assign look_im = product.images[1] %}{% else %}{% assign look_im = product.images[0] %}{% endif %}
+{% capture excl %},{{ product.id }},{% endcapture %}
+{% if rel.size > 0 %}
+{% for p in rel limit: 6 %}{% assign look_sum = look_sum | plus: p.price %}{% capture excl %}{{ excl }}{{ p.id }},{% endcapture %}{% endfor %}
+{% assign look_n = rel.size | plus: 1 %}{% if look_n > 7 %}{% assign look_n = 7 %}{% endif %}
+<section class="sec look">
+  <div class="sec__h"><div><p class="u sec__eye">Complete the look</p><h2>Дополнить образ</h2></div><p class="look__sum">Весь образ · {{ look_n }} {% if look_n < 5 %}вещи{% else %}вещей{% endif %}<b>{% include 'sg-money', amount: look_sum %}</b></p></div>
+  <div class="look__in">
+    {% if look_im %}<figure class="look__hero">{% include 'sg-img', im: look_im, w1: 900, w2: 1400, sizes: '(min-width:900px) 40vw, 100vw', alt: cur_title, eager: false %}<figcaption><span class="u">В образе</span>{{ cur_title }}</figcaption></figure>{% endif %}
+    <div class="look__grid">{% for product in rel limit: 6 %}{% include 'sg-card' %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+<section class="sec sec--sim">
+  <div class="sec__h"><div><p class="u sec__eye">You may also like</p><h2>Похожие товары</h2></div><a class="link" href="/collection/all">Весь каталог</a></div>
+  <div class="rail-wrap"><button class="rail-nav prev" aria-label="Назад">←</button>
   <div class="rail">
     {% assign shown = 0 %}
-    {% if rel.size > 0 %}
-      {% for product in rel limit: 8 %}{% include 'sg-card' %}{% endfor %}
-    {% else %}
-      {% assign cur_id = product.id %}
-      {% for product in collections['new-collection'].products limit: 9 %}{% if product.id != cur_id and shown < 8 %}{% include 'sg-card' %}{% assign shown = shown | plus: 1 %}{% endif %}{% endfor %}
-    {% endif %}
+    {% for product in sim limit: 12 %}{% capture k %},{{ product.id }},{% endcapture %}{% unless excl contains k %}{% if shown < 10 %}{% include 'sg-card' %}{% assign shown = shown | plus: 1 %}{% capture excl %}{{ excl }}{{ product.id }},{% endcapture %}{% endif %}{% endunless %}{% endfor %}
+    {% if shown < 6 %}{% for product in collections['new-collection'].products limit: 24 %}{% capture k %},{{ product.id }},{% endcapture %}{% unless excl contains k %}{% if shown < 8 %}{% include 'sg-card' %}{% assign shown = shown | plus: 1 %}{% capture excl %}{{ excl }}{{ product.id }},{% endcapture %}{% endif %}{% endunless %}{% endfor %}{% endif %}
   </div>
+  <button class="rail-nav next" aria-label="Вперёд">→</button></div>
 </section>
 
 {% assign sg_sp = settings.sg_size_page | strip %}{% assign sg_spc = '' %}{% if sg_sp != blank %}{% assign sg_spc = pages[sg_sp].content %}{% endif %}
 <template id="sizeTpl">
-  {% if f_size != blank %}<div class="sg-size sg-size--own"><h5>Замеры этой модели</h5><div class="pf">{{ f_size }}</div></div>{% endif %}
+  {% if f_size != blank %}<div class="sg-size sg-size--own"><h5>Замеры этой модели</h5><div class="pf pf--size">{{ f_size }}</div></div>{% endif %}
   {% if sg_spc != blank %}<div class="rte">{{ sg_spc }}</div>{% else %}
   <div class="sg-size">
     <p class="sg-size__lead">Общая таблица соответствия российских размеров. Замеры конкретной вещи указаны в её описании.</p>
@@ -101,6 +112,68 @@
   </div>{% endif %}
   <div class="sg-help"><p>Сомневаетесь с размером? Подскажем.</p><div class="sg-help__btns" data-contacts></div></div>
 </template>
+<script>
+/* доп. поля товара: замеры модели → чистая таблица/список; состав → шкалы; уход → список с символами ухода */
+(function(){
+  function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function txt(e){return (e.textContent||'').replace(/ /g,' ').replace(/\s+/g,' ').trim()}
+  function cap(x){return x.charAt(0).toUpperCase()+x.slice(1)}
+  function norm(x){return x.toLowerCase().replace(/\s*\(\s*/g,' (').replace(/\s*\)/g,')').replace(/(\d)\s*(см|cm)\.?/g,'$1 см').replace(/\s+/g,' ').trim()}
+  /* --- замеры --- */
+  var tpl=document.getElementById('sizeTpl'),box=tpl&&tpl.content.querySelector('.pf--size'),t=box&&box.querySelector('table');
+  if(t){
+    var rows=[].map.call(t.rows,function(r){return [].map.call(r.cells,txt)}).filter(function(r){return r.some(Boolean)});
+    if(rows.length>=2&&rows[0].length>=2){
+      var head=rows[0],data=rows.slice(1),bySize=/размер|size/i.test(head[0]),params,sizes,val;
+      if(bySize){params=head.slice(1);sizes=data.map(function(r){return r[0]});val=function(p,s){return data[s][p+1]||'—'}}
+      else{params=data.map(function(r){return r[0]});sizes=head.slice(1);val=function(p,s){return (data[p]||[])[s+1]||'—'}}
+      params=params.map(function(x){return cap(norm(x))});sizes=sizes.map(function(x){return x.toUpperCase()});
+      var h;
+      if(sizes.length===1){
+        h='<div class="szm"><span class="szm__size">'+esc(sizes[0])+'</span><dl class="szm__kv">'+params.map(function(p,i){return '<div><dt>'+esc(p)+'</dt><dd>'+esc(norm(val(i,0)))+'</dd></div>'}).join('')+'</dl></div>';
+      }else{
+        h='<div class="szm"><div class="szm__scroll"><table class="szm__t"><thead><tr><th>см</th>'+sizes.map(function(s){return '<th>'+esc(s)+'</th>'}).join('')+'</tr></thead><tbody>'+params.map(function(p,i){return '<tr><th>'+esc(p)+'</th>'+sizes.map(function(s,j){return '<td>'+esc(norm(val(i,j)).replace(/\s*см$/,''))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></div>';
+      }
+      box.innerHTML=h;box.classList.remove('pf');
+    }
+  }
+  function lines(el){
+    var d=document.createElement('div');
+    d.innerHTML=el.innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|li|div|tr)>/gi,'\n');
+    return (d.textContent||'').replace(/ /g,' ').split(/\n|;/).map(function(x){return x.replace(/^[\s\-–—•·*]+/,'').replace(/[.\s]+$/,'').replace(/\s+/g,' ').trim()}).filter(Boolean);
+  }
+  /* --- состав: «Внешняя часть: 80% полиэфир, 20% нейлон / Подкладка: …» → группы со шкалами --- */
+  [].forEach.call(document.querySelectorAll('.pf-comp__raw'),function(el){
+    var s=lines(el).join(' ').replace(/\s+/g,' '),re=/([a-zа-яё][a-zа-яё ]{1,40}?)\s*:|(\d{1,3}(?:[.,]\d)?)\s*%\s*([a-zа-яё][a-zа-яё\-]*)/gi,m,gs=[],g=null;
+    while(m=re.exec(s)){
+      if(m[1]){var nm=cap(m[1].trim().toLowerCase());if(g&&!g.it.length){g.n+=' · '+nm}else{g={n:nm,it:[]};gs.push(g)}}
+      else{if(!g){g={n:'',it:[]};gs.push(g)}g.it.push([parseFloat(m[2].replace(',','.')),m[3].toLowerCase()])}
+    }
+    gs=gs.filter(function(x){return x.it.length});
+    if(!gs.length){el.innerHTML='<p class="pf-comp__txt">'+esc(cap(s))+'</p>';return}
+    el.innerHTML=gs.map(function(x){return '<div class="pf-comp__g">'+(x.n?'<p class="pf-comp__n">'+esc(x.n)+'</p>':'')+x.it.map(function(c){return '<div class="pf-comp__row"><span>'+esc(cap(c[1]))+'</span><b>'+c[0]+'%</b><i><s style="width:'+Math.min(100,c[0])+'%"></s></i></div>'}).join('')+'</div>'}).join('');
+  });
+  /* --- уход --- */
+  var S='<svg viewBox="0 0 32 32" aria-hidden="true">',X='<path d="M5 5 27 27M27 5 5 27"/>';
+  var TUB='<path d="M3 10l3.2 15h19.6L29 10"/><path d="M3 10c1.7-1.6 3.3-1.6 5 0s3.3 1.6 5 0 3.3-1.6 5 0 3.3 1.6 5 0 3.3-1.6 5 0"/>';
+  function num(l){var m=l.match(/(\d{2,3})\s*°?/);return m?m[1]:''}
+  function icon(l){
+    var n=/(^|\s)не\s(?!выше|более|превыша)|запрещ/i.test(l),g='';
+    if(/химчист|чистк/i.test(l)){var L=/тетрахлор|перхлор/i.test(l)?'P':/углевод/i.test(l)?'F':'';g='<circle cx="16" cy="16" r="11"/>'+(L?'<text x="16" y="20.5" text-anchor="middle">'+L+'</text>':'')}
+    else if(/отбел/i.test(l))g='<path d="M16 5 28.5 26H3.5Z"/>';
+    else if(/глад|утюг|глаж/i.test(l)){var t=+num(l)||110,k=t<=120?1:t<=160?2:3,dots='';for(var i=0;i<k;i++)dots+='<circle class="f" cx="'+(16+(i-(k-1)/2)*4.5)+'" cy="20.5" r="1.1"/>';g='<path d="M4 25 7 14.5h14.5c4 0 6.5 4.5 6.5 10.5Z"/><path d="M10 14.5V10.5h13"/>'+dots}
+    else if(/суш/i.test(l)){g=/машин|барабан|тумбл/i.test(l)?'<rect x="5" y="5" width="22" height="22"/><circle cx="16" cy="16" r="7.5"/>':'<rect x="5" y="5" width="22" height="22"/><path d="M10 16h12"/>'}
+    else if(/стир/i.test(l)){g=TUB+(/ручн/i.test(l)?'<path d="M12.5 21v-5.5M15 21v-6.5M17.5 21v-6M20 21v-4.5M12 21h8.5"/>':(num(l)?'<text x="16" y="22" text-anchor="middle">'+num(l)+'</text>':''))+(/бережн|деликат|щадящ/i.test(l)?'<path d="M7 29h18"/>':'')}
+    else g='<circle class="f" cx="16" cy="16" r="2"/>';
+    return S+g+(n?X:'')+'</svg>';
+  }
+  [].forEach.call(document.querySelectorAll('.pf-care__raw'),function(el){
+    var ls=lines(el);if(!ls.length)return;
+    el.innerHTML='<ul>'+ls.map(function(l){l=cap(l.replace(/(\d)\s*(&deg;|°)\s*c/i,'$1 °C'));return '<li>'+icon(l)+'<span>'+esc(l)+'</span></li>'}).join('')+'</ul>';
+  });
+})();
+</script>
+
 
 {% comment %} Яндекс Сплит: официальный калькулятор сроков (4–24 мес) грузится только при открытии окна «Как это работает» {% endcomment %}
 <script>
