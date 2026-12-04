@@ -14,17 +14,17 @@ export const OUT_EXPO = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 export const io = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // ───────────────────── базовые слои ─────────────────────
-export const GRADE = "grayscale(.25) contrast(1.14) brightness(.82) saturate(.9)";
+export const GRADE = "contrast(1.04)"; // естественный цвет: без обесцвечивания и затемнения
 
-/** Кадр коллекции на весь экран: грейд «тёмная студия», медленный наезд */
-export const Shot: React.FC<{ src: string; d: number; video?: boolean; from?: number; z?: [number, number]; pos?: string; rate?: number }> = ({ src, d, video, from = 0, z = [1.04, 1.1], pos = "50% 30%", rate = 1 }) => {
+/** Кадр коллекции на весь экран: естественный цвет без фильтров, лёгкая виньетка по краям, медленное движение без потери резкости */
+export const Shot: React.FC<{ src: string; d: number; video?: boolean; from?: number; z?: [number, number]; pos?: string; rate?: number }> = ({ src, d, video, from = 0, z = [1.03, 1.0], pos = "50% 30%", rate = 1 }) => {
   const f = useCurrentFrame();
   const sc = z[0] + (z[1] - z[0]) * (f / d);
-  const st: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${sc})`, transformOrigin: pos, filter: GRADE };
+  const st: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${sc})`, transformOrigin: pos };
   return (
     <AbsoluteFill style={{ background: "#0b0b0b", overflow: "hidden" }}>
       {video ? <OffthreadVideo src={staticFile(src)} startFrom={from} playbackRate={rate} muted style={st} /> : <Img src={staticFile(src)} style={st} />}
-      <AbsoluteFill style={{ mixBlendMode: "multiply", background: "radial-gradient(85% 60% at 40% 34%, #fff 0%, #969696 52%, #282828 100%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(110% 75% at 50% 45%, rgba(0,0,0,0) 62%, rgba(0,0,0,.22) 100%)" }} />
     </AbsoluteFill>
   );
 };
@@ -105,20 +105,22 @@ export const Card: React.FC<{
     op = 1 - pout;
   }
   const gl = interpolate(f, [6, 30], [-0.4, 1.4], clamp);
+  // вёрстка в полном размере 1080 и уменьшение трансформом — видео не растягивается из мелкого слоя (нет мыла на весь экран)
+  const K = 1080 / w;
   return (
     <div
       style={{
         position: "absolute",
-        left: cx - w / 2,
-        top: cy - h / 2,
-        width: w,
-        height: h,
+        left: cx - 540,
+        top: cy - (h * K) / 2,
+        width: 1080,
+        height: h * K,
         opacity: op,
         filter: blur > 0.3 ? `blur(${blur}px)` : undefined,
-        transform: `perspective(2400px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rz}deg) scale(${sc})`,
+        transform: `perspective(${2400 * K}px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rz}deg) scale(${sc / K})`,
       }}
     >
-      <div style={{ position: "absolute", inset: 0, borderRadius: rad, overflow: "hidden", background: "#fff", boxShadow: "0 70px 140px -30px rgba(0,0,0,.75), 0 0 0 1.5px rgba(255,255,255,.16)" }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: rad * K, overflow: "hidden", background: "#fff", boxShadow: `0 ${70 * K}px ${140 * K}px ${-30 * K}px rgba(0,0,0,.75), 0 0 0 ${1.5 * K}px rgba(255,255,255,.16)` }}>
         {children}
         <div style={{ position: "absolute", inset: 0, background: `linear-gradient(115deg, rgba(255,255,255,0) ${gl * 100 - 22}%, rgba(255,255,255,.28) ${gl * 100}%, rgba(255,255,255,0) ${gl * 100 + 22}%)`, pointerEvents: "none" }} />
       </div>
@@ -244,7 +246,7 @@ export const LogoWindow: React.FC<{ d: number; sub: string; video?: string; from
         </defs>
       </svg>
       <AbsoluteFill style={{ clipPath: "url(#sg-win)", opacity: appear }}>
-        <AbsoluteFill style={{ transform: `scale(${1.25 - 0.15 * (f / d)})`, filter: `brightness(${1.9 - 0.9 * zt}) contrast(1.1)` }}>
+        <AbsoluteFill style={{ transform: `scale(${1.06 - 0.06 * (f / d)})`, filter: `brightness(${1.9 - 0.9 * zt}) contrast(1.1)` }}>
           <OffthreadVideo src={staticFile(video)} startFrom={from} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </AbsoluteFill>
       </AbsoluteFill>
@@ -259,7 +261,7 @@ export const LogoWindow: React.FC<{ d: number; sub: string; video?: string; from
 };
 
 // ───────────────────── финал: логотип прорисовывается контуром, на удар — заливка ─────────────────────
-export const LogoOutro: React.FC<{ hit: number; line: string; cta?: string; bgFrom?: number }> = ({ hit, line, cta = "Ссылка в шапке профиля", bgFrom = 0 }) => {
+export const LogoOutro: React.FC<{ hit: number; line: string; cta?: string; bgFrom?: number }> = ({ hit, line, cta, bgFrom = 0 }) => {
   const f = useCurrentFrame();
   const draw = interpolate(f, [2, hit], [0, 1], { ...clamp, easing: (t) => 1 - (1 - t) ** 2 });
   const fill = interpolate(f, [hit, hit + 10], [0, 1], clamp);
@@ -279,12 +281,12 @@ export const LogoOutro: React.FC<{ hit: number; line: string; cta?: string; bgFr
         <div style={{ marginTop: 50, fontFamily: HEAD, fontWeight: 500, fontSize: 64, color: "#fff", opacity: t1, transform: `translateY(${(1 - t1) * 24}px)` }}>sohogirls.ru</div>
         <div style={{ marginTop: 18, fontFamily: HEAD, fontWeight: 400, fontSize: 26, letterSpacing: "0.3em", paddingLeft: "0.3em", textTransform: "uppercase", color: "rgba(255,255,255,.75)", opacity: t2 }}>{line}</div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1290, display: "flex", justifyContent: "center", opacity: t2, transform: `translateY(${(1 - t2) * 40}px)` }}>
+      {cta ? <div style={{ position: "absolute", left: 0, right: 0, top: 1290, display: "flex", justifyContent: "center", opacity: t2, transform: `translateY(${(1 - t2) * 40}px)` }}>
         <div style={{ position: "relative", overflow: "hidden", height: 92, padding: "0 50px", borderRadius: 999, background: "#fff", color: "#0b0b0b", display: "flex", alignItems: "center", fontFamily: HEAD, fontSize: 26, fontWeight: 500, letterSpacing: "0.12em", textTransform: "uppercase" }}>
           {cta}
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(105deg,transparent 35%,rgba(0,0,0,.12) 50%,transparent 65%)", transform: `translateX(${((f * 4) % 300) - 150}%)` }} />
         </div>
-      </div>
+      </div> : null}
     </AbsoluteFill>
   );
 };

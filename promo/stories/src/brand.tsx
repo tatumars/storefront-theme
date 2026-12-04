@@ -41,7 +41,7 @@ const Open: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill style={{ opacity: o }}>
-        <Shot src="nc/s94.jpg" d={104} z={[1.7, 1.45]} pos="50% 62%" />
+        <Shot src="nc/s114.jpg" d={104} z={[1.0, 1.05]} pos="50% 45%" />
       </AbsoluteFill>
       {/* «кино»-полосы */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 250, background: "#000" }} />
@@ -55,14 +55,14 @@ const Open: React.FC = () => {
 
 // ───── 1. Дроп: портрет на каждую долю, слово держится 4 доли ─────
 const DROP: { src: string; pos?: string }[] = [
-  { src: "nc/s109.jpg", pos: "50% 22%" },
-  { src: "nc/s94.jpg", pos: "50% 22%" },
-  { src: "nc/s18.jpg", pos: "50% 25%" },
-  { src: "nc/s161.jpg", pos: "50% 22%" },
-  { src: "nc/s95.jpg", pos: "50% 22%" },
-  { src: "nc/s40.jpg", pos: "50% 22%" },
-  { src: "nc/s122.jpg", pos: "50% 22%" },
-  { src: "nc/s135.jpg", pos: "50% 22%" },
+  { src: "u/u2.jpg", pos: "50% 25%" },
+  { src: "nc/s12.jpg", pos: "50% 55%" },
+  { src: "u/u4.jpg", pos: "50% 30%" },
+  { src: "nc/s135.jpg", pos: "50% 25%" },
+  { src: "u/u1.jpg", pos: "50% 40%" },
+  { src: "nc/s176.jpg", pos: "50% 25%" },
+  { src: "u/u3.jpg", pos: "50% 30%" },
+  { src: "nc/s198.jpg", pos: "50% 25%" },
 ];
 const DropCuts: React.FC = () => {
   const f = useCurrentFrame();
@@ -71,9 +71,9 @@ const DropCuts: React.FC = () => {
   return (
     <AbsoluteFill>
       <Sequence from={beat(k)} durationInFrames={beat(1) + 2} layout="none">
-        <Shot src={it.src} d={beat(1)} z={[1.14, 1.05]} pos={it.pos} />
+        <Shot src={it.src} d={beat(1)} z={[1.04, 1.0]} pos={it.pos} />
       </Sequence>
-      <AbsoluteFill style={{ background: "radial-gradient(75% 40% at 50% 50%, rgba(0,0,0,.4), rgba(0,0,0,0))" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(80% 16% at 50% 50%, rgba(0,0,0,.42), rgba(0,0,0,0))" }} />
       <Sequence from={0} durationInFrames={beat(4)} layout="none">
         <Word w="Новая" size={190} />
       </Sequence>

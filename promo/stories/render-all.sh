@@ -25,7 +25,7 @@ for i in "${!names[@]}"; do
 done
 
 frames=(70 300 430 600 690 790 890 1000 1120)
-inames=(1-logo 2-video-na-glavnoj 3-soberi-obraz 4-katalog 5-najdi-svoyo 6-cveta 7-oplata-chastyami 8-bonusy 9-final)
+inames=(1-logo 2-udobnyj-interfejs 3-soberi-obraz 4-katalog 5-najdi-svoyo 6-cveta 7-oplata-chastyami 8-bonusy 9-final)
 for i in "${!frames[@]}"; do
   npx remotion still FeaturesSilent "$O/images/story-${inames[$i]}.png" --frame="${frames[$i]}" $B --log=error
 done

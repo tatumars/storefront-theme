@@ -24,10 +24,10 @@ const Seg: React.FC<{ a: number; b: number; children: React.ReactNode; name: str
 
 // дроп: 4 доли — слова по одному на долю
 const WORDS: { w: string; src: string; pos?: string }[] = [
-  { w: "Новый", src: "nc/s109.jpg", pos: "50% 22%" },
-  { w: "сайт", src: "nc/s94.jpg", pos: "50% 22%" },
-  { w: "soho", src: "nc/s12.jpg", pos: "50% 55%" },
-  { w: "girls", src: "nc/s161.jpg", pos: "50% 20%" },
+  { w: "Новый", src: "u/u1.jpg", pos: "50% 40%" },
+  { w: "сайт", src: "u/u2.jpg", pos: "50% 25%" },
+  { w: "soho", src: "u/u4.jpg", pos: "50% 30%" },
+  { w: "girls", src: "u/u3.jpg", pos: "50% 30%" },
 ];
 const Drop: React.FC = () => {
   const f = useCurrentFrame();
@@ -38,9 +38,9 @@ const Drop: React.FC = () => {
   return (
     <AbsoluteFill>
       <Sequence from={beat(k)} durationInFrames={beat(1) + 2} layout="none">
-        <Shot src={it.src} d={beat(1)} z={[1.16, 1.06]} pos={it.pos} />
+        <Shot src={it.src} d={beat(1)} z={[1.04, 1.0]} pos={it.pos} />
       </Sequence>
-      <AbsoluteFill style={{ background: "radial-gradient(70% 40% at 50% 50%, rgba(0,0,0,.45), rgba(0,0,0,0))" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(75% 16% at 50% 50%, rgba(0,0,0,.42), rgba(0,0,0,0))" }} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
         <div style={{ fontFamily: HEAD, fontWeight: 700, fontSize: 200, color: "#fff", textTransform: "uppercase", letterSpacing: "-0.03em", transform: `scale(${1.25 - 0.25 * q})`, opacity: q, filter: q < 1 ? `blur(${(1 - q) * 14}px)` : undefined, textShadow: "0 0 60px rgba(0,0,0,.5)" }}>
           {it.w}
@@ -71,13 +71,13 @@ export const Features: React.FC = () => (
       </Sequence>
     </Seg>
 
-    {/* 01. Видео-обзор FLUFF — блок на главной странице (у карточек товаров видео нет) */}
+    {/* 01. Удобный интерфейс: главная с видео коллекции (у карточек товаров видео нет) */}
     <Seg name="HomeVideo" a={10} b={16}>
       <Stage bg="nc/s95.jpg" word="FLUFF" d={len(10, 16)} />
       <Card d={len(10, 16)} ry={[-12, 6]}>
         <Screen src="fe" parts={[[0.8, 6.4, 1]]} fit={len(10, 16)} />
       </Card>
-      <Head eyebrow="01 · Главная" lines={["Видео-обзор", "на главной"]} d={len(10, 16)} />
+      <Head eyebrow="01 · Главная" lines={["Удобный", "интерфейс"]} d={len(10, 16)} />
       <Pill at={beat(1)} x={250} y={1330} d={len(10, 16)} dark>▶ FLUFF со звуком</Pill>
       <Pill at={beat(2.5)} x={810} y={1600} d={len(10, 16)}>На весь экран</Pill>
     </Seg>
@@ -95,13 +95,13 @@ export const Features: React.FC = () => (
       <Pill at={beat(4)} x={740} y={1690} d={len(16, 24)}>Весь образ — в корзину</Pill>
     </Seg>
 
-    {/* 03. Лукбук — на весь экран */}
+    {/* 03. Готовые образы (лукбук) — на весь экран */}
     <Seg name="Lookbook" a={24} b={30}>
       <AbsoluteFill style={{ transform: `scale(1.04)` }}>
         <Screen src="zp" parts={[[2.2, 7.0, 1]]} fit={len(24, 30)} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.35) 100%)" }} />
-      <Head eyebrow="03 · Лукбук" lines={["Лукбук"]} d={len(24, 30)} size={110} />
+      <Head eyebrow="03 · Коллекция" lines={["Готовые", "образы"]} d={len(24, 30)} />
       <Pill at={beat(2)} x={540} y={1760} d={len(24, 30)} dark>Раскрывается при прокрутке</Pill>
     </Seg>
 
