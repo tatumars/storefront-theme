@@ -100,7 +100,7 @@ export const Features: React.FC = () => (
       <AbsoluteFill style={{ transform: `scale(1.04)` }}>
         <Screen src="zp" parts={[[2.2, 7.0, 1]]} fit={len(24, 30)} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.35) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.6) 17%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 72%, rgba(0,0,0,.35) 100%)" }} />
       <Head eyebrow="03 · Коллекция" lines={["Готовые", "образы"]} d={len(24, 30)} />
       <Pill at={beat(2)} x={540} y={1760} d={len(24, 30)} dark>Раскрывается при прокрутке</Pill>
     </Seg>
