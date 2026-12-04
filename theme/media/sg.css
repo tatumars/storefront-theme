@@ -698,12 +698,13 @@ ol.pg-list li::before{content:counter(pl)".";position:absolute;left:0;font-weigh
 .zp__l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;backface-visibility:hidden}
 .zp__im{position:relative;display:block;width:25vw;height:25vh;overflow:hidden;background:#e7e3dc;pointer-events:auto}
 .zp__im img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.zp__l--2 .zp__im{top:-30vh;left:5vw;width:35vw;height:30vh}
-.zp__l--3 .zp__im{top:-10vh;left:-25vw;width:20vw;height:45vh}
+/* телефон/планшет: ровная сетка 3 колонки по 25vw, зазор 2.5vw, поля 10vw с обеих сторон */
+.zp__l--2 .zp__im{top:-30vh;left:13.75vw;width:52.5vw;height:30vh}
+.zp__l--3 .zp__im{top:-10vh;left:-27.5vw;width:25vw;height:45vh}
 .zp__l--4 .zp__im{left:27.5vw;width:25vw;height:25vh}
-.zp__l--5 .zp__im{top:27.5vh;left:5vw;width:20vw;height:25vh}
-.zp__l--6 .zp__im{top:27.5vh;left:-22.5vw;width:30vw;height:25vh}
-.zp__l--7 .zp__im{top:22.5vh;left:25vw;width:15vw;height:15vh}
+.zp__l--5 .zp__im{top:27.5vh;left:0;width:25vw;height:25vh}
+.zp__l--6 .zp__im{top:27.5vh;left:-27.5vw;width:25vw;height:25vh}
+.zp__l--7 .zp__im{top:22.5vh;left:27.5vw;width:25vw;height:15vh}
 @media (min-width:900px){
   .zp__l--1 .zp__im{width:16.67vh;height:25vh}
   .zp__l--2 .zp__im{top:-29vh;left:3vw;width:26vw;height:28vh}
