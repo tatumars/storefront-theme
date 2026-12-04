@@ -618,7 +618,7 @@ if(fBtn&&CJ){
     function track(){window.SGstick&&window.SGstick();if(d._a)requestAnimationFrame(track)}
     function done(){if(d._a){d._a.onfinish=d._a.oncancel=null;var a=d._a;d._a=null;a.cancel()}b.style.overflow='';window.SGstick&&window.SGstick()}
     /* высота и внутренние отступы анимируются вместе — без «хвоста» в конце */
-    function box(){var c=getComputedStyle(b),pt=parseFloat(c.paddingTop)||0,pb=parseFloat(c.paddingBottom)||0;return{h:b.scrollHeight-pt-pb,pt:pt+'px',pb:pb+'px'}}
+    function box(){var c=getComputedStyle(b),pt=parseFloat(c.paddingTop)||0,pb=parseFloat(c.paddingBottom)||0;return{h:c.boxSizing==='border-box'?b.scrollHeight:b.scrollHeight-pt-pb,pt:pt+'px',pb:pb+'px'}}
     var Z={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0};
     if(!d.open){
       d.open=true;var x=box();
