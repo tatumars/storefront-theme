@@ -138,8 +138,11 @@ const chipOn=$('.toolbar .chips .is-on'); chipOn&&chipOn.scrollIntoView({block:'
 const pdp=$('#pdp');
 if(pdp){
   const info=$('.info',pdp);
-  const stick=()=>{if(!info)return;if(innerWidth<900){info.style.top='';return}const hh=(hdr?hdr.offsetHeight:56);info.style.top=Math.min(hh,innerHeight-info.offsetHeight-16)+'px'};
-  stick(); addEventListener('resize',stick); $$('details',pdp).forEach(d=>d.addEventListener('toggle',stick));
+  /* липкая колонка (десктоп): если она выше экрана — прокручивается вместе со страницей и прилипает низом; раскрытие блоков её не дёргает */
+  let stTop=null,lastY=scrollY;
+  const stick=()=>{if(!info)return;if(innerWidth<900){info.style.top='';stTop=null;return}const hh=(hdr?hdr.offsetHeight:56),min=Math.min(hh,innerHeight-info.offsetHeight-16);if(stTop===null)stTop=min;stTop=Math.max(min,Math.min(hh,stTop));info.style.top=stTop+'px'};
+  addEventListener('scroll',()=>{const y=scrollY;if(stTop!==null)stTop-=y-lastY;lastY=y;stick()},{passive:true});
+  stick(); window.SGstick=stick; addEventListener('resize',stick); $$('details',pdp).forEach(d=>d.addEventListener('toggle',stick));
   const add=$('#add'), vidIn=$('#vid'), sizes=$('#sizes'), sb=$('#sbuy'), firstImg=$('#gal img');
   let pj={};try{pj=JSON.parse($('#pjson').textContent)}catch(e){}
   const setV=id=>{vidIn.value=id;let out=false;$$('#sizes .chip').forEach(c=>{const on=c.dataset.v===String(id);c.classList.toggle('is-on',on);if(on)out=c.dataset.av==='0'});add.textContent=out?'Сообщить о поступлении':'Добавить в корзину';add.toggleAttribute('data-notify',out);const z=$('#szName');z&&(z.textContent=out?'· нет в наличии':'');const b=$('#sbuyBtn');b&&(b.textContent=out?'Сообщить':'В корзину')};
@@ -611,15 +614,17 @@ if(fBtn&&CJ){
     var d=s.parentNode,b=d.querySelector(':scope > .body');if(!b||!b.animate)return;
     e.preventDefault();if(d._a)return;
     var E='cubic-bezier(.22,.8,.24,1)';b.style.overflow='hidden';
-    function done(){b.style.overflow='';b.style.height='';d._a=null}
+    /* липкая колонка товара (десктоп) пересчитывается каждый кадр — двигается вместе с блоком, без рывка */
+    function track(){window.SGstick&&window.SGstick();if(d._a)requestAnimationFrame(track)}
+    function done(){b.style.overflow='';b.style.height='';d._a=null;window.SGstick&&window.SGstick()}
     if(!d.open){
       d.open=true;var h=b.scrollHeight;
       d._a=b.animate([{height:'0px',opacity:0,transform:'translateY(-4px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:Math.min(560,260+h*.4),easing:E});
-      d._a.onfinish=done;d._a.oncancel=done;
+      d._a.onfinish=done;d._a.oncancel=done;requestAnimationFrame(track);
     }else{
       var h2=b.scrollHeight;d.classList.add('is-closing');
       d._a=b.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(420,200+h2*.3),easing:E});
-      d._a.onfinish=function(){d.open=false;d.classList.remove('is-closing');done()};d._a.oncancel=function(){d.classList.remove('is-closing');done()};
+      d._a.onfinish=function(){d.open=false;d.classList.remove('is-closing');done()};d._a.oncancel=function(){d.classList.remove('is-closing');done()};requestAnimationFrame(track);
     }
   });
 })();
