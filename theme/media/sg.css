@@ -1174,3 +1174,6 @@ html.no-scroll{overflow:hidden}
 .pf-comp__n{font-size:12px;color:var(--ink);font-weight:600;margin:0 0 10px!important}
 /* плавное раскрытие аккордеона */
 .acc details.is-closing summary::after{transform:none}
+
+/* R8c: место под полосу прокрутки резервируется всегда — при открытии шторки/модалки (overflow:hidden) страница не сдвигается вбок */
+html{scrollbar-gutter:stable}

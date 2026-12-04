@@ -613,17 +613,20 @@ if(fBtn&&CJ){
     var s=e.target.closest&&e.target.closest('.acc summary');if(!s||rm)return;
     var d=s.parentNode,b=d.querySelector(':scope > .body');if(!b||!b.animate)return;
     e.preventDefault();if(d._a)return;
-    var E='cubic-bezier(.22,.8,.24,1)';b.style.overflow='hidden';
-    /* липкая колонка товара (десктоп) пересчитывается каждый кадр — двигается вместе с блоком, без рывка */
+    var E='cubic-bezier(.22,.8,.24,1)',EI='cubic-bezier(.4,0,.2,1)';b.style.overflow='hidden';
+    /* липкая колонка товара (десктоп) пересчитывается каждый кадр */
     function track(){window.SGstick&&window.SGstick();if(d._a)requestAnimationFrame(track)}
-    function done(){b.style.overflow='';b.style.height='';d._a=null;window.SGstick&&window.SGstick()}
+    function done(){if(d._a){d._a.onfinish=d._a.oncancel=null;var a=d._a;d._a=null;a.cancel()}b.style.overflow='';window.SGstick&&window.SGstick()}
+    /* высота и внутренние отступы анимируются вместе — без «хвоста» в конце */
+    function box(){var c=getComputedStyle(b),pt=parseFloat(c.paddingTop)||0,pb=parseFloat(c.paddingBottom)||0;return{h:b.scrollHeight-pt-pb,pt:pt+'px',pb:pb+'px'}}
+    var Z={height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0};
     if(!d.open){
-      d.open=true;var h=b.scrollHeight;
-      d._a=b.animate([{height:'0px',opacity:0,transform:'translateY(-4px)'},{height:h+'px',opacity:1,transform:'none'}],{duration:Math.min(560,260+h*.4),easing:E});
+      d.open=true;var x=box();
+      d._a=b.animate([Z,{height:x.h+'px',paddingTop:x.pt,paddingBottom:x.pb,opacity:1}],{duration:Math.min(520,240+x.h*.4),easing:E,fill:'forwards'});
       d._a.onfinish=done;d._a.oncancel=done;requestAnimationFrame(track);
     }else{
-      var h2=b.scrollHeight;d.classList.add('is-closing');
-      d._a=b.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(420,200+h2*.3),easing:E});
+      var y=box();d.classList.add('is-closing');
+      d._a=b.animate([{height:y.h+'px',paddingTop:y.pt,paddingBottom:y.pb,opacity:1},Z],{duration:Math.min(380,200+y.h*.25),easing:EI,fill:'forwards'});
       d._a.onfinish=function(){d.open=false;d.classList.remove('is-closing');done()};d._a.oncancel=function(){d.classList.remove('is-closing');done()};requestAnimationFrame(track);
     }
   });
