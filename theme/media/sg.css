@@ -56,7 +56,8 @@ main{min-height:70vh}
 .hero picture,.hero img{width:100%;height:100%;object-fit:cover}
 .hero__a img{object-position:50% 18%}
 .hero__b{display:none}
-@media (min-width:900px){.hero{grid-template-columns:1fr 1fr}.hero__b{display:block}.hero__b img{object-position:50% 20%}}
+@media (min-width:900px){.hero{grid-template-columns:1fr 1fr}.hero__b{display:block}.hero__b img{object-position:50% 20%}.hero__a img{object-position:50% 45%}}
+@media (max-width:899px){.hero{height:auto;min-height:0;aspect-ratio:2/3}.hero__a img{object-position:50% 50%}}
 .hero img{transform:scale(1.06);animation:heroIn 1.8s var(--ease) forwards}
 @keyframes heroIn{to{transform:scale(1)}}
 .hero__txt{position:absolute;left:0;right:0;bottom:clamp(28px,6vh,64px);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;z-index:2}

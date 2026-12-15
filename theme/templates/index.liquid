@@ -1,6 +1,6 @@
 {% assign sg_nc = settings.sg_new_collection | strip %}{% if sg_nc == blank %}{% assign sg_nc = 'new-collection' %}{% endif %}
 {% assign newc = collections[sg_nc] %}{% unless newc.url %}{% assign newc = collections['new-collection'] %}{% endunless %}
-{% assign sg_hp = settings.sg_hero_product | strip %}{% if sg_hp == blank %}{% assign sg_hp = 'kurtka-fluff-black' %}{% endif %}
+{% assign sg_hp = settings.sg_hero_product | strip %}{% if sg_hp == blank %}{% assign sg_hp = 'longsliv-explore-black' %}{% endif %}
 {% capture sg_hp_url %}/{{ sg_hp }}{% endcapture %}
 {% assign hero = nil %}
 {% for p in newc.products %}{% assign pu = p.url | append: '?' %}{% capture want %}{{ sg_hp_url }}?{% endcapture %}{% if pu contains want %}{% assign hero = p %}{% endif %}{% endfor %}
