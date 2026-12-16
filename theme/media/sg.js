@@ -78,6 +78,31 @@ function lineHTML(l){
   const sum=(+l.sale_price||0)*l.quantity;
   return `<div class="line" data-line="${l.variant_id}"><a href="${esc(l.url||('/product_by_id/'+l.product_id))}"><img src="${esc(l.image_url||'')}" alt="" loading="lazy"></a><div><div class="row"><span class="t">${esc(l.title)}</span></div><div class="row" style="margin-top:12px"><span class="qty"><button data-q="${l.variant_id}" data-n="${l.quantity-1}" aria-label="Меньше">−</button><span>${l.quantity}</span><button data-q="${l.variant_id}" data-n="${l.quantity+1}" aria-label="Больше">+</button></span><span class="price">${rub(sum)}</span></div><button class="rm" style="margin-top:10px" data-q="${l.variant_id}" data-n="0">Удалить</button></div></div>`;
 }
+/* промокод: InSales принимает cart[coupon] через PUT /cart_items.json, скидка приходит в cart.discounts */
+let cpErr='', cpOpen=false, cpBusy=false;
+const cpCode=()=>{const d=(cart.discounts||[]).find(x=>x.reference_type==='DiscountCode');if(!d)return '';const m=/купону\s+(.+)$/i.exec(d.description||'');return m?m[1].trim():'применён'};
+function cpHTML(lines){
+  const ds=cart.discounts||[], items=+cart.items_price||lines.reduce((a,l)=>a+(+l.sale_price||0)*l.quantity,0);
+  let h=ds.length?`<div class="tot"><span>Товары</span><span>${rub(items)}</span></div>`+ds.map(d=>`<div class="tot cp-d"><span>${d.reference_type==='DiscountCode'?`Промокод <b>${esc(cpCode().toUpperCase())}</b> <button class="cp-x" data-cp-rm>Убрать</button>`:esc(d.description||'Скидка')}</span><span>−${rub(d.amount)}</span></div>`).join(''):'';
+  if(!cpCode()){
+    h+=(cpOpen||cpErr)?`<form class="cp" data-cp><input name="cp" placeholder="Промокод или сертификат" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод" required><button class="u"${cpBusy?' disabled':''}>${cpBusy?'…':'Применить'}</button></form>${cpErr?`<div class="cp-e">${esc(cpErr)}</div>`:''}`
+      :`<button class="cp-t u" data-cp-open>Есть промокод?</button>`;
+  }
+  return h;
+}
+async function setCoupon(c){
+  cpBusy=true;renderCart();
+  try{await api('POST',{_method:'put','cart[coupon]':c});setCart(await api('GET'));
+    cpErr=c&&!cpCode()?'Промокод не подошёл: проверьте написание или срок действия':'';
+    if(c&&!cpErr)toast('Промокод применён');
+  }catch(e){cpErr='Не получилось применить промокод, попробуйте ещё раз'}
+  finally{cpBusy=false;if(!c)cpOpen=false;renderCart();const i=$$('[data-cp] input').find(x=>x.offsetParent);if(i&&cpErr){i.value=c;i.focus()}}
+}
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-cp]');if(!f)return;e.preventDefault();const v=f.cp.value.trim();if(v&&!cpBusy)setCoupon(v)});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-cp-open]')){e.preventDefault();cpOpen=true;renderCart();const i=$$('[data-cp] input').find(x=>x.offsetParent);i&&i.focus()}
+  else if(e.target.closest('[data-cp-rm]')){e.preventDefault();cpErr='';setCoupon('')}
+});
 function renderCart(){
   const lines=cart.order_lines||[]; const n=lines.reduce((a,l)=>a+(+l.quantity||0),0); const sum=+cart.total_price||lines.reduce((a,l)=>a+(+l.sale_price||0)*l.quantity,0);
   const cnt=$('#cnt'); if(cnt){cnt.innerHTML=n?`<b>${n}</b>`:'';cnt.dataset.n=n}
@@ -88,7 +113,7 @@ function renderCart(){
     if(!cartLoaded){return}
     if(!n){b.innerHTML=`<div class="empty"><p style="margin-bottom:20px">В корзине пока пусто</p><a class="btn" href="/collection/new-collection">Смотреть новинки</a></div>`;if(f)f.innerHTML='';return}
     const free=+SG.freeShipping||0, left=Math.max(0,free-sum);
-    const foot=`${free?`<div style="font-size:12px;margin-bottom:4px">${left?`До бесплатной доставки: <b>${rub(left)}</b>`:'Доставка бесплатно'}</div><div class="prog"><i style="width:${Math.min(100,sum/free*100)}%"></i></div>`:''}<div class="tot big"><span>Итого</span><span>${rub(sum)}</span></div><button class="btn btn--dark btn--block" data-checkout>Оформить заказ</button><div style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px">или 4 платежа по ${rub(Math.ceil(sum/4))} с Долями</div>`;
+    const foot=`${free?`<div style="font-size:12px;margin-bottom:4px">${left?`До бесплатной доставки: <b>${rub(left)}</b>`:'Доставка бесплатно'}</div><div class="prog"><i style="width:${Math.min(100,sum/free*100)}%"></i></div>`:''}${cpHTML(lines)}<div class="tot big"><span>Итого</span><span>${rub(sum)}</span></div><button class="btn btn--dark btn--block" data-checkout>Оформить заказ</button><div style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px">или 4 платежа по ${rub(Math.ceil(sum/4))} с Долями</div>`;
     b.innerHTML=lines.map(lineHTML).join('')+(f?'':`<div class="dr-f" style="position:static;border:0;padding:24px 0 0">${foot}</div>`);
     if(f)f.innerHTML=foot;
   });

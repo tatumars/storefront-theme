@@ -1179,3 +1179,16 @@ html.no-scroll{overflow:hidden}
 
 /* R8c: место под полосу прокрутки резервируется всегда — при открытии шторки/модалки (overflow:hidden) страница не сдвигается вбок */
 html{scrollbar-gutter:stable}
+
+/* R9: промокод в корзине */
+.cp-t{display:block;margin:0 0 12px;font-size:11px;letter-spacing:.08em;color:var(--muted);border:0;border-bottom:1px solid currentColor;padding:0 0 1px;background:none;cursor:pointer}
+.cp-t:hover{color:var(--ink)}
+.cp{display:flex;margin:0 0 8px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.cp input{flex:1;min-width:0;border:0;background:none;padding:11px 16px;font:inherit;font-size:16px;text-transform:uppercase;letter-spacing:.04em;outline:0}
+.cp input::placeholder{text-transform:none;letter-spacing:0;color:var(--muted)}
+.cp button{border:0;background:var(--ink);color:#fff;padding:0 18px;font-size:11px;letter-spacing:.08em;cursor:pointer}
+.cp button:disabled{opacity:.6}
+.cp-e{font-size:12px;color:#b3261e;margin:0 0 10px}
+.cp-d b{font-weight:500;letter-spacing:.04em}
+.cp-d>span:last-child{color:#b3261e}
+.cp-x{background:none;border:0;padding:0;margin-left:6px;font-size:11px;color:var(--muted);text-decoration:underline;cursor:pointer}
