@@ -1212,3 +1212,6 @@ html{scrollbar-gutter:stable}
 .lc__sub{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:.02em}
 .lc__sub i{width:6px;height:6px;border-radius:50%;background:#b3261e;flex:none;animation:sgLow 1.4s infinite}
 @media (prefers-reduced-motion:reduce){.lc__sub i{animation:none}}
+.sec+.lchance{padding-top:4px}
+.lchance{padding-bottom:clamp(36px,5vw,72px)}
+.sec:has(+.lchance){padding-bottom:12px}
