@@ -86,7 +86,7 @@
 {% unless sg_lc == '-' %}{% assign lc_seen = ',' %}{% assign lc_n = 0 %}
 {% capture lc_cards %}{% assign lc_hs = sg_lc | split: ',' %}{% for h in lc_hs %}{% for product in collections[h].products %}{% if lc_n < 24 %}{% capture lc_id %},{{ product.id }},{% endcapture %}{% unless lc_seen contains lc_id %}{% assign lq = 0 %}{% for v in product.variants %}{% if v.available %}{% assign vq = v.quantity | plus: 0 %}{% if vq > 0 %}{% assign lq = lq | plus: vq %}{% endif %}{% endif %}{% endfor %}{% if lq > 0 and lq < 3 and product.price > 0 %}{% assign lc_seen = lc_seen | append: lc_id %}{% assign lc_n = lc_n | plus: 1 %}{% include 'sg-card' %}{% endif %}{% endunless %}{% endif %}{% endfor %}{% endfor %}{% endcapture %}
 {% if lc_n > 0 %}<section class="sec lchance" id="lastChance">
-  <div class="sec__h rv"><div><h2>Последний шанс</h2><p class="lc__sub"><i></i>Осталось 1–2 в наличии</p></div></div>
+  <div class="sec__h rv"><div><h2>Last chance</h2><p class="lc__sub"><i></i>Осталось 1–2 в наличии</p></div></div>
   <div class="rail-wrap"><button class="rail-nav prev" aria-label="Назад">←</button>
     <div class="rail" id="lcRail">{{ lc_cards }}</div>
   <button class="rail-nav next" aria-label="Вперёд">→</button></div>

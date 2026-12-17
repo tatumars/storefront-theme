@@ -1215,3 +1215,4 @@ html{scrollbar-gutter:stable}
 .sec+.lchance{padding-top:4px}
 .lchance{padding-bottom:clamp(36px,5vw,72px)}
 .sec:has(+.lchance){padding-bottom:12px}
+.lchance .sec__h h2{color:#b3261e}
