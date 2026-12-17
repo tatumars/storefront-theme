@@ -172,6 +172,20 @@ if(pdp){
   let pj={};try{pj=JSON.parse($('#pjson').textContent)}catch(e){}
   const setV=id=>{vidIn.value=id;let out=false;$$('#sizes .chip').forEach(c=>{const on=c.dataset.v===String(id);c.classList.toggle('is-on',on);if(on)out=c.dataset.av==='0'});add.textContent=out?'Сообщить о поступлении':'Добавить в корзину';add.toggleAttribute('data-notify',out);const z=$('#szName');z&&(z.textContent=out?'· нет в наличии':'');const b=$('#sbuyBtn');b&&(b.textContent=out?'Сообщить':'В корзину')};
   sizes&&$$('.chip',sizes).forEach(c=>c.addEventListener('click',()=>setV(c.dataset.v)));
+  /* остаток 1–2 шт.: строка под ценой. Один размер или общий остаток ≤2 — по товару; иначе — по выбранному размеру */
+  const lowEl=$('#pdpLow');
+  if(lowEl&&sizes){
+    const chips=$$('.chip',sizes).filter(c=>c.dataset.av==='1'),q=c=>Math.max(0,parseInt(c.dataset.q,10)||0),tot=chips.reduce((a,c)=>a+q(c),0);
+    const L=(SG.low||['Осталась 1','Осталось 2']);
+    const show=(t,sm)=>{$('b',lowEl).textContent=t;$('small',lowEl).textContent=sm||'';lowEl.hidden=false};
+    const gift=/ертификат/.test(($('#pdp h1')||{}).textContent||'');
+    const upd=()=>{
+      if(gift){lowEl.hidden=true;return}
+      const c=$('.chip.is-on',sizes);
+      if(chips.length>1&&c){const n=c.dataset.av==='1'?q(c):0;if(n>0&&n<3){const l=L[n-1];show('Размер '+c.textContent.trim()+' — '+l.charAt(0).toLowerCase()+l.slice(1),tot===1?'Других в наличии нет — успейте оформить':'')}else lowEl.hidden=true;return}
+      if(tot>0&&tot<3)show(L[tot-1]+' в наличии',tot===1?'Других в наличии нет — успейте оформить':'');else lowEl.hidden=true};
+    upd();$$('.chip',sizes).forEach(c=>c.addEventListener('click',()=>setTimeout(upd)));
+  }
   const doAdd=async e=>{e&&e.preventDefault();
     if(add&&add.hasAttribute('data-notify')){window.SGnotify&&window.SGnotify();return}
     if(!vidIn||!vidIn.value){if(sizes){sizes.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300});sizes.scrollIntoView({behavior:'smooth',block:'center'})}toast('Выберите размер');return}
@@ -605,12 +619,12 @@ if(fBtn&&CJ){
     history.replaceState(history.state,'',location.pathname+location.search+(p.length?'#f:'+p.join('&'):''))}
   function readHash(){const h=location.hash;if(h.indexOf('#f:')!==0)return false;h.slice(3).split('&').forEach(kv=>{const[k,v='']=kv.split('=');if(k==='c')st.c=v.split(',').filter(Boolean);if(k==='s')st.s=v.split(',').map(decodeURIComponent).filter(Boolean);if(k==='p'){const[a,b]=v.split('-');st.pmin=a||'';st.pmax=b||''}if(k==='sale')st.sale=true;if(k==='o')st.o=v==='rec'?'':v});return true}
   const fGrid=$('#fGrid'),fList=$('#fList'),srvList=$('#srvList'),fMore=$('#fMore');
-  const cardHtml=p=>{const sale=p.o>p.p;const tag=sale?`<span class="card__tag sale">−${100-Math.ceil(p.p*100/p.o)}%</span>`:(CJ.isNew?'<span class="card__tag">New</span>':'');
+  const cardHtml=p=>{const sale=p.o>p.p;const lq=p.g||!(p.p>0)?0:p.v.reduce((a,v)=>a+(v[2]&&v[3]>0?v[3]:0),0);const low=lq>0&&lq<3&&SG.low?`<span class="card__low"><i></i>${esc(SG.low[lq-1])}</span>`:'';const tag=sale?`<span class="card__tag sale">−${100-Math.ceil(p.p*100/p.o)}%</span>`:(CJ.isNew?'<span class="card__tag">New</span>':'');
     const img=(m,alt)=>m&&m[0]?`<img src="${esc(m[0])}" srcset="${esc(m[0])} 600w, ${esc(m[1]||m[0])} 900w" sizes="(min-width:900px) 25vw, 50vw"${m[2]?` data-fb="${esc(m[2])}"`:''} loading="lazy" decoding="async" alt="${esc(alt)}">`:'';
     const media=p.g?`<div class="gift"><div class="gift__card"><div style="display:flex;justify-content:space-between;align-items:start"><span class="logo"></span><small>Gift card</small></div><div class="gift__sum"><span>${rub(p.p)}</span><small>Электронный</small></div></div></div>`:img(p.m,p.t)+img(p.n,'');
     const add=p.a?`<button class="card__add" aria-label="Быстро добавить" data-quick>${ICON_PLUS}</button><div class="card__sizes"><p>Выберите размер</p><div>${p.v.map(v=>`<button class="chip"${v[2]?'':' disabled'} data-add="${v[0]}">${esc(v[1])}</button>`).join('')}</div></div>`:'';
     const price=sale?`<span class="price sale"><s>${rub(p.o)}</s><b>${rub(p.p)}</b></span>`:`<span class="price">${rub(p.p)}</span>`;
-    return `<a class="card in" href="${esc(p.u)}" data-id="${p.i}" data-p="${p.p}" data-o="${p.o}"${p.v.length===1?` data-single="${p.v[0][0]}"`:''}><div class="card__img">${tag}${media}<button class="card__fav" type="button" data-fav aria-label="В избранное">${HEART}</button>${add}</div><div class="card__meta"><span class="card__t">${esc(p.t)}</span>${price}</div></a>`};
+    return `<a class="card in" href="${esc(p.u)}" data-id="${p.i}" data-p="${p.p}" data-o="${p.o}"${p.v.length===1?` data-single="${p.v[0][0]}"`:''}><div class="card__img">${low}${tag}${media}<button class="card__fav" type="button" data-fav aria-label="В избранное">${HEART}</button>${add}</div><div class="card__meta"><span class="card__t">${esc(p.t)}</span>${price}</div></a>`};
   function draw(more){if(!fGrid)return;const from=more?shown:0;shown=Math.min(res.length,(more?shown:0)+24);
     if(!res.length){fGrid.innerHTML='<div class="empty-state f-empty"><p>По этим фильтрам ничего не нашлось</p><button class="btn" type="button" data-fx-reset>Сбросить фильтры</button></div>'}
     else{const h=res.slice(from,shown).map(cardHtml).join('');if(more)fGrid.insertAdjacentHTML('beforeend',h);else fGrid.innerHTML=h}
@@ -656,3 +670,6 @@ if(fBtn&&CJ){
     }
   });
 })();
+
+/* Last chance: новые товары первыми (id растёт с датой создания) */
+(()=>{const r=document.getElementById('lcRail');if(!r)return;[...r.children].sort((a,b)=>(+b.dataset.id||0)-(+a.dataset.id||0)).forEach(c=>r.appendChild(c));r.scrollLeft=0;requestAnimationFrame(()=>{r.scrollLeft=0})})();

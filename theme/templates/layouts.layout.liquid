@@ -79,6 +79,8 @@
       freeShipping: {{ settings.sg_free_shipping | remove: ' ' | plus: 0 }},
       {% assign sg_wa = settings.sg_whatsapp | remove: ' ' | remove: '+' | remove: '-' | remove: '(' | remove: ')' %}{% if sg_wa == blank %}{% assign sg_wa = '79029810077' %}{% endif %}
       {% assign sg_tg = settings.sg_telegram_manager | strip %}{% if sg_tg == blank %}{% assign sg_tg = 'https://t.me/+79029810077' %}{% endif %}
+      {% assign sg_l1 = settings.sg_low_1 | strip %}{% if sg_l1 == blank %}{% assign sg_l1 = 'Осталась 1' %}{% endif %}{% assign sg_l2 = settings.sg_low_2 | strip %}{% if sg_l2 == blank %}{% assign sg_l2 = 'Осталось 2' %}{% endif %}
+      low: [{{ sg_l1 | json }}, {{ sg_l2 | json }}],
       wa: {{ sg_wa | json }}, tg: {{ sg_tg | json }}, vk: {{ settings.vk | json }}
     };
   </script>

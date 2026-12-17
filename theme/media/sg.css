@@ -1192,3 +1192,21 @@ html{scrollbar-gutter:stable}
 .cp-d b{font-weight:500;letter-spacing:.04em}
 .cp-d>span:last-child{color:#b3261e}
 .cp-x{background:none;border:0;padding:0;margin-left:6px;font-size:11px;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+/* R10: остаток 1–2 шт. — красная метка над скидкой; строка на странице товара; блок Last chance */
+.card__low{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;background:#b3261e;color:#fff;padding:4px 7px;pointer-events:none}
+.card__low i{width:5px;height:5px;border-radius:50%;background:#fff;animation:sgLow 1.4s infinite}
+.card__low~.card__tag{top:34px}
+@keyframes sgLow{0%,100%{opacity:1}50%{opacity:.25}}
+@media (max-width:899px){.card__low{font-size:8px;padding:3px 6px}.card__low~.card__tag{top:32px}
+  .grid[data-d="sm"] .card__low{display:flex;top:4px;left:4px;font-size:6.5px;letter-spacing:.08em;padding:2px 4px;gap:3px}.grid[data-d="sm"] .card__low i{width:3px;height:3px}}
+@media (prefers-reduced-motion:reduce){.card__low i,.pdp-low i{animation:none}}
+.pdp-low{display:flex;align-items:center;gap:12px;margin:14px 0 6px;padding:12px 16px;border:1px solid #b3261e;color:#b3261e;font-size:14px}
+.pdp-low[hidden]{display:none}
+.pdp-low i{width:7px;height:7px;border-radius:50%;background:#b3261e;flex:none;animation:sgLowR 1.6s infinite}
+.pdp-low b{font-weight:500}
+.pdp-low small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.pdp-low small:empty{display:none}
+@keyframes sgLowR{0%{box-shadow:0 0 0 0 rgba(179,38,30,.5)}70%{box-shadow:0 0 0 7px rgba(179,38,30,0)}100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}}
+.lchance .sec__h h2 em{font-style:normal;color:#b3261e}
+.lc__sub{font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.02em}
