@@ -1208,5 +1208,7 @@ html{scrollbar-gutter:stable}
 .pdp-low small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .pdp-low small:empty{display:none}
 @keyframes sgLowR{0%{box-shadow:0 0 0 0 rgba(179,38,30,.5)}70%{box-shadow:0 0 0 7px rgba(179,38,30,0)}100%{box-shadow:0 0 0 0 rgba(179,38,30,0)}}
-.lchance .sec__h h2 em{font-style:normal;color:#b3261e}
-.lc__sub{font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.02em}
+.look__it.is-cur .card__low{display:none}
+.lc__sub{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:.02em}
+.lc__sub i{width:6px;height:6px;border-radius:50%;background:#b3261e;flex:none;animation:sgLow 1.4s infinite}
+@media (prefers-reduced-motion:reduce){.lc__sub i{animation:none}}
