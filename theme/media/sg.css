@@ -1218,17 +1218,19 @@ html{scrollbar-gutter:stable}
 .lchance .sec__h h2{color:#b3261e}
 
 /* R11: SALE на главной — сразу под баннером; сортировка и фильтры в sg.js */
-.hero+.slm{padding-top:clamp(32px,4vw,64px)}
+.slm{padding-top:clamp(40px,5vw,72px)}
 .slm .sec__h h2{color:#b3261e}
 .slm .sec__h h2 small{display:inline-block;font-size:.5em;letter-spacing:.06em;margin-left:10px;vertical-align:middle;color:#fff;background:#b3261e;padding:4px 8px;white-space:nowrap;transform:translateY(-2px)}
 .slm .lc__sub{display:block}
 .slm-ch{display:flex;gap:8px;padding:0 var(--pad);margin:-8px 0 20px;overflow-x:auto;scrollbar-width:none}
 .slm-ch::-webkit-scrollbar{display:none}
-.slm-ch button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;letter-spacing:.02em;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.slm-ch button sup{font-size:10px;color:var(--muted);vertical-align:baseline;position:relative;top:-.3em}
-.slm-ch button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.slm-ch button.on sup{color:#bbb}
-.slm-ch button.r{color:#b3261e;border-color:#e6b8b5}.slm-ch button.r i{width:6px;height:6px;border-radius:50%;background:#b3261e}
-.slm-ch button.r.on{background:#b3261e;color:#fff;border-color:#b3261e}.slm-ch button.r.on i{background:#fff}.slm-ch button.r.on sup{color:#f3c9c6}
+.slm-ch button{flex:none;height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:16px;font:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .2s}
+.slm-ch button span{color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums}
+@media (hover:hover){.slm-ch button:hover{border-color:var(--ink)}}
+.slm-ch button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.slm-ch button.on span{color:rgba(255,255,255,.6)}
+.slm-ch button.r{color:#b3261e;border-color:#b3261e}.slm-ch button.r i{width:5px;height:5px;border-radius:50%;background:#b3261e}
+.slm-ch button.r span{color:#b3261e;opacity:.6}
+.slm-ch button.r.on{background:#b3261e;color:#fff}.slm-ch button.r.on i{background:#fff}.slm-ch button.r.on span{color:#fff}
 .slm .rail .card.is-off{display:none}
 .slm-all{display:none}
 @media (max-width:899px){.slm .sec__h .link{display:none}.slm-all{display:flex;margin:18px var(--pad) 0;justify-content:center;border:1px solid var(--ink);padding:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}}

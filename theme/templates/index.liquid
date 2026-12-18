@@ -29,24 +29,6 @@
   {% endif %}
 </section>
 
-{% comment %} SALE: товары со скидкой в наличии из категорий sg_sale_cols (по умолчанию sale-1, 60, winter-sale; «-» — скрыть блок).
-Только сезонные: первое слово названия из списка sg_sale_kw. Порядок (сначала самая большая скидка, внутри неё — остаток 1–2) и кнопки-фильтры делает sg.js. {% endcomment %}
-{% assign sg_sc = settings.sg_sale_cols | remove: ' ' %}{% if sg_sc == blank %}{% assign sg_sc = 'sale-1,60,winter-sale' %}{% endif %}
-{% unless sg_sc == '-' %}
-{% assign sg_sk = settings.sg_sale_kw | strip %}{% if sg_sk == blank %}{% assign sg_sk = 'Худи,Свитшот,Толстовка,Брюки,Жилет,Куртка,Пальто,Пуховик,Бомбер,Шарф,Лонгслив,Кардиган,Джемпер,Свитер' %}{% endif %}
-{% assign sk_list = sg_sk | downcase | remove: ' ' | split: ',' %}
-{% assign sg_ssub = settings.sg_sale_sub | strip %}{% if sg_ssub == blank %}{% assign sg_ssub = 'Тёплые вещи — сначала самые выгодные' %}{% endif %}
-{% assign sl_seen = ',' %}{% assign sl_n = 0 %}{% assign sl_max = 0 %}{% assign sl_url = '' %}
-{% capture sl_cards %}{% assign sl_hs = sg_sc | split: ',' %}{% for h in sl_hs %}{% assign sc = collections[h] %}{% if sl_url == '' and sc.url %}{% assign sl_url = sc.url %}{% endif %}{% for product in sc.products %}{% if sl_n < 80 and product.available and product.price > 0 and product.old_price > product.price %}{% capture sl_id %},{{ product.id }},{% endcapture %}{% unless sl_seen contains sl_id %}{% assign sl_w = product.title | downcase | split: ' ' | first | split: '-' | first %}{% if sk_list contains sl_w %}{% assign sl_seen = sl_seen | append: sl_id %}{% assign sl_n = sl_n | plus: 1 %}{% assign sl_pc = product.price | times: 100 | divided_by: product.old_price | ceil %}{% assign sl_d = 100 | minus: sl_pc %}{% if sl_d > sl_max %}{% assign sl_max = sl_d %}{% endif %}{% include 'sg-card' %}{% endif %}{% endunless %}{% endif %}{% endfor %}{% endfor %}{% endcapture %}
-{% if sl_n > 0 %}<section class="sec slm" id="saleBlock">
-  <div class="sec__h rv"><div><h2>Sale <small id="slMax">до −{{ sl_max }}%</small></h2><p class="lc__sub">{{ sg_ssub }}</p></div><a class="link" href="{{ sl_url | default: '/collection/sale-1' }}">Смотреть все</a></div>
-  <div class="slm-ch" id="slCh"></div>
-  <div class="rail-wrap"><button class="rail-nav prev" aria-label="Назад">←</button>
-    <div class="rail" id="slRail">{{ sl_cards }}</div>
-  <button class="rail-nav next" aria-label="Вперёд">→</button></div>
-  <a class="slm-all" href="{{ sl_url | default: '/collection/sale-1' }}">Смотреть весь sale</a>
-</section>{% endif %}{% endunless %}
-
 {% comment %} Блок «товар сезона» с видео. Товар: настройка sg_feat_product (по умолчанию kurtka-fluff-black). Видео: файл sg_feature.mp4 (+ обложка sg_feature.jpg) в настройках темы. {% endcomment %}
 {% assign sg_fp = settings.sg_feat_product | strip %}{% if sg_fp == blank %}{% assign sg_fp = 'kurtka-fluff-black' %}{% endif %}
 {% capture sg_fp_url %}/{{ sg_fp }}?{% endcapture %}{% assign feat = nil %}
@@ -81,6 +63,24 @@
   </div>
 </section>
 {% endif %}
+
+{% comment %} SALE: товары со скидкой в наличии из категорий sg_sale_cols (по умолчанию sale-1, 60, winter-sale; «-» — скрыть блок).
+Только сезонные: первое слово названия из списка sg_sale_kw. Порядок (сначала самая большая скидка, внутри неё — остаток 1–2) и кнопки-фильтры делает sg.js. {% endcomment %}
+{% assign sg_sc = settings.sg_sale_cols | remove: ' ' %}{% if sg_sc == blank %}{% assign sg_sc = 'sale-1,60,winter-sale' %}{% endif %}
+{% unless sg_sc == '-' %}
+{% assign sg_sk = settings.sg_sale_kw | strip %}{% if sg_sk == blank %}{% assign sg_sk = 'Худи,Свитшот,Толстовка,Брюки,Жилет,Куртка,Пальто,Пуховик,Бомбер,Шарф,Лонгслив,Кардиган,Джемпер,Свитер' %}{% endif %}
+{% assign sk_list = sg_sk | downcase | remove: ' ' | split: ',' %}
+{% assign sg_ssub = settings.sg_sale_sub | strip %}{% if sg_ssub == blank %}{% assign sg_ssub = 'Тёплые вещи — сначала самые выгодные' %}{% endif %}
+{% assign sl_seen = ',' %}{% assign sl_n = 0 %}{% assign sl_max = 0 %}{% assign sl_url = '' %}
+{% capture sl_cards %}{% assign sl_hs = sg_sc | split: ',' %}{% for h in sl_hs %}{% assign sc = collections[h] %}{% if sl_url == '' and sc.url %}{% assign sl_url = sc.url %}{% endif %}{% for product in sc.products %}{% if sl_n < 80 and product.available and product.price > 0 and product.old_price > product.price %}{% capture sl_id %},{{ product.id }},{% endcapture %}{% unless sl_seen contains sl_id %}{% assign sl_w = product.title | downcase | split: ' ' | first | split: '-' | first %}{% if sk_list contains sl_w %}{% assign sl_seen = sl_seen | append: sl_id %}{% assign sl_n = sl_n | plus: 1 %}{% assign sl_pc = product.price | times: 100 | divided_by: product.old_price | ceil %}{% assign sl_d = 100 | minus: sl_pc %}{% if sl_d > sl_max %}{% assign sl_max = sl_d %}{% endif %}{% include 'sg-card' %}{% endif %}{% endunless %}{% endif %}{% endfor %}{% endfor %}{% endcapture %}
+{% if sl_n > 0 %}<section class="sec slm" id="saleBlock">
+  <div class="sec__h rv"><div><h2>Sale <small id="slMax">до −{{ sl_max }}%</small></h2><p class="lc__sub">{{ sg_ssub }}</p></div><a class="link" href="{{ sl_url | default: '/collection/sale-1' }}">Смотреть все</a></div>
+  <div class="slm-ch" id="slCh"></div>
+  <div class="rail-wrap"><button class="rail-nav prev" aria-label="Назад">←</button>
+    <div class="rail" id="slRail">{{ sl_cards }}</div>
+  <button class="rail-nav next" aria-label="Вперёд">→</button></div>
+  <a class="slm-all" href="{{ sl_url | default: '/collection/sale-1' }}">Смотреть весь sale</a>
+</section>{% endif %}{% endunless %}
 
 {% include 'sg-looks' %}
 <section class="lb" id="lb">

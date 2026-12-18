@@ -680,5 +680,5 @@ const gr={};cs.forEach(x=>{gr[x.g]=(gr[x.g]||0)+1});const gs=Object.keys(gr).map
 const fs=[['all','Все',cs.length,()=>true]];if(gs.length>1)gs.forEach(g=>fs.push([String(g),'−'+g+'%',gr[g],x=>x.g==g]));
 const nl=cs.filter(x=>x.low).length;if(nl>=3&&nl<cs.length)fs.push(['low','Последние',nl,x=>x.low]);
 const go=k=>{const f=(fs.find(f=>f[0]==k)||fs[0])[3];let n=0;cs.forEach(x=>{const on=f(x)&&n<N;if(on)n++;x.c.classList.toggle('is-off',!on)});r.scrollLeft=0;if(ch)ch.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k==k))};
-if(ch){if(fs.length>1){ch.innerHTML=fs.map(f=>`<button type="button" data-k="${f[0]}"${f[0]=='low'?' class="r"':''}>${f[0]=='low'?'<i></i>':''}${f[1]}<sup>${f[2]}</sup></button>`).join('');ch.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)})}else ch.remove()}
+if(ch){if(fs.length>1){ch.innerHTML=fs.map(f=>`<button type="button" data-k="${f[0]}"${f[0]=='low'?' class="r"':''}>${f[0]=='low'?'<i></i>':''}${f[1]}<span>${f[2]}</span></button>`).join('');ch.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)})}else ch.remove()}
 go('all');requestAnimationFrame(()=>{r.scrollLeft=0})})();
