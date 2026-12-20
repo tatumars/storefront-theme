@@ -1234,3 +1234,8 @@ html{scrollbar-gutter:stable}
 .slm .rail .card.is-off{display:none}
 .slm-all{display:none}
 @media (max-width:899px){.slm .sec__h .link{display:none}.slm-all{display:flex;margin:18px var(--pad) 0;justify-content:center;border:1px solid var(--ink);padding:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}}
+/* R12: мелкая сетка на телефоне — показываем плашку скидки (под меткой остатка) */
+@media (max-width:899px){
+  .grid[data-d="sm"] .card__tag.sale{display:block;top:4px;left:4px;font-size:6.5px;letter-spacing:.08em;padding:2px 4px;line-height:1.2}
+  .grid[data-d="sm"] .card__low~.card__tag.sale{top:19px}
+}
