@@ -1,0 +1,14 @@
+{% comment %} НОВЫЙ ГОД: промокод NY и оформление. Всё новогоднее лежит здесь, в ny.css, ny.js и sg-ny-strip.
+Выключить: настройка sg_ny = «-». Сам промокод пропадает после sg_ny_promo_end, оформление — после sg_ny_end (московское время, день включительно). {% endcomment %}
+{% assign ny_on = settings.sg_ny | strip %}{% unless ny_on == '-' %}
+{% assign ny_pe = settings.sg_ny_promo_end | strip %}{% if ny_pe == blank %}{% assign ny_pe = '2026-12-31' %}{% endif %}
+{% assign ny_de = settings.sg_ny_end | strip %}{% if ny_de == blank %}{% assign ny_de = '2027-01-10' %}{% endif %}
+{% assign ny_dc = settings.sg_ny_decor | strip | downcase %}{% if ny_dc == blank %}{% assign ny_dc = 'снег, гирлянда, красный' %}{% endif %}
+<link rel="stylesheet" href="{{ 'ny.css' | asset_url }}">
+<script>(function(){var n=Date.now(),e=function(d){return n<=new Date(d+'T23:59:59+03:00').getTime()},d='{{ ny_dc | escape }}',h=document.documentElement,b=document.getElementById('bar');
+var c=window.SGNY={code:'NY',pct:10,promo:e('{{ ny_pe | escape }}'),decor:e('{{ ny_de | escape }}')};
+c.snow=c.decor&&d.indexOf('снег')>-1;c.lights=c.decor&&d.indexOf('гирлянда')>-1;c.red=c.decor&&d.indexOf('красный')>-1;
+if(c.red)h.classList.add('ny-red');
+if(c.promo){h.classList.add('ny-promo');if(b){var o=b.querySelector('.is-on');if(o)o.classList.remove('is-on');b.insertAdjacentHTML('afterbegin','<p class="bar__msg is-on">Промокод <b>NY</b> — скидка 10%</p>')}}})()</script>
+<script src="{{ 'ny.js' | asset_url }}" defer></script>
+{% endunless %}

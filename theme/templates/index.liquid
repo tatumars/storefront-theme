@@ -28,6 +28,7 @@
   </a>
   {% endif %}
 </section>
+{% include 'sg-ny-strip' %}
 
 {% comment %} Блок «товар сезона» с видео. Товар: настройка sg_feat_product (по умолчанию kurtka-fluff-black). Видео: файл sg_feature.mp4 (+ обложка sg_feature.jpg) в настройках темы. {% endcomment %}
 {% assign sg_fp = settings.sg_feat_product | strip %}{% if sg_fp == blank %}{% assign sg_fp = 'kurtka-fluff-black' %}{% endif %}

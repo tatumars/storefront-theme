@@ -1,0 +1,33 @@
+/* ===== Новый год: отдельный слой (сниппеты sg-ny, sg-ny-strip; ny.js), удаляется целиком ===== */
+.bar__msg b{font-weight:600}
+html:not(.ny-promo) .ny-p{display:none}
+.ny-p{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px var(--pad);background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.ny-p__t{min-width:0}
+.ny-p__t p{font-size:14px;line-height:1.35}
+.ny-p__t p b{font-weight:600}
+.ny-p__t small{display:block;font-size:11px;line-height:1.35;color:var(--muted);margin-top:4px}
+.ny-tk{flex:none;position:relative;display:flex;align-items:center;gap:12px;height:44px;padding:0 16px 0 18px;background:#b3261e;color:#fff;border:0;font:inherit;cursor:pointer;-webkit-mask:radial-gradient(circle 5px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 5px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ny-tk b{font-size:18px;font-weight:600;letter-spacing:.08em}
+.ny-tk span{font-size:12px;border-left:1px dashed rgba(255,255,255,.5);padding-left:12px;line-height:20px}
+@media (min-width:900px){.ny-p{justify-content:center;gap:40px;padding:18px var(--pad)}.ny-p__t p{font-size:16px}.ny-p__t small{font-size:12px}}
+.ny-pdp{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:8px;font-size:13px;color:#b3261e}
+.ny-pdp b{font-weight:600}.ny-pdp small{font-size:12px;color:var(--muted)}
+.ny-c{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px dashed #b3261e;font-size:13px;line-height:1.35}
+.ny-c b{font-weight:600}.ny-c small{display:block;font-size:11px;color:var(--muted)}
+.ny-c button{flex:none;background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:#b3261e;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* снег на баннере */
+.ny-snow{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+/* гирлянда под шапкой */
+#app{position:relative}
+.ny-g{position:absolute;top:0;left:0;right:0;z-index:2;height:28px;pointer-events:none;overflow:hidden}
+.is-home .ny-g{top:calc(var(--hdr) - 11px)}
+.ny-g svg{display:block;height:28px;width:100%}
+.ny-g path{fill:none;stroke:#2c3a2c;stroke-width:1}
+.ny-g path.l{stroke:rgba(255,255,255,.55)}
+.ny-g circle{animation:nyTw 3.2s ease-in-out infinite}
+.ny-g circle.g{opacity:.25;animation:none}
+@keyframes nyTw{0%,100%{opacity:1}50%{opacity:.35}}
+/* красный акцент */
+.ny-red .bar{background:#9f1d17}
+.ny-red .band em{-webkit-text-stroke-color:#b3261e}
+@media (prefers-reduced-motion:reduce){.ny-g circle{animation:none}.ny-snow{display:none}}

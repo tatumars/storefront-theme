@@ -85,6 +85,7 @@ function cpHTML(lines){
   const ds=cart.discounts||[], items=+cart.items_price||lines.reduce((a,l)=>a+(+l.sale_price||0)*l.quantity,0);
   let h=ds.length?`<div class="tot"><span>Товары</span><span>${rub(items)}</span></div>`+ds.map(d=>`<div class="tot cp-d"><span>${d.reference_type==='DiscountCode'?`Промокод <b>${esc(cpCode().toUpperCase())}</b> <button class="cp-x" data-cp-rm>Убрать</button>`:esc(d.description||'Скидка')}</span><span>−${rub(d.amount)}</span></div>`).join(''):'';
   if(!cpCode()){
+    if(window.nyCart)h+=nyCart(lines,{render:renderCart,apply:setCoupon});
     h+=(cpOpen||cpErr)?`<form class="cp" data-cp><input name="cp" placeholder="Промокод или сертификат" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод" required><button class="u"${cpBusy?' disabled':''}>${cpBusy?'…':'Применить'}</button></form>${cpErr?`<div class="cp-e">${esc(cpErr)}</div>`:''}`
       :`<button class="cp-t u" data-cp-open>Есть промокод?</button>`;
   }
@@ -93,7 +94,7 @@ function cpHTML(lines){
 async function setCoupon(c){
   cpBusy=true;renderCart();
   try{await api('POST',{_method:'put','cart[coupon]':c});setCart(await api('GET'));
-    cpErr=c&&!cpCode()?'Промокод не подошёл: проверьте написание или срок действия':'';
+    cpErr=c&&!cpCode()?(window.nyErr&&nyErr(c))||'Промокод не подошёл: проверьте написание или срок действия':'';
     if(c&&!cpErr)toast('Промокод применён');
   }catch(e){cpErr='Не получилось применить промокод, попробуйте ещё раз'}
   finally{cpBusy=false;if(!c)cpOpen=false;renderCart();const i=$$('[data-cp] input').find(x=>x.offsetParent);if(i&&cpErr){i.value=c;i.focus()}}
