@@ -17,14 +17,14 @@ if(C.promo){
   window.nyErr=c=>String(c).trim().toUpperCase()===C.code?'Промокод NY не действует на акционные товары':'';
   document.addEventListener('click',e=>{if(e.target.closest('[data-ny-ap]')&&api){e.preventDefault();api.apply(C.code)}});
 }
-/* ---- снег: только на постере, останавливается вне экрана ---- */
-const h=Q('.hero__a');
-if(C.snow&&h&&!calm){const c=document.createElement('canvas');c.className='ny-snow';h.appendChild(c);const x=c.getContext('2d'),k=Math.min(2,devicePixelRatio||1);let W=0,H=0,F=[],on=true,raf=0,last=0;
-  const size=()=>{const w=c.clientWidth,g=c.clientHeight;if(w===W&&g===H)return;W=w;H=g;c.width=W*k;c.height=H*k;F=Array.from({length:Math.round(Math.min(60,W*H/7500))},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2,v:.18+Math.random()*.45,a:Math.random()*6.28,o:.35+Math.random()*.5}))};
-  const tick=t=>{raf=0;const d=Math.min(3,(t-last)/16.7||1);last=t;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);x.fillStyle='#fff';
+/* ---- снег на первом экране: слева белый на постере, справа (только компьютер) серый и реже, под текстом и кнопками ---- */
+const snow=(h,color,area,max,op,under)=>{const c=document.createElement('canvas');c.className='ny-snow';if(under){c.style.zIndex='auto';h.insertBefore(c,under)}else h.appendChild(c);const x=c.getContext('2d'),k=Math.min(2,devicePixelRatio||1);let W=0,H=0,F=[],on=false,raf=0,last=0;
+  const size=()=>{const w=c.clientWidth,g=c.clientHeight;if(w===W&&g===H)return;W=w;H=g;c.width=W*k;c.height=H*k;F=Array.from({length:Math.round(Math.min(max,W*H/area))},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2,v:.18+Math.random()*.45,a:Math.random()*6.28,o:op+Math.random()*.5}))};
+  const tick=t=>{raf=0;const d=Math.min(3,(t-last)/16.7||1);last=t;x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);x.fillStyle=color;
     for(const f of F){f.y+=f.v*(.6+f.r/2)*d;f.a+=.008*d;f.x+=Math.sin(f.a)*.2*d;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.globalAlpha=f.o;x.beginPath();x.arc(f.x,f.y,f.r,0,6.29);x.fill()}
     if(on)raf=requestAnimationFrame(tick)};
-  size();addEventListener('resize',size);new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf)raf=requestAnimationFrame(tick)}).observe(h)}
+  size();addEventListener('resize',size);new IntersectionObserver(e=>{on=e[e.length-1].isIntersecting;if(on){size();if(!raf)raf=requestAnimationFrame(tick)}}).observe(h)};
+if(C.snow&&!calm){const l=Q('.hero__a'),r=Q('.hero__b');if(l)snow(l,'#fff',7500,60,.35);if(r)snow(r,'#a9b2bd',11000,42,.3,Q('.hero__lbl',r))}
 /* ---- гирлянда под шапкой: везде, кроме главной, корзины и заказа ---- */
 const app=Q('#app');
 if(C.lights&&app&&!document.body.classList.contains('is-home')&&!/tpl-(cart|order|checkout)/.test(document.body.className)){const g=document.createElement('div');g.className='ny-g';g.setAttribute('aria-hidden','true');app.prepend(g);let pw=0;
