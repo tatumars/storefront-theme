@@ -25,13 +25,13 @@ if(C.snow&&h&&!calm){const c=document.createElement('canvas');c.className='ny-sn
     for(const f of F){f.y+=f.v*(.6+f.r/2)*d;f.a+=.008*d;f.x+=Math.sin(f.a)*.2*d;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.globalAlpha=f.o;x.beginPath();x.arc(f.x,f.y,f.r,0,6.29);x.fill()}
     if(on)raf=requestAnimationFrame(tick)};
   size();addEventListener('resize',size);new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!raf)raf=requestAnimationFrame(tick)}).observe(h)}
-/* ---- гирлянда под шапкой ---- */
+/* ---- гирлянда под шапкой: везде, кроме главной, корзины и заказа ---- */
 const app=Q('#app');
-if(C.lights&&app&&!/tpl-(cart|order|checkout)/.test(document.body.className)){const g=document.createElement('div'),home=document.body.classList.contains('is-home');g.className='ny-g';g.setAttribute('aria-hidden','true');app.prepend(g);let pw=0;
-  const draw=()=>{const W=app.clientWidth;if(W===pw)return;pw=W;let n=Math.max(3,Math.round(W/150));const split=home&&W>=900;if(split&&n%2)n++;const w=W/n,S=home?16:24,col=['#ffd98a','#ffd98a','#e2463c','#ffd98a','#ffd98a'];let q=0,p=['',''],b='';
-    for(let i=0;i<n;i++){const s=split&&i>=n/2?1:0;p[s]+=`M${i*w} 1Q${(i+.5)*w} ${S} ${(i+1)*w} 1`;
+if(C.lights&&app&&!document.body.classList.contains('is-home')&&!/tpl-(cart|order|checkout)/.test(document.body.className)){const g=document.createElement('div');g.className='ny-g';g.setAttribute('aria-hidden','true');app.prepend(g);let pw=0;
+  const draw=()=>{const W=app.clientWidth;if(W===pw)return;pw=W;const n=Math.max(3,Math.round(W/150)),w=W/n,S=24,col=['#ffd98a','#ffd98a','#e2463c','#ffd98a','#ffd98a'];let q=0,p='',b='';
+    for(let i=0;i<n;i++){p+=`M${i*w} 1Q${(i+.5)*w} ${S} ${(i+1)*w} 1`;
       for(const t of [.1,.3,.5,.7,.9]){const y=(1-t)*(1-t)+2*t*(1-t)*S+t*t+3.5,X=(i+t)*w,cl=col[q%5];b+=`<circle class="g" cx="${X}" cy="${y}" r="6" fill="${cl}"/><circle cx="${X}" cy="${y}" r="2.6" fill="${cl}" style="animation-delay:-${(q*.7%3.2).toFixed(1)}s"/>`;q++}}
-    g.innerHTML=`<svg viewBox="0 0 ${W} 28"><path d="${p[0]}"${home?' class="l"':''}/><path d="${p[1]}"/>${b}</svg>`};
+    g.innerHTML=`<svg viewBox="0 0 ${W} 28"><path d="${p}"/>${b}</svg>`};
   draw();addEventListener('resize',draw)}
 /* ---- строка на главной ---- */
 if(C.red){const b=Q('#band');if(b)b.innerHTML='SOHOGIRLS <em>Happy New Year</em> '.repeat(6)}

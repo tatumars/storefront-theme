@@ -20,10 +20,8 @@ html:not(.ny-promo) .ny-p{display:none}
 /* гирлянда под шапкой */
 #app{position:relative}
 .ny-g{position:absolute;top:0;left:0;right:0;z-index:2;height:28px;pointer-events:none;overflow:hidden}
-.is-home .ny-g{top:calc(var(--hdr) - 11px)}
 .ny-g svg{display:block;height:28px;width:100%}
 .ny-g path{fill:none;stroke:#2c3a2c;stroke-width:1}
-.ny-g path.l{stroke:rgba(255,255,255,.55)}
 .ny-g circle{animation:nyTw 3.2s ease-in-out infinite}
 .ny-g circle.g{opacity:.25;animation:none}
 @keyframes nyTw{0%,100%{opacity:1}50%{opacity:.35}}
