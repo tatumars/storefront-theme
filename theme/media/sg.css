@@ -1222,7 +1222,7 @@ html{scrollbar-gutter:stable}
 .slm .sec__h h2{color:#b3261e}
 .slm .sec__h h2 small{display:inline-block;font-size:.5em;letter-spacing:.06em;margin-left:10px;vertical-align:middle;color:#fff;background:#b3261e;padding:4px 8px;white-space:nowrap;transform:translateY(-2px)}
 .slm .lc__sub{display:block}
-.slm-ch{display:flex;gap:8px;padding:0 var(--pad);margin:-8px 0 20px;overflow-x:auto;scrollbar-width:none}
+.slm-ch{display:flex;gap:8px;padding:6px var(--pad);margin:-14px 0 14px;overflow-x:auto;scrollbar-width:none}
 .slm-ch::-webkit-scrollbar{display:none}
 .slm-ch button{flex:none;height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:16px;font:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;transition:all .2s}
 .slm-ch button span{color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums}
